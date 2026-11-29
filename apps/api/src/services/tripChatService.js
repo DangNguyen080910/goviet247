@@ -104,7 +104,7 @@ export async function chatAccess(db, tripId, actor, {allowEnded=false}={}) {
     if(!allowEnded && isRiderChatEnded(trip.status)) throw Object.assign(fail(RIDER_CHAT_ENDED_NOTICE),{code:'RIDER_CHAT_ENDED'});
     actor.role='PARTNER';actor.partnerViaRider=true;
     const manager=phones.includes(context.partnerCompany.managementPhone);
-    const member=context.partnerCreatedBy || context.partnerAssignedTo;
+    const member=context.partnerCompany.members?.[0];
     actor.label=`${context.partnerCompany.name} · ${manager ? context.partnerCompany.managementName : member?.displayName || 'Điều phối viên'}`;
     return trip;
   }

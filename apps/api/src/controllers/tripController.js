@@ -9,7 +9,7 @@ import {assertCurrentContractForNewTrip} from '../services/driverContract.js';
 import { dropoffIsRepresented, tripRoutePoints } from '../shared/tripRoute.js';
 import { containsContactNumber } from '../shared/tripChat.js';
 import {tripNotificationContent} from '../shared/tripNotificationContent.js';
-import { getPartnerRiderContext, partnerRiderAccessWhere } from "../services/partnerRiderAccess.js";
+import { getPartnerRiderContext, partnerRiderCompletionWhere } from "../services/partnerRiderAccess.js";
 import { createAcceptanceChatNotices } from "../services/tripAcceptanceChat.js";
 import { hasActiveTripContact } from "../shared/tripContact.js";
 import { lockTripMilestones, recordTripMilestone } from "../services/tripMilestoneService.js";
@@ -750,6 +750,15 @@ export async function listMyCustomerTrips(req, res) {
     });
     const page = tripPage(rows, pagination);
     const trips = page.items;
+    const awaitingIds = trips.filter(isAwaitingPartnerCompletion).map(trip => trip.id);
+    const canConfirmIds = new Set();
+    if (awaitingIds.length) {
+      const allowed = await prisma.trip.findMany({
+        where: { AND: [{ id: { in: awaitingIds } }, partnerRiderCompletionWhere(phoneNumbers)] },
+        select: { id: true },
+      });
+      for (const trip of allowed) canConfirmIds.add(trip.id);
+    }
 
     return res.json({
       success: true,
@@ -758,7 +767,7 @@ export async function listMyCustomerTrips(req, res) {
         ...trip,
         canManage: Boolean(trip.partnerCompanyId) || trip.riderId === riderId,
         awaitingPartnerCompletion: isAwaitingPartnerCompletion(trip),
-        canConfirmPartnerCompletion: isAwaitingPartnerCompletion(trip),
+        canConfirmPartnerCompletion: canConfirmIds.has(trip.id),
         creatorName:trip.partnerCompanyId ? trip.partnerManagerName : undefined,
         creatorPhone:trip.partnerCompanyId ? trip.partnerManagerPhone : undefined,
         riderName:trip.partnerCompanyId ? trip.partnerBookerName : trip.riderName,
@@ -2038,7 +2047,11 @@ export async function confirmPartnerTripFromRider(req, res) {
     tripId: req.params.id, newStatus: "COMPLETED", actorId, partnerOrigin: "RIDER",
     async partnerAccess(tx, trip) {
       const phones = await getVerifiedRiderPhoneVariants(tx, actorId);
-      return Boolean(await getPartnerRiderContext(tx, trip, phones));
+      if (!trip.partnerCompanyId) return false;
+      return Boolean(await tx.trip.findFirst({
+        where: { AND: [{ id: trip.id }, partnerRiderCompletionWhere(phones)] },
+        select: { id: true },
+      }));
     },
   });
 }

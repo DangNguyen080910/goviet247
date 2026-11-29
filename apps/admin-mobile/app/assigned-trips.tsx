@@ -1,3 +1,4 @@
+import { connectAdminSocket } from "../services/adminSocket";
 import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import { driverVehicleSummary } from "../../api/src/shared/driverVehicleSummary.js";
 import TripVehicleInfo from "../components/TripVehicleInfo";
@@ -278,6 +279,7 @@ export default function AssignedTripsScreen() {
   const [items, setItems] = useState<AssignedTripItem[]>([]);
   const [errorText, setErrorText] = useState("");
   const loadVersion = useRef(0);
+  const detailLoadVersion = useRef(0);
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -358,7 +360,41 @@ export default function AssignedTripsScreen() {
     }
   }, [requestedTab]);
 
+  useEffect(() => {
+    let active = true;
+    let refreshVersion = 0;
+
+    function refresh(payload?: { tripId?: string }) {
+      if (!active) return;
+      void loadData(tab, true);
+      if (!detailOpen || !selectedTripId || (payload?.tripId && payload.tripId !== selectedTripId)) return;
+
+      const request = ++refreshVersion;
+      void fetchAssignedTripDetail(selectedTripId).then(detail => {
+        if (active && request === refreshVersion) setSelectedTripDetail(detail);
+      }).catch(error => console.warn("Không thể làm mới trạng thái chuyến.", error));
+    }
+
+    let socket: Awaited<ReturnType<typeof connectAdminSocket>> | undefined;
+    void connectAdminSocket().then(connection => {
+      if (!active) return;
+      socket = connection;
+      socket.on("admin:trip_status_changed", refresh);
+      socket.on("admin:trip_cancelled", refresh);
+      socket.on("connect", refresh);
+      if (socket.connected && detailOpen) refresh({ tripId: selectedTripId });
+    }).catch(error => console.warn("Không thể nhận trạng thái chuyến theo thời gian thực.", error));
+
+    return () => {
+      active = false;
+      socket?.off("admin:trip_status_changed", refresh);
+      socket?.off("admin:trip_cancelled", refresh);
+      socket?.off("connect", refresh);
+    };
+  }, [tab, loadData, detailOpen, selectedTripId]);
+
   async function openTripDetail(tripId: string) {
+    const request = ++detailLoadVersion.current;
     try {
       setCancelOrigin("");
       setCancelReason("");
@@ -371,11 +407,14 @@ export default function AssignedTripsScreen() {
       setStatusNote("");
 
       const detail = await fetchAssignedTripDetail(tripId);
-      setSelectedTripDetail(detail);
+      if (request !== detailLoadVersion.current) return;
+      setSelectedTripDetail(current => current?.id === detail.id && current.updatedAt &&
+        (!detail.updatedAt || current.updatedAt >= detail.updatedAt) ? current : detail);
       setScheduleEditing(false);
       setPickupTimeInput(formatScheduleInput(detail.pickupTime));
       setReturnTimeInput(formatScheduleInput(detail.returnTime));
     } catch (error) {
+      if (request !== detailLoadVersion.current) return;
       console.error("fetchAssignedTripDetail error:", error);
 
       const message =
@@ -389,7 +428,7 @@ export default function AssignedTripsScreen() {
         Alert.alert("Lỗi", message);
       }
     } finally {
-      setDetailLoading(false);
+      if (request === detailLoadVersion.current) setDetailLoading(false);
     }
   }
 
@@ -444,6 +483,7 @@ export default function AssignedTripsScreen() {
     setCancelOrigin("");
     setCancelReason("");
     setCancelResolution("");
+    detailLoadVersion.current++;
     setDetailOpen(false);
     setDetailLoading(false);
     setSelectedTripId("");

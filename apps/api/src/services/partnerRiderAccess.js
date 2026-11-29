@@ -5,24 +5,61 @@ export function normalizePartnerPhone(value) {
   if (/^84[35789]\d{8}$/.test(digits)) return `+${digits}`;
   return null;
 }
-export function partnerRiderAccessWhere(phones = []) {
-  const canonical = [...new Set(phones.map(normalizePartnerPhone).filter(Boolean))];
-  if (!canonical.length) return {id:'__no_partner_rider_access__'};
-  const activeMember = {isActive:true,phone:{in:canonical}};
-  return {partnerCompanyId:{not:null},partnerCompany:{isActive:true},OR:[
-    {partnerCompany:{isActive:true,managementPhone:{in:canonical}}},
-    {partnerCreatedBy:activeMember},
-    {partnerCreatedById:null,partnerAssignedTo:activeMember},
-  ]};
+function canonicalPartnerPhones(phones) {
+  return [...new Set(phones.map(normalizePartnerPhone).filter(Boolean))];
 }
+
+export function partnerRiderCompletionWhere(phones) {
+  const canonical = canonicalPartnerPhones(phones);
+  if (!canonical.length) return { id: '__no_partner_rider_access__' };
+  const activeMember = { isActive: true, phone: { in: canonical } };
+  return {
+    partnerCompanyId: { not: null },
+    partnerCompany: { isActive: true },
+    OR: [
+      { partnerCompany: { managementPhone: { in: canonical } } },
+      { partnerAssignedTo: activeMember },
+      { partnerCompany: { members: { some: { ...activeMember, role: 'ADMIN' } } } },
+    ],
+  };
+}
+
+export function partnerRiderAccessWhere(phones = []) {
+  const where = partnerRiderCompletionWhere(phones);
+  if (!where.OR) return where;
+  // The original booker can still follow the trip after handing it over.
+  where.OR.push({ partnerCreatedBy: { isActive: true, phone: { in: canonicalPartnerPhones(phones) } } });
+  return where;
+}
+
 export async function getPartnerRiderContext(db, trip, phones) {
   if (!trip?.partnerCompanyId) return null;
-  return db.trip.findFirst({where:{id:trip.id,...partnerRiderAccessWhere(phones)},include:{partnerCompany:true,partnerCreatedBy:true,partnerAssignedTo:true}});
+  return db.trip.findFirst({
+    where: { id: trip.id, ...partnerRiderAccessWhere(phones) },
+    include: {
+      partnerCompany: {
+        include: {
+          members: {
+            where: { isActive: true, phone: { in: canonicalPartnerPhones(phones) } },
+            select: { phone: true, displayName: true },
+            orderBy: { id: 'asc' },
+          },
+        },
+      },
+    },
+  });
 }
+
 export async function partnerParticipantPhones(db, trip) {
-  const company=await db.partnerCompany.findUnique({where:{id:trip.partnerCompanyId}});
+  const company = await db.partnerCompany.findUnique({ where: { id: trip.partnerCompanyId } });
   if (!company?.isActive) return [];
-  const memberId=trip.partnerCreatedById || trip.partnerAssignedToId;
-  const member=memberId ? await db.partnerMember.findUnique({where:{id:memberId}}) : null;
-  return [...new Set([normalizePartnerPhone(company.managementPhone),member?.isActive && member.companyId===company.id ? normalizePartnerPhone(member.phone):null].filter(Boolean))];
+  const memberIds = [trip.partnerCreatedById, trip.partnerAssignedToId].filter(Boolean);
+  const members = await db.partnerMember.findMany({
+    where: {
+      companyId: company.id, isActive: true,
+      OR: [{ id: { in: memberIds } }, { role: 'ADMIN' }],
+    },
+    select: { phone: true },
+  });
+  return canonicalPartnerPhones([company.managementPhone, ...members.map(member => member.phone)]);
 }
