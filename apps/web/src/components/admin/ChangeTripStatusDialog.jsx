@@ -1,3 +1,4 @@
+import { isAwaitingPartnerCompletion, PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../../../api/src/shared/partnerTripCompletion.js";
 import TripCode from "../common/TripCode.jsx";
 // Path: goviet247/apps/web/src/components/admin/ChangeTripStatusDialog.jsx
 import React, { useEffect, useMemo, useState } from "react";
@@ -42,7 +43,8 @@ export default function ChangeTripStatusDialog({
     return Boolean(note.trim().length > 0) && !loading;
   }, [note, loading]);
 
-  const title = `Xác nhận chuyển trạng thái`;
+  const completingForPartner = toStatus === "COMPLETED" && trip && isAwaitingPartnerCompletion(trip);
+  const title = completingForPartner ? "Xác nhận hoàn thành thay đối tác" : "Xác nhận chuyển trạng thái";
 
   return (
     <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="sm" fullWidth>
@@ -60,12 +62,14 @@ export default function ChangeTripStatusDialog({
           </Stack>
 
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-            <Chip label={statusLabel(fromStatus)} size="small" />
+            <Chip label={completingForPartner ? PARTNER_COMPLETION_LABEL : statusLabel(fromStatus)} size="small" />
             <Typography variant="body2" color="text.secondary">
               →
             </Typography>
             <Chip label={statusLabel(toStatus)} size="small" />
           </Stack>
+
+          {completingForPartner && <Typography>{PARTNER_COMPLETION_CONFIRMATION}</Typography>}
 
           <TextField
             label="Ghi chú xác nhận (bắt buộc)"

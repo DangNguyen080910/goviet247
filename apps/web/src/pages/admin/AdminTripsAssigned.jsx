@@ -1,3 +1,4 @@
+import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "../../../../api/src/shared/partnerTripCompletion.js";
 import { driverVehicleSummary } from "../../../../api/src/shared/driverVehicleSummary.js";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
@@ -467,7 +468,7 @@ export default function AdminTripsAssigned() {
                         </Typography>
                       </TableCell>
 
-                      <TableCell>{statusChip(t.status)}</TableCell>
+                      <TableCell>{isAwaitingPartnerCompletion(t) ? <Chip label={PARTNER_COMPLETION_LABEL} size="small" color="warning" /> : statusChip(t.status)}</TableCell>
 
                       <TableCell sx={tripActionCellStyle}>
                         {tab === "CANCELLED" || t.status === "CANCELLED" ? (
@@ -513,7 +514,7 @@ export default function AdminTripsAssigned() {
                               </Button>
                             )}
 
-                            {t.status === "IN_PROGRESS" && (
+                            {canAdminCompleteTrip(t, getAdminUser()?.role === "ADMIN") && (
                               <Button
                                 variant="contained"
                                 onClick={(e) => {

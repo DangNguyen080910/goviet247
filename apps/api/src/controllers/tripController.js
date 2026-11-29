@@ -2495,6 +2495,8 @@ export async function getAssignedTrips(req, res) {
       select: {
         id: true,
         status: true,
+        partnerCompanyId: true,
+        partnerDriverFinishedAt: true,
         carType: true,
         direction: true,
         fuelPreference: true,
@@ -2618,8 +2620,17 @@ export async function adminChangeTripStatus(req, res) {
       }
 
       const fromStatus = trip.status;
-      if (trip.partnerCompanyId && toStatus === "COMPLETED") {
-        throw Object.assign(new Error("Chuyến đối tác cần tài xế và đối tác xác nhận hoàn thành."), { statusCode: 409 });
+      const isPartnerCompletion = Boolean(trip.partnerCompanyId && toStatus === "COMPLETED");
+      if (isPartnerCompletion) {
+        if (actor.role !== "ADMIN") {
+          throw Object.assign(new Error("Chỉ Admin GoViet247 được hoàn thành thay đối tác."), { statusCode: 403 });
+        }
+        if (fromStatus === "COMPLETED" && trip.partnerDriverFinishedAt) {
+          return { updated: trip, unchanged: true };
+        }
+        if (!isAwaitingPartnerCompletion(trip)) {
+          throw Object.assign(new Error("Chỉ được hoàn thành thay đối tác sau khi tài xế xác nhận đã trả khách."), { statusCode: 409 });
+        }
       }
 
       const isRollback =
@@ -2658,6 +2669,9 @@ export async function adminChangeTripStatus(req, res) {
         },
       });
 
+      const actionNote = isPartnerCompletion
+        ? ["Admin GoViet247 xác nhận hoàn thành thay đối tác.", String(note || "").trim()].filter(Boolean).join(" ")
+        : note;
       const log = await tx.adminTripActionLog.create({
         data: {
           tripId: id,
@@ -2667,7 +2681,7 @@ export async function adminChangeTripStatus(req, res) {
           actorId: actor.id ?? null,
           actorUsername: actor.username || "unknown",
           eventData:makeTripEvent(trip,{kind:"STATUS_CHANGED",actorId:actor.id}),
-          note: note ? String(note).slice(0, 500) : null,
+          note: actionNote ? String(actionNote).slice(0, 500) : null,
         },
       });
 
@@ -2729,6 +2743,7 @@ export async function adminChangeTripStatus(req, res) {
       };
     });
 
+    if (result.unchanged) return res.json({ success: true, trip: result.updated });
     await notifyTripMilestone(req, result.milestone);
 
     console.log(

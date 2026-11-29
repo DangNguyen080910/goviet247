@@ -1,3 +1,4 @@
+import { isAwaitingPartnerCompletion } from "../src/shared/partnerTripCompletion.js";
 import { audienceRegionsForApproval } from "../src/shared/tripAudienceLabel.js";
 import { makeTripEvent, recordTripEvent, tripChanges } from "../src/services/tripHistory.js";
 import {tripNotificationContent} from "../src/shared/tripNotificationContent.js";
@@ -28,13 +29,13 @@ function fixture(initial = {}) {
   function controller(file, names) {
     const source = readFileSync(new URL(`../src/controllers/${file}.js`, import.meta.url), "utf8")
       .replace(/^import[\s\S]*?;\n/gm, "").replaceAll("export async function", "async function");
-    return new Function("audienceRegionsForApproval","makeTripEvent", "recordTripEvent", "tripChanges", "emitDriverTripEvent", "emitRiderTripUpdate", "prisma", "parseTripTime", "lockTrip", "sendAdminPushNotification", "sendTripStatusChangedToRider", "sendSystemNotificationToDriver", "sendNewTripToDrivers", "lockTripMilestones", "recordTripMilestone", "tripNotificationContent", "console",
-      `${source}; return {${names.join(",")}};`)(audienceRegionsForApproval,makeTripEvent, recordTripEvent, tripChanges, noop, noop, prisma, parseTripTime, noop, noop, noop, noop, noop, noop, noop, tripNotificationContent, { log() {}, error() {} });
+    return new Function("isAwaitingPartnerCompletion", "getTripRiderRecipientUserIds", "audienceRegionsForApproval","makeTripEvent", "recordTripEvent", "tripChanges", "emitDriverTripEvent", "emitRiderTripUpdate", "prisma", "parseTripTime", "lockTrip", "sendAdminPushNotification", "sendTripStatusChangedToRider", "sendSystemNotificationToDriver", "sendNewTripToDrivers", "lockTripMilestones", "recordTripMilestone", "tripNotificationContent", "console",
+      `${source}; return {${names.join(",")}};`)(isAwaitingPartnerCompletion, async () => [], audienceRegionsForApproval,makeTripEvent, recordTripEvent, tripChanges, noop, noop, prisma, parseTripTime, noop, noop, noop, noop, noop, noop, noop, tripNotificationContent, { log() {}, error() {} });
   }
   const actions = { ...controller("adminTripController", ["adminChuyenVeChoDuyet", "adminCapNhatThoiGianChuyen", "adminDieuChinhThongTinChuyen"]),
     ...controller("tripController", ["adminChangeTripStatus", "adminVerifyTrip", "adminResendPendingTrip"]) };
-  async function run(name, body = {}, io = null) {
-    const req = { params: { id: trip.id }, body, admin: { id: 1, role: "ADMIN", username: "test" }, app: { get: () => io } };
+  async function run(name, body = {}, io = null, role = "ADMIN") {
+    const req = { params: { id: trip.id }, body, admin: { id: 1, role, username: "test" }, app: { get: () => io } };
     const res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; } };
     await actions[name](req, res);
     return res;
@@ -99,4 +100,26 @@ for (const [action, initial, body] of [
   assert.equal(result.statusCode, 200, JSON.stringify(result.body));
   assert.equal(result.body.success, true);
   assert.ok(f.writes.length > 0);
+});
+
+test("only Admin can complete a partner trip after the driver finishes, with an audit trail", async () => {
+  const waiting = { status: "IN_PROGRESS", partnerCompanyId: "partner", partnerDriverFinishedAt: new Date() };
+  const body = { toStatus: "COMPLETED", note: "Đã đối soát." };
+  const early = fixture({ ...waiting, partnerDriverFinishedAt: null });
+  assert.equal((await early.run("adminChangeTripStatus", body)).statusCode, 409);
+  assert.equal(early.writes.length, 0);
+
+  const f = fixture(waiting);
+  assert.equal((await f.run("adminChangeTripStatus", body, null, "STAFF")).statusCode, 403);
+  assert.equal(f.writes.length, 0);
+  const result = await f.run("adminChangeTripStatus", body);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.trip.status, "COMPLETED");
+  assert.equal(result.body.trip.partnerDriverFinishedAt, waiting.partnerDriverFinishedAt);
+  const log = result.body.actionLog;
+  assert.equal(log.actorId, 1);
+  assert.equal(log.actorRole, "ADMIN");
+  assert.match(log.note, /Admin GoViet247 xác nhận hoàn thành thay đối tác. Đã đối soát\./);
+  assert.equal((await f.run("adminChangeTripStatus", body)).statusCode, 200);
+  assert.equal(f.writes.length, 1);
 });

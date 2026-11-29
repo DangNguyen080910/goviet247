@@ -13,6 +13,8 @@ export type AssignedTripsTabStatus =
 export type AssignedTripItem = TripVehicleBinding & {
   id: string;
   status: AssignedTripsTabStatus | string;
+  partnerCompanyId?: string | null;
+  partnerDriverFinishedAt?: string | null;
 
   carType?: string | null;
   fuelPreference?: string | null;
@@ -50,6 +52,8 @@ export type AssignedTripDetail = TripVehicleBinding & {
   destinationService?: any;
   id: string;
   status: string | null;
+  partnerCompanyId?: string | null;
+  partnerDriverFinishedAt?: string | null;
 
   carType?: string | null;
   fuelPreference?: string | null;
@@ -129,6 +133,8 @@ function mapAssignedTripItem(raw: unknown): AssignedTripItem {
   const item = raw as {
     id?: unknown;
     status?: unknown;
+    partnerCompanyId?: unknown;
+    partnerDriverFinishedAt?: unknown;
 
     carType?: unknown;
     fuelPreference?: unknown;
@@ -174,6 +180,8 @@ function mapAssignedTripItem(raw: unknown): AssignedTripItem {
     ...mapTripVehicle(raw),
     id: typeof item?.id === "string" ? item.id : "",
     status: typeof item?.status === "string" ? item.status : "",
+    partnerCompanyId: typeof item?.partnerCompanyId === "string" ? item.partnerCompanyId : null,
+    partnerDriverFinishedAt: typeof item?.partnerDriverFinishedAt === "string" ? item.partnerDriverFinishedAt : null,
     carType: typeof item?.carType === "string" ? item.carType : null,
     fuelPreference:
       typeof item?.fuelPreference === "string" ? item.fuelPreference : "ANY",
@@ -237,6 +245,8 @@ function mapAssignedTripDetail(raw: unknown): AssignedTripDetail {
   const item = raw as {
     id?: unknown;
     status?: unknown;
+    partnerCompanyId?: unknown;
+    partnerDriverFinishedAt?: unknown;
 
     carType?: unknown;
     fuelPreference?: unknown;
@@ -303,6 +313,8 @@ function mapAssignedTripDetail(raw: unknown): AssignedTripDetail {
     ...mapTripVehicle(raw),
     id: typeof item?.id === "string" ? item.id : "",
     status: typeof item?.status === "string" ? item.status : null,
+    partnerCompanyId: typeof item?.partnerCompanyId === "string" ? item.partnerCompanyId : null,
+    partnerDriverFinishedAt: typeof item?.partnerDriverFinishedAt === "string" ? item.partnerDriverFinishedAt : null,
     carType: typeof item?.carType === "string" ? item.carType : null,
     fuelPreference:
       typeof item?.fuelPreference === "string" ? item.fuelPreference : "ANY",

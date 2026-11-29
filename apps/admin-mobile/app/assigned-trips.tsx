@@ -1,3 +1,4 @@
+import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import { driverVehicleSummary } from "../../api/src/shared/driverVehicleSummary.js";
 import TripVehicleInfo from "../components/TripVehicleInfo";
 import TripVehicleButton from "../components/TripVehicleButton";
@@ -606,8 +607,9 @@ export default function AssignedTripsScreen() {
         placeholder: "Nhập lý do, ví dụ: tài xế bấm nhầm trạng thái.",
       };
     }
+    if (detailStatus === "IN_PROGRESS" && !canAdminCompleteTrip(selectedTripDetail, canRollback)) return null;
     return getNextActionConfig(detailStatus);
-  }, [canRollback, rollbackTarget, detailStatus]);
+  }, [canRollback, rollbackTarget, detailStatus, selectedTripDetail]);
   const listActionConfig = getNextActionConfig(tab);
 
   const filteredItems = useMemo(() => {
@@ -729,7 +731,7 @@ export default function AssignedTripsScreen() {
                   <TripHistoryButton tripId={item.id} /><TripVehicleButton tripId={item.id}/>
                   <View style={styles.statusChip}>
                     <Text style={styles.statusChipText}>
-                      {getStatusLabel(item.status)}
+                      {isAwaitingPartnerCompletion(item) ? PARTNER_COMPLETION_LABEL : getStatusLabel(item.status)}
                     </Text>
                   </View>
                 </View>
@@ -895,7 +897,7 @@ export default function AssignedTripsScreen() {
                     <Text style={styles.detailButtonText}>Xem chi tiết</Text>
                   </Pressable>
 
-                  {listActionConfig ? (
+                  {listActionConfig && (listActionConfig.toStatus !== "COMPLETED" || canAdminCompleteTrip(item, canRollback)) ? (
                     <Pressable
                       style={styles.primaryActionButton}
                       onPress={() => {
@@ -977,7 +979,7 @@ export default function AssignedTripsScreen() {
                 <View style={styles.modalInfoBlock}>
                   <Text style={styles.label}>Trạng thái</Text>
                   <Text style={styles.value}>
-                    {getStatusLabel(selectedTripDetail?.status)}
+                    {selectedTripDetail && isAwaitingPartnerCompletion(selectedTripDetail) ? PARTNER_COMPLETION_LABEL : getStatusLabel(selectedTripDetail?.status)}
                   </Text>
                 </View>
 
@@ -1255,6 +1257,10 @@ export default function AssignedTripsScreen() {
                     <Text style={styles.inlineCardTitle}>
                       Chuyển trạng thái chuyến
                     </Text>
+
+                    {actionConfig.toStatus === "COMPLETED" && selectedTripDetail?.partnerCompanyId && (
+                      <Text>{PARTNER_COMPLETION_CONFIRMATION}</Text>
+                    )}
 
                     <TextInput
                       value={statusNote}
