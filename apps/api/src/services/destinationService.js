@@ -5,7 +5,7 @@ export function validateDestinationConfig(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "Cấu hình phục vụ không hợp lệ.";
   const c = destinationConfig(raw);
   if (typeof c.enabled !== "boolean") return "Trạng thái không hợp lệ.";
-  for (const key of ["title", "introduction", "standardName", "standardDescription", "charterName", "charterDescription", "outsideNotice", "allInclusiveNotice", "paymentNotice", "scopeNotice"]) if (typeof c[key] !== "string" || !c[key].trim() || c[key].length > 3000) return `${key}: cần nội dung từ 1 đến 3000 ký tự.`;
+  for (const key of ["title", "introduction", "standardName", "standardDescription", "standardOvernightNotice", "charterName", "charterDescription", "outsideNotice", "allInclusiveNotice", "paymentNotice", "scopeNotice"]) if (typeof c[key] !== "string" || !c[key].trim() || c[key].length > 3000) return `${key}: cần nội dung từ 1 đến 3000 ký tự.`;
   for (const [key, min, max] of [["standardRadiusKm",1,500],["standardTripsPerDay",1,10],["charterRadiusKm",1,500],["charterHoursPerDay",1,24],["charterDailyFee",0,100000000],["standardStartHour",0,23],["standardEndHour",1,24],["charterStartHour",0,23],["charterEndHour",1,24]]) if (!Number.isInteger(c[key]) || c[key]<min || c[key]>max) return `${key}: phải là số nguyên từ ${min} đến ${max}.`;
   if (c.standardEndHour <= c.standardStartHour) return "Khung giờ gói Không bao xe không hợp lệ.";
   if (charterPricingHours(c) === null) return "Mốc cuối để quy đổi giá Bao xe phải sau mốc đầu.";

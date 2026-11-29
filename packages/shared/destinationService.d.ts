@@ -13,7 +13,6 @@ export function destinationSelectedFee(days: DestinationDay[], dates: string[]):
 export function destinationSessionText(session: any): string;
 
 export const INCLUDED_CHARGES_LABEL: string;
-export const TWO_ONE_WAY_TRIPS_NOTICE: string;
 export function destinationQuoteSummary(snapshot: any, config?: any): string[];
 
 export function destinationSelection(snapshot: any): "STANDARD" | "CHARTER" | "LEGACY_MIXED";

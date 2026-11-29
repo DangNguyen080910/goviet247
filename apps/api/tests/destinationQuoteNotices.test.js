@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { destinationQuoteSummary, destinationConfig, TWO_ONE_WAY_TRIPS_NOTICE } from "../src/shared/destinationService.js";
-import { buildDestinationSnapshot } from "../src/services/destinationService.js";
+import { destinationQuoteSummary, destinationConfig } from "../src/shared/destinationService.js";
+import { buildDestinationSnapshot, validateDestinationConfig } from "../src/services/destinationService.js";
 test("one-way and disabled destination service still show both configured quote notices", () => {
   const config = { enabled:false, allInclusiveNotice:"Giá trọn gói đã cấu hình", paymentNotice:"Thanh toán đã cấu hình" };
   for (const snapshot of [null, {eligible:false}]) {
@@ -41,16 +41,25 @@ test("customer quote introduces only applicable charges as included in the total
   }
 });
 
-test("only round-trip quotes without Bao xe and with an overnight fee suggest two one-way trips", () => {
+test("overnight charge stays in the quote while the comparison tip belongs to the selector", () => {
   const quote = { version: 5, eligible: true, selectionMode: "STANDARD", fee: 0,
     tourDisplay: { overnightCount: 1, overnightCost: 300000, returnTime: "2026-12-01T09:00:00Z" } };
   const lines = destinationQuoteSummary(quote);
-  assert.deepEqual(lines.slice(-3), ["Giá trên đã bao gồm", "Phí Ăn nghỉ tài xế · 1 đêm: 300.000đ", TWO_ONE_WAY_TRIPS_NOTICE]);
-  for (const snapshot of [
-    { ...quote, selectionMode: "CHARTER", fee: 985714 },
-    { ...quote, tourDisplay: { ...quote.tourDisplay, returnTime: null } },
-    { ...quote, tourDisplay: { ...quote.tourDisplay, overnightCost: 0 } },
-  ]) {
-    assert.ok(!destinationQuoteSummary(snapshot).includes(TWO_ONE_WAY_TRIPS_NOTICE));
-  }
+  assert.deepEqual(lines.slice(-2), ["Giá trên đã bao gồm", "Phí Ăn nghỉ tài xế · 1 đêm: 300.000đ"]);
+  assert.ok(!lines.includes(destinationConfig().standardOvernightNotice));
+  assert.ok(!lines.some(line => line.includes("hai chuyến một chiều")));
+});
+
+test("the editable overnight guidance has a default for existing configs and validates custom text", () => {
+  const saved = { standardDescription: "Mô tả đang dùng" };
+  assert.equal(validateDestinationConfig(saved), "");
+  assert.match(destinationConfig(saved).standardOvernightNotice, /phí ăn nghỉ tài xế/);
+  const standardOvernightNotice = "Hướng dẫn của điều hành.\nCó thể so giá trước khi đặt.";
+  const updated = { ...saved, standardOvernightNotice };
+  assert.equal(validateDestinationConfig(updated), "");
+  assert.deepEqual(
+    [destinationConfig(updated).standardDescription, destinationConfig(updated).standardOvernightNotice],
+    [saved.standardDescription, standardOvernightNotice],
+  );
+  assert.match(validateDestinationConfig({ ...updated, standardOvernightNotice: "  " }), /standardOvernightNotice/);
 });

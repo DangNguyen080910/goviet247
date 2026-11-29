@@ -174,9 +174,10 @@ test('Web package control has exactly two radio choices and no per-day/price UI'
  const source=readFileSync(new URL('../../web/src/components/customer/DestinationService.jsx',import.meta.url),'utf8');
  const context={exports:{},require:name=>name==='@mui/material'?require(name):name==='react/jsx-runtime'?require(name):name.includes('driverTourSummary')?{driverTourSummary}:name.includes('destinationService')?{destinationConfig,destinationSummary,destinationQuoteSummary,...require('../api/src/shared/destinationService.js')}:require(name)};
  vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,context);
+ const standardOvernightNotice='Hướng dẫn qua đêm sửa từ Admin';
  for(const mode of ['STANDARD','CHARTER']){
   let changed;
-  const tree=context.exports.default({config:c,direction:'ROUND_TRIP',pickup:request.pickupTime,returnTime:request.returnTime,outboundMinutes:99,mode,onMode:value=>{changed=value;}});
+  const tree=context.exports.default({config:{...c,standardOvernightNotice},direction:'ROUND_TRIP',pickup:request.pickupTime,returnTime:request.returnTime,outboundMinutes:99,mode,onMode:value=>{changed=value;}});
   const nodes=[],texts=[];
   function visit(value){if(Array.isArray(value)){value.forEach(visit);return;}if(typeof value==='string'){texts.push(value);return;}if(!value?.props)return;nodes.push(value);visit(value.props.children);}
   visit(tree);
@@ -185,6 +186,8 @@ test('Web package control has exactly two radio choices and no per-day/price UI'
   const options=nodes.filter(node=>node.props.control&&['STANDARD','CHARTER'].includes(node.props.value));
   assert.equal(options.length,2);
   const packageCards=group.props.children;
+  assert.ok(packageCards[0].props.children.some(child=>child?.props?.children===standardOvernightNotice));
+  assert.equal(texts.filter(text=>text===standardOvernightNotice).length,1);
   assert.ok(packageCards[1].props.children.some(child=>child?.props?.children===c.outsideNotice));
   assert.equal(texts.filter(text=>text===c.outsideNotice).length,1);
   group.props.onChange({target:{value:mode==='STANDARD'?'CHARTER':'STANDARD'}});

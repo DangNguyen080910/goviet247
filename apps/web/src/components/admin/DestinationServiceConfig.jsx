@@ -5,7 +5,7 @@ import { fetchTripConfig, patchTripConfig } from "../../api/adminConfig";
 import { destinationConfig, destinationDescription, destinationWindows, charterPricingHours, charterTripFee, wholeTripCharterTemplate } from "../../../../../packages/shared/destinationService.js";
 import DestinationService, { ServiceSummary } from "../customer/DestinationService";
 const numbers = {charterRadiusKm:"Bao xe: phạm vi (km)",charterHoursPerDay:"Bao xe: giờ sử dụng tối đa/ngày",charterStartHour:"Bao xe: mốc đầu quy đổi giá (giờ)",charterEndHour:"Bao xe: mốc cuối quy đổi giá (giờ)",charterDailyFee:"Phí Bao xe tại điểm đến tối đa mỗi 24 giờ (đ)"};
-const texts = {title:"Tiêu đề",introduction:"Giới thiệu",standardName:"Tên gói Không bao xe",standardDescription:"Nội dung Không bao xe",charterName:"Tên gói Bao xe",charterDescription:"Nội dung Bao xe (dùng {radius} và {hours})",outsideNotice:"Hướng dẫn ngoài phạm vi",allInclusiveNotice:"Thông báo giá trọn gói khi tính giá (mọi chuyến)",paymentNotice:"Hướng dẫn thanh toán",scopeNotice:"Phạm vi áp dụng giá trọn gói"};
+const texts = {title:"Tiêu đề",introduction:"Giới thiệu",standardName:"Tên gói Không bao xe",standardDescription:"Nội dung Không bao xe",standardOvernightNotice:"Hướng dẫn Không bao xe qua đêm",charterName:"Tên gói Bao xe",charterDescription:"Nội dung Bao xe (dùng {radius} và {hours})",outsideNotice:"Hướng dẫn ngoài phạm vi",allInclusiveNotice:"Thông báo giá trọn gói khi tính giá (mọi chuyến)",paymentNotice:"Hướng dẫn thanh toán",scopeNotice:"Phạm vi áp dụng giá trọn gói"};
 const previewTrip = {
   direction: "ROUND_TRIP",
   pickup: "2026-11-01T07:00:00+07:00",

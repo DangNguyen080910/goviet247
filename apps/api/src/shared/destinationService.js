@@ -4,6 +4,7 @@ export const DEFAULT_DESTINATION_CONFIG = {
   introduction: "Áp dụng cho chuyến khứ hồi.",
   standardName: "Không bao xe",
   standardDescription: "Tài xế đưa bạn đến điểm đến và quay lại đón theo giờ đã đặt. Gói này không bao gồm đưa đón đi ăn, tham quan hoặc di chuyển tại điểm đến.",
+  standardOvernightNotice: "Giá khứ hồi qua đêm có thể gồm phí ăn nghỉ tài xế. Quý khách có thể so giá với hai chuyến một chiều. Mỗi lượt có thể do tài xế khác phục vụ.",
   standardRadiusKm: 5, standardTripsPerDay: 3, standardStartHour: 7, standardEndHour: 21,
   charterName: "Bao xe tại điểm đến",
   charterDescription: "Bao gồm đi ăn uống, tham quan, mua sắm trong phạm vi {radius} km theo đường ô tô tính từ nơi lưu trú đã xác nhận; tối đa {hours} giờ/ngày trong khung {start}–{end}. Thời gian phục vụ gồm di chuyển và chờ. Khách và tài xế thống nhất các điểm chính và khoảng nghỉ trước mỗi ngày; tài xế phục vụ đúng lịch đã xác nhận. Vé tham quan và chi tiêu cá nhân của khách không bao gồm trong giá.",
@@ -141,7 +142,6 @@ export function destinationSummary(snapshot) {
 }
 
 export const INCLUDED_CHARGES_LABEL = "Giá trên đã bao gồm";
-export const TWO_ONE_WAY_TRIPS_NOTICE = "Nếu bạn chỉ cần xe đưa đi và đón về, hãy thử so giá với hai chuyến một chiều. Bạn không cần giữ xe qua đêm và mỗi lượt có thể do một tài xế khác phục vụ.";
 
 // Quote notices apply to every trip, independently of destination package eligibility.
 export function destinationQuoteSummary(snapshot, config) {
@@ -149,14 +149,7 @@ export function destinationQuoteSummary(snapshot, config) {
   const summary = snapshot?.eligible === true ? destinationSummary(snapshot)
     : [snapshot?.allInclusiveNotice || c.allInclusiveNotice, snapshot?.paymentNotice || c.paymentNotice];
   const charges = destinationChargeLines(snapshot);
-  const lines = [...summary];
-  if (charges.length) lines.push(INCLUDED_CHARGES_LABEL, ...charges);
-  const tour = snapshot?.tourDisplay;
-  if (tour?.returnTime && tour.overnightCount > 0 && tour.overnightCost > 0 &&
-      destinationSelection(snapshot) === "STANDARD") {
-    lines.push(TWO_ONE_WAY_TRIPS_NOTICE);
-  }
-  return lines;
+  return charges.length ? [...summary, INCLUDED_CHARGES_LABEL, ...charges] : summary;
 }
 
 function charterDateLabel(sessions) {
