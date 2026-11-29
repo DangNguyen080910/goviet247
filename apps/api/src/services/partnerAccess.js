@@ -1,3 +1,4 @@
+import { isAwaitingPartnerCompletion } from "../shared/partnerTripCompletion.js";
 import { canSelfCancelTrip } from '../shared/tripSelfService.js';
 import { chatCanSend } from '../shared/tripChat.js';
 import jwt from 'jsonwebtoken';
@@ -113,6 +114,7 @@ export function serializePartnerTrip(t) {
     assignedTo:t.partnerAssignedTo ? publicMember(t.partnerAssignedTo) : null,
     vehicle:active && t.driver?.driverProfile ? {brand:t.driver.driverProfile.vehicleBrand, model:t.driver.driverProfile.vehicleModel,
       color:t.driver.driverProfile.vehicleColor, plate:t.driver.driverProfile.plateNumber} : null,
+    awaitingPartnerCompletion: isAwaitingPartnerCompletion(t),
     canChat:chatCanSend(t,{role:'PARTNER'}), canCancel:canSelfCancelTrip(t)};
 }
 export async function partnerAudit(db,req,companyId,action,targetId,detail) {

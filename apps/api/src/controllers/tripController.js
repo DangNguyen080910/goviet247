@@ -1,3 +1,4 @@
+import { isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "../shared/partnerTripCompletion.js";
 import {assertVehicleServesTrip,driverTripVehicleWhere} from '../services/tripVehiclePolicy.js';
 import {enqueueTripAutoApproval} from '../services/tripAutoApproval.js';
 import { tripPagination, tripPage } from "../services/tripPagination.js";
@@ -111,6 +112,7 @@ async function countDriverActiveTrips(driverId, tx = prisma) {
         in: ACTIVE_DRIVER_TRIP_STATUSES,
       },
       cancelledAt: null,
+      partnerDriverFinishedAt: null,
     },
   });
 }
@@ -303,6 +305,7 @@ function serializeDriverTrip(trip, scope = "active", extra = {}) {
     ...(partnerCompanyId ? { riderName: "", riderPhone: "" } : {}),
     dropoffAlreadyInRoute: dropoffIsRepresented(trip),
     isPartnerTrip:Boolean(partnerCompanyId),
+    awaitingPartnerCompletion: isAwaitingPartnerCompletion(trip),
     partnerCompanyName:scope === "active" ? partnerCompanyName || null : null,
     partnerGreeting:scope === "active" ? partnerGreeting || null : null,
   };
@@ -471,7 +474,7 @@ function buildAdminTripStatusPushContent(trip, fromStatus, source) {
     COMPLETED: "Đã hoàn thành",
     CANCELLED: "Đã huỷ",
   };
-  const label = labels[status] || status || "trạng thái mới";
+  const label = isAwaitingPartnerCompletion(trip) ? PARTNER_COMPLETION_LABEL : labels[status] || status || "trạng thái mới";
 
   return {
     title: "🚘 Trạng thái chuyến thay đổi",
@@ -754,6 +757,8 @@ export async function listMyCustomerTrips(req, res) {
     items: trips.map(({ driver, dispatcherNote, verifiedNote, autoApprovalReviewReason, ...trip }) => ({
         ...trip,
         canManage: Boolean(trip.partnerCompanyId) || trip.riderId === riderId,
+        awaitingPartnerCompletion: isAwaitingPartnerCompletion(trip),
+        canConfirmPartnerCompletion: isAwaitingPartnerCompletion(trip),
         creatorName:trip.partnerCompanyId ? trip.partnerManagerName : undefined,
         creatorPhone:trip.partnerCompanyId ? trip.partnerManagerPhone : undefined,
         riderName:trip.partnerCompanyId ? trip.partnerBookerName : trip.riderName,
@@ -2020,17 +2025,49 @@ async function notifyTripMilestone(req, milestone) {
 }
 
 export async function changeTripStatus(req, res) {
-  try {
-    const { tripId, newStatus } = req.body;
-    const driverUserId = req.user?.id || req.user?.uid || null;
+  return applyTripStatus(req, res, {
+    tripId: req.body?.tripId,
+    newStatus: req.body?.newStatus,
+    actorId: req.user?.id || req.user?.uid,
+  });
+}
 
+export async function confirmPartnerTripFromRider(req, res) {
+  const actorId = req.user?.uid || req.user?.id;
+  return applyTripStatus(req, res, {
+    tripId: req.params.id, newStatus: "COMPLETED", actorId, partnerOrigin: "RIDER",
+    async partnerAccess(tx, trip) {
+      const phones = await getVerifiedRiderPhoneVariants(tx, actorId);
+      return Boolean(await getPartnerRiderContext(tx, trip, phones));
+    },
+  });
+}
+
+export async function confirmPartnerTripFromWeb(req, res) {
+  const actor = req.partnerActor;
+  return applyTripStatus(req, res, {
+    tripId: req.params.id, newStatus: "COMPLETED", actorId: actor?.member?.id, partnerOrigin: "WEB",
+    async partnerAccess(tx, trip) {
+      if (!trip.partnerCompanyId || trip.partnerCompanyId !== actor?.companyId) return false;
+      const member = await tx.partnerMember.findFirst({
+        where: { id: actor.member.id, companyId: actor.companyId, isActive: true,
+          mustChangePassword: false, sessionVersion: actor.member.sessionVersion, company: { isActive: true } },
+        select: { role: true },
+      });
+      return Boolean(member && (member.role === "ADMIN" || trip.partnerAssignedToId === actor.member.id));
+    },
+  });
+}
+
+async function applyTripStatus(req, res, { tripId, newStatus, actorId, partnerOrigin, partnerAccess }) {
+  try {
     if (!tripId || !newStatus) {
       return res
         .status(400)
         .json({ message: "tripId & newStatus are required" });
     }
 
-    if (!driverUserId) {
+    if (!actorId) {
       return res.status(401).json({
         success: false,
         message: "Bạn cần đăng nhập lại để tiếp tục.",
@@ -2045,44 +2082,52 @@ export async function changeTripStatus(req, res) {
 
     const result = await prisma.$transaction(async (tx) => {
       if (newStatus === "COMPLETED") await lockTripMilestones(tx);
-      const currentTrip = await tx.trip.findUnique({
+      await lockTrip(tx, tripId);
+      const row = await tx.trip.findUnique({
         where: { id: tripId }, include:{driver:{include:{phones:{orderBy:{createdAt:"desc"},take:1},driverProfile:true}}},
       });
 
-      if (!currentTrip) {
+      if (!row) {
         const error = new Error("Không tìm thấy chuyến.");
         error.statusCode = 404;
         throw error;
       }
 
-      if (!currentTrip.driverId || currentTrip.driverId !== driverUserId) {
-        const error = new Error(
-          "Bạn không phải tài xế đang thực hiện chuyến này.",
-        );
-        error.statusCode = 403;
-        throw error;
-      }
-
-      if (allowedTransitions[currentTrip.status] !== newStatus) {
-        const error = new Error(
-          `Không cho phép chuyển ${currentTrip.status} → ${newStatus}`,
-        );
-        error.statusCode = 400;
-        throw error;
+      const { driver, ...currentTrip } = row;
+      const driverFinishesPartnerTrip = !partnerOrigin && currentTrip.partnerCompanyId && newStatus === "COMPLETED";
+      if (partnerOrigin) {
+        if (!await partnerAccess(tx, currentTrip)) {
+          throw Object.assign(new Error("Bạn không có quyền xác nhận hoàn thành chuyến này."), { statusCode: 403 });
+        }
+        if (currentTrip.status === "COMPLETED" && currentTrip.partnerDriverFinishedAt) {
+          return { trip: currentTrip, unchanged: true };
+        }
+        if (!isAwaitingPartnerCompletion(currentTrip)) {
+          throw Object.assign(new Error("Chỉ xác nhận được khi chuyến đang chờ đối tác xác nhận."), { statusCode: 409 });
+        }
+      } else {
+        if (currentTrip.driverId !== actorId) {
+          throw Object.assign(new Error("Bạn không phải tài xế đang thực hiện chuyến này."), { statusCode: 403 });
+        }
+        if (driverFinishesPartnerTrip && currentTrip.partnerDriverFinishedAt &&
+            ["IN_PROGRESS", "COMPLETED"].includes(currentTrip.status)) {
+          return { trip: currentTrip, unchanged: true };
+        }
+        if (allowedTransitions[currentTrip.status] !== newStatus) {
+          throw Object.assign(new Error(`Không cho phép chuyển ${currentTrip.status} → ${newStatus}`), { statusCode: 400 });
+        }
       }
 
       const trip = await tx.trip.update({
-        where: {
-          id: tripId,
-          status: currentTrip.status,
-          driverId: driverUserId,
-        },
+        where: { id: tripId, status: currentTrip.status, version: currentTrip.version },
         data: {
-          status: newStatus,
+          ...(driverFinishesPartnerTrip ? { partnerDriverFinishedAt: new Date() } : { status: newStatus }),
           version: { increment: 1 },
         },
       });
 
+      const reason = partnerOrigin ? "partner_confirm_completion"
+        : driverFinishesPartnerTrip ? "partner_driver_finished" : "driver_change_status";
       const statusNotes = {
         CONTACTED: "Tài xế xác nhận đã liên hệ khách.",
         IN_PROGRESS:
@@ -2090,25 +2135,27 @@ export async function changeTripStatus(req, res) {
         COMPLETED:
           "Tài xế xác nhận đã trả khách và đã gửi ảnh, định vị điểm trả trong Liên hệ chuyến để Admin kiểm tra.",
       };
-
-      await tx.adminTripActionLog.create({
-        data: {
-          tripId,
-          fromStatus: currentTrip.status,
-          toStatus: newStatus,
-          actorRole: "DRIVER",
-          actorId: null,
-          actorUsername: driverUserId,
-          eventData:makeTripEvent(currentTrip,{kind:"STATUS_CHANGED",actorId:driverUserId}),
-          note: statusNotes[newStatus] || "Tài xế cập nhật trạng thái chuyến.",
-        },
+      const note = partnerOrigin ? "Đối tác xác nhận hoàn thành chuyến."
+        : driverFinishesPartnerTrip ? "Tài xế xác nhận đã trả khách. Chờ đối tác xác nhận hoàn thành."
+        : statusNotes[newStatus];
+      await recordTripEvent(tx, row, {
+        kind: "STATUS_CHANGED", fromStatus: currentTrip.status, toStatus: trip.status,
+        actorRole: partnerOrigin === "RIDER" ? "RIDER" : partnerOrigin ? "PARTNER" : "DRIVER",
+        actorId, actorName: req.partnerActor?.label || actorId, reason: note,
       });
+      if (partnerOrigin) {
+        await tx.partnerAuditLog.create({ data: {
+          companyId: trip.partnerCompanyId, actorId: partnerOrigin === "RIDER" ? `rider-${actorId}` : req.partnerActor.id,
+          actorLabel: req.partnerActor?.label || "Đối tác trên Rider", action: "COMPLETE_TRIP", targetId: trip.id,
+          detail: { source: partnerOrigin },
+        } });
+      }
 
       let riderNotification = null;
 
       try {
         riderNotification = await createRiderTripNotification(tx, trip, {
-          reason: "driver_change_status",
+          reason,
         });
       } catch (notificationError) {
         console.error(
@@ -2117,12 +2164,17 @@ export async function changeTripStatus(req, res) {
         );
       }
 
-      const milestone = newStatus === "COMPLETED" ? await recordTripMilestone(tx, trip.id) : null;
-      return { trip, currentTrip, riderNotification, milestone };
+      const milestone = trip.status === "COMPLETED" ? await recordTripMilestone(tx, trip.id) : null;
+      return { trip, currentTrip, riderNotification, milestone, reason };
     });
 
+    const { trip, currentTrip, riderNotification, reason } = result;
+    const source = reason === "driver_change_status" ? "driver_change_trip_status" : reason;
+    const respond = () => res.json(partnerOrigin
+      ? { success: true }
+      : { success: true, trip: serializeDriverTrip(trip, trip.status === "COMPLETED" ? "history" : "active") });
+    if (result.unchanged) return respond();
     await notifyTripMilestone(req, result.milestone);
-    const { trip, currentTrip, riderNotification } = result;
 
     const io = req.app?.get?.("io");
     try {
@@ -2136,7 +2188,7 @@ export async function changeTripStatus(req, res) {
         });
 
         emitAdminDashboardChanged(io, {
-          source: "driver_change_trip_status",
+          source,
           tripId: trip.id,
           driverId: trip.driverId || currentTrip.driverId || null,
           fromStatus: currentTrip.status,
@@ -2152,7 +2204,7 @@ export async function changeTripStatus(req, res) {
           driverId: trip.driverId || null,
           previousDriverId: currentTrip.driverId || null,
           updatedAt: trip.updatedAt || null,
-          reason: "driver_change_status",
+          reason,
           refreshAvailable: true,
         });
 
@@ -2162,12 +2214,12 @@ export async function changeTripStatus(req, res) {
           fromStatus: currentTrip.status,
           toStatus: trip.status,
           updatedAt: trip.updatedAt || null,
-          reason: "driver_change_status",
+          reason,
         });
 
         if (riderNotification && trip.riderId) {
           io.to(`rider:${trip.riderId}`).emit("rider:notification_changed", {
-            source: "driver_change_status",
+            source: reason,
             audience: "RIDER",
             targetUserId: trip.riderId,
             notificationId: riderNotification.id,
@@ -2189,7 +2241,7 @@ export async function changeTripStatus(req, res) {
         buildAdminTripStatusPushContent(
           trip,
           currentTrip.status,
-          "driver_change_trip_status",
+          source,
         ),
       );
     } catch (pushError) {
@@ -2198,13 +2250,13 @@ export async function changeTripStatus(req, res) {
 
     try {
       await sendTripStatusChangedToRider(trip, {
-        reason: "driver_change_status",
+        reason,
       });
     } catch (pushError) {
       console.error("[changeTripStatus] push rider error:", pushError);
     }
 
-    res.json({ success: true, trip: serializeDriverTrip(trip, newStatus === "COMPLETED" ? "history" : "active") });
+    return respond();
   } catch (e) {
     console.error("[Trip] changeTripStatus error:", e);
     res.status(e.statusCode || 400).json({
@@ -2566,6 +2618,9 @@ export async function adminChangeTripStatus(req, res) {
       }
 
       const fromStatus = trip.status;
+      if (trip.partnerCompanyId && toStatus === "COMPLETED") {
+        throw Object.assign(new Error("Chuyến đối tác cần tài xế và đối tác xác nhận hoàn thành."), { statusCode: 409 });
+      }
 
       const isRollback =
         (fromStatus === "IN_PROGRESS" && ["CONTACTED", "ACCEPTED"].includes(toStatus)) ||
@@ -2597,7 +2652,10 @@ export async function adminChangeTripStatus(req, res) {
 
       const updated = await tx.trip.update({
         where: { id, status: fromStatus, driverId: trip.driverId, version: trip.version },
-        data: { status: toStatus, version: { increment: 1 } },
+        data: {
+          status: toStatus, version: { increment: 1 },
+          ...(isRollback && trip.partnerDriverFinishedAt ? { partnerDriverFinishedAt: null } : {}),
+        },
       });
 
       const log = await tx.adminTripActionLog.create({

@@ -680,8 +680,8 @@ function buildRiderTripStatusPushContent(trip, options = {}) {
 export async function sendTripStatusChangedToRider(trip, options = {}) {
   if(!isDeliveringNotification())return notificationOutbox.enqueue('sendTripStatusChangedToRider',[trip,options],()=>sendTripStatusChangedToRider(...[trip,options]));
   try {
-    const current=await prisma.trip.findUnique({where:{id:trip.id},select:{status:true,isVerified:true,driverId:true}});
-    if(!current || current.status!==trip.status || Boolean(current.isVerified)!==Boolean(trip.isVerified) || (current.driverId || null)!==(trip.driverId || null))return;
+    const current=await prisma.trip.findUnique({where:{id:trip.id},select:{status:true,isVerified:true,driverId:true,partnerDriverFinishedAt:true}});
+    if(!current || current.status!==trip.status || Boolean(current.isVerified)!==Boolean(trip.isVerified) || Boolean(current.partnerDriverFinishedAt)!==Boolean(trip.partnerDriverFinishedAt) || (current.driverId || null)!==(trip.driverId || null))return;
     const recipientIds = await getTripRiderRecipientUserIds(prisma, trip);
     if (!recipientIds.length) return;
 

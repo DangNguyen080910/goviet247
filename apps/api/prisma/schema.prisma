@@ -343,6 +343,7 @@ model Trip {
   partnerBookerName String?
   partnerBookerPhone String?
   partnerGreeting String?
+  partnerDriverFinishedAt DateTime? @db.Timestamptz(6)
   partnerCreatedById String?
   partnerCreatedBy PartnerMember? @relation("PartnerTripCreator", fields: [partnerCreatedById], references: [id], onDelete: Restrict)
   partnerAssignedToId String?

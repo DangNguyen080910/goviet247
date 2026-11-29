@@ -30,6 +30,7 @@ import {
   acceptTrip,
   listMyTrips,
   listMyCustomerTrips,
+  confirmPartnerTripFromRider,
   changeTripStatus,
   getAssignedTrips,
   adminChangeTripStatus,
@@ -482,6 +483,7 @@ router.post("/", verifyToken, createRequestRateLimit({max:60,windowMs:60000,key:
 // Lịch sử chuyến của customer đang đăng nhập
 router.get('/booking-result',verifyToken,getBookingResult);
 router.get("/my", verifyToken, listMyCustomerTrips);
+router.post("/:id/confirm-partner-completion", verifyToken, confirmPartnerTripFromRider);
 
 // Rider tự huỷ chuyến chỉ khi PENDING và chưa được Admin duyệt.
 router.post("/:id/cancel-by-rider", verifyToken, async (req, res) => {

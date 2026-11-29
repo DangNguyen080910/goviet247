@@ -1,6 +1,7 @@
+import { PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../../../api/src/shared/partnerTripCompletion.js";
 import {fetchWithTimeout} from "../../../../mobile-chat/fetchWithTimeout.js";
 import CopyTripIdButton from "../common/CopyTripIdButton.jsx";
-import { tripRoutePoints } from '../../../../api/src/shared/tripRoute.js';
+import { tripDirection, tripRoutePoints } from '../../../../api/src/shared/tripRoute.js';
 import ClearableSearchField from "../common/ClearableSearchField.jsx";
 import {isRiderChatEnded,RIDER_CHAT_ENDED_NOTICE} from '../../../../api/src/shared/tripChat.js';
 import {partnerFetch} from './partnerSession';
@@ -17,11 +18,14 @@ export async function partnerRequest(path,{token,companyId,method='GET',body,sig
   if(!res.ok || !data.success) {const e=new Error(data.message || 'Chưa xử lý được yêu cầu.');e.status=res.status;throw e;}
   return data;
 }
-export const statuses={PENDING:'Tất cả chuyến đang chờ',PENDING_REVIEW:'Chờ duyệt',PENDING_DRIVER:'Chờ tài xế',ACCEPTED:'Đã nhận',CONTACTED:'Đã xác nhận',IN_PROGRESS:'Đang thực hiện',COMPLETED:'Hoàn thành',CANCELLED:'Đã hủy'};
-const tripStatusLabel=t=>t.status==='PENDING'?(t.isVerified||t.verifiedAt?'Chờ tài xế':'Chờ duyệt'):statuses[t.status];
-const actions={CREATE_COMPANY:'Tạo công ty',UPDATE_COMPANY:'Cập nhật công ty',CREATE_MEMBER:'Thêm nhân viên',UPDATE_MEMBER:'Cập nhật nhân viên',CHANGE_PASSWORD:'Đổi mật khẩu',CREATE_TRIP:'Tạo chuyến',ASSIGN_TRIP:'Chuyển điều phối',CANCEL_TRIP:'Hủy chuyến'};
+export const statuses={PENDING:'Tất cả chuyến đang chờ',PENDING_REVIEW:'Chờ duyệt',PENDING_DRIVER:'Chờ tài xế',ACCEPTED:'Đã nhận',CONTACTED:'Đã xác nhận',IN_PROGRESS:'Đang thực hiện',AWAITING_PARTNER_COMPLETION:PARTNER_COMPLETION_LABEL,COMPLETED:'Hoàn thành',CANCELLED:'Đã hủy'};
+const tripStatusLabel=t=>t.awaitingPartnerCompletion?PARTNER_COMPLETION_LABEL:t.status==='PENDING'?(t.isVerified||t.verifiedAt?'Chờ tài xế':'Chờ duyệt'):statuses[t.status];
+const actions={CREATE_COMPANY:'Tạo công ty',UPDATE_COMPANY:'Cập nhật công ty',CREATE_MEMBER:'Thêm nhân viên',UPDATE_MEMBER:'Cập nhật nhân viên',CHANGE_PASSWORD:'Đổi mật khẩu',CREATE_TRIP:'Tạo chuyến',ASSIGN_TRIP:'Chuyển điều phối',CANCEL_TRIP:'Hủy chuyến',COMPLETE_TRIP:'Xác nhận hoàn thành chuyến'};
 const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
 const time=t=>t?new Date(t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh', hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }):'—';
+const tripColumns = ['Mã chuyến', 'Giờ đón', 'Giờ về', 'Loại chuyến', 'Lộ trình', 'Loại xe', 'Người tạo / Phụ trách', 'Thông tin xe', 'Trạng thái', 'Giá', ''];
+const roundTrip = trip => tripDirection(trip) === 'ROUND_TRIP';
+const directionLabel = trip => roundTrip(trip) ? 'Khứ hồi' : 'Một chiều';
 const vehicles={CAR_5:'Xe 5 chỗ',CAR_7:'Xe 7 chỗ',CAR_16:'Xe 16 chỗ'};
 function usePartnerApi(token,companyId) {
   return (path,options={})=>partnerRequest(path,{token,companyId,...options});
@@ -48,6 +52,24 @@ export function PartnerTrips({token,companyId,tripId,onSelect,onClose,renderTrip
   },[tripId,token,companyId,revision]);
   async function assign(id){setBusy(true);try{await api(`/trips/${selected.id}/assignment`,{method:'PATCH',body:{assignedToId:id}});setRevision(v=>v+1);}catch(e){setError(e.message);}finally{setBusy(false);}}
   async function cancel(trip=selected){if(!window.confirm('Hủy chuyến đang chờ duyệt này?'))return;setBusy(true);try{await api(`/trips/${trip.id}/cancel`,{method:'POST'});setRevision(v=>v+1);}catch(e){setError(e.message);}finally{setBusy(false);}}
+  async function complete(trip) {
+    if (busy || !window.confirm(PARTNER_COMPLETION_CONFIRMATION)) return;
+    setBusy(true);
+    try {
+      await api(`/trips/${encodeURIComponent(trip.id)}/confirm-completion`, { method: 'POST' });
+      const markCompleted = item => item?.id === trip.id ? {
+        ...item, status: 'COMPLETED', awaitingPartnerCompletion: false, canConfirmPartnerCompletion: false,
+        canChat: false, vehicle: null,
+      } : item;
+      setSelected(markCompleted);
+      setItems(current => current.map(markCompleted));
+      setRevision(v=>v+1);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return <Stack spacing={2}>
     <Typography variant="h5">Chuyến xe</Typography>
     <Typography color="text.secondary">Quản lý theo giờ đón tại Việt Nam. Thông tin xe được ẩn khi chuyến kết thúc.</Typography>
@@ -58,24 +80,32 @@ export function PartnerTrips({token,companyId,tripId,onSelect,onClose,renderTrip
       <ClearableSearchField onClear={() => { setSearch(""); setPage(1); }} label="Tìm mã chuyến" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}}/>
       <Button onClick={()=>setRevision(v=>v+1)}>Làm mới</Button>
     </Stack>
-    <TableContainer component={Paper}><Table size="small"><TableHead><TableRow>{['Mã chuyến','Giờ đón','Lộ trình','Loại xe','Người tạo / Phụ trách','Thông tin xe','Trạng thái','Giá',''].map((v,i)=><TableCell key={i}>{v}</TableCell>)}</TableRow></TableHead>
+    <TableContainer component={Paper}><Table size="small"><TableHead><TableRow>{tripColumns.map((v,i)=><TableCell key={i}>{v}</TableCell>)}</TableRow></TableHead>
       <TableBody>{items.map(t=><TableRow key={t.id} hover>
-        <TableCell><Button onClick={()=>onSelect(t.id)}>{t.id.slice(-8).toUpperCase()}</Button><CopyTripIdButton tripId={t.id}/>{renderTripHistory?.(t.id)}</TableCell><TableCell sx={{minWidth:145}}>{time(t.pickupTime)}</TableCell>
+        <TableCell><Button onClick={()=>onSelect(t.id)}>{t.id.slice(-8).toUpperCase()}</Button><CopyTripIdButton tripId={t.id}/>{renderTripHistory?.(t.id)}</TableCell><TableCell sx={{whiteSpace:'nowrap'}}>{time(t.pickupTime)}</TableCell>
+        <TableCell sx={{whiteSpace:'nowrap'}}>{roundTrip(t) ? time(t.returnTime) : '—'}</TableCell>
+        <TableCell sx={{whiteSpace:'nowrap'}}>{directionLabel(t)}</TableCell>
         <TableCell sx={{minWidth:230}}>{tripRoutePoints(t).map((point,index)=><Typography key={index} variant="body2">{point.label}: {point.address}</Typography>)}</TableCell><TableCell>{vehicles[t.carType]}</TableCell>
         <TableCell>{t.createdBy?.displayName||'GoViet247'}<br/><strong>{t.assignedTo?.displayName||'—'}</strong></TableCell>
         <TableCell>{t.vehicle ? `${t.vehicle.brand||''} ${t.vehicle.model||''} · ${t.vehicle.plate||''}`:'—'}</TableCell>
         <TableCell><Chip size="small" label={tripStatusLabel(t)} color={t.status==='COMPLETED'?'success':'default'}/></TableCell><TableCell sx={{whiteSpace:'nowrap'}}>{money(t.totalPrice)}</TableCell>
-        <TableCell>{t.canChat?<Button onClick={()=>openTripChat(t.id)}>Chat{t.unread?` (${t.unread})`:""}</Button>:isRiderChatEnded(t.status)?<Button sx={{color:"#64748b",bgcolor:"#f1f5f9"}} onClick={()=>window.alert(RIDER_CHAT_ENDED_NOTICE)}>Chat chuyến (đã kết thúc)</Button>:null}{t.canCancel&&<Button color="error" disabled={busy} onClick={()=>cancel(t)}>Hủy chuyến</Button>}</TableCell>
-      </TableRow>)}{!items.length&&<TableRow><TableCell colSpan={9}>Chưa có chuyến phù hợp.</TableCell></TableRow>}</TableBody></Table></TableContainer>
+        <TableCell>{t.canChat?<Button onClick={()=>openTripChat(t.id)}>Chat{t.unread?` (${t.unread})`:""}</Button>:t.status!=='COMPLETED'&&isRiderChatEnded(t.status)?<Button sx={{color:"#64748b",bgcolor:"#f1f5f9"}} onClick={()=>window.alert(RIDER_CHAT_ENDED_NOTICE)}>Chat chuyến (đã kết thúc)</Button>:null}{t.canConfirmPartnerCompletion&&<Button disabled={busy} onClick={()=>complete(t)}>Xác nhận hoàn thành</Button>}{t.canCancel&&<Button color="error" disabled={busy} onClick={()=>cancel(t)}>Hủy chuyến</Button>}</TableCell>
+      </TableRow>)}{!items.length&&<TableRow><TableCell colSpan={tripColumns.length}>Chưa có chuyến phù hợp.</TableCell></TableRow>}</TableBody></Table></TableContainer>
     <Stack direction="row" spacing={2} alignItems="center"><Typography>{total} chuyến</Typography><Pagination count={Math.max(1,Math.ceil(total/50))} page={page} onChange={(_,n)=>setPage(n)}/></Stack>
     <Dialog open={Boolean(selected&&tripId)} onClose={onClose} fullWidth maxWidth="sm"><DialogTitle>Chi tiết chuyến #{selected?.id.slice(-8).toUpperCase()} <CopyTripIdButton tripId={selected?.id}/></DialogTitle><DialogContent>
-      {selected&&<Stack spacing={2} sx={{pt:1}}>{renderTripHistory?.(selected.id)}<Chip label={tripStatusLabel(selected)}/><Typography>{time(selected.pickupTime)} · {vehicles[selected.carType]} · {money(selected.totalPrice)}</Typography>
+      {selected&&<Stack spacing={2} sx={{pt:1}}>{renderTripHistory?.(selected.id)}<Chip label={tripStatusLabel(selected)}/><Typography>{vehicles[selected.carType]} · {money(selected.totalPrice)}</Typography>
+        <Box>
+          <Typography>Loại chuyến: {directionLabel(selected)}</Typography>
+          <Typography>Giờ đón: {time(selected.pickupTime)}</Typography>
+          {roundTrip(selected) && <Typography>Giờ bắt đầu quay về: {time(selected.returnTime)}</Typography>}
+        </Box>
         {tripRoutePoints(selected).map((point,index)=><Typography key={index}>{point.label}: {point.address}</Typography>)}
         {selected.note&&<Typography>Ghi chú: {selected.note}</Typography>}
         <Typography>Người tạo: {selected.createdBy?.displayName||'GoViet247'}</Typography>
         <TextField select label="Điều phối phụ trách" disabled={busy||!selected.canReassign||['COMPLETED','CANCELLED'].includes(selected.status)} value={selected.assignedTo?.id||''} onChange={e=>assign(e.target.value)}>{members.map(m=><MenuItem key={m.id} value={m.id}>{m.displayName} ({m.username})</MenuItem>)}</TextField>
         {selected.vehicle&&<Typography>Xe: {selected.vehicle.brand} {selected.vehicle.model} · {selected.vehicle.color} · {selected.vehicle.plate}</Typography>}
-        {selected.canChat?<Button variant="contained" onClick={()=>openTripChat(selected.id)}>Chat chuyến</Button>:isRiderChatEnded(selected.status)?<Button sx={{color:"#64748b",bgcolor:"#f1f5f9"}} onClick={()=>window.alert(RIDER_CHAT_ENDED_NOTICE)}>Chat chuyến (đã kết thúc)</Button>:null}
+        {selected.canChat?<Button variant="contained" onClick={()=>openTripChat(selected.id)}>Chat chuyến</Button>:selected.status!=='COMPLETED'&&isRiderChatEnded(selected.status)?<Button sx={{color:"#64748b",bgcolor:"#f1f5f9"}} onClick={()=>window.alert(RIDER_CHAT_ENDED_NOTICE)}>Chat chuyến (đã kết thúc)</Button>:null}
+        {selected.canConfirmPartnerCompletion&&<Button variant="contained" disabled={busy} onClick={()=>complete(selected)}>Xác nhận hoàn thành</Button>}
         {selected.canCancel&&<Button color="error" disabled={busy} onClick={()=>cancel(selected)}>Hủy chuyến chờ duyệt</Button>}
         {error&&<Alert severity="error">{error}</Alert>}<Button onClick={onClose}>Đóng</Button>
       </Stack>}

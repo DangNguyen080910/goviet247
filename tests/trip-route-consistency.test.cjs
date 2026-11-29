@@ -76,7 +76,9 @@ test('Admin assigned endpoint selects and returns canonical direction even witho
 test('Driver active, available and completed serializers keep the revisited stop and return in order', async () => {
   const route = await shared;
   const { hasActiveTripContact } = await import('../apps/api/src/shared/tripContact.js');
+  const { isAwaitingPartnerCompletion } = await import('../apps/api/src/shared/partnerTripCompletion.js');
   const serialize = controller('serializeDriverTrip', {
+    isAwaitingPartnerCompletion,
     dropoffIsRepresented: route.dropoffIsRepresented, hasActiveTripContact,
     normalizeDisplayAddress: value => value, maskAddress: value => value,
     maskRiderName: () => 'Khách hàng', maskRiderPhone: () => '',

@@ -1,3 +1,4 @@
+import { isAwaitingPartnerCompletion } from "../src/shared/partnerTripCompletion.js";
 import { recordTripEvent, makeTripEvent } from "../src/services/tripHistory.js";
 import { tripPagination, tripPage } from "../src/services/tripPagination.js";
 import test from "node:test";
@@ -17,7 +18,7 @@ const controllerSource = readFileSync(new URL('../src/controllers/tripController
 function driverSerializer() {
   const start = controllerSource.indexOf('function serializeDriverTrip(');
   const end = controllerSource.indexOf('\n}', start) + 2;
-  const deps = { dropoffIsRepresented, hasActiveTripContact, containsContactNumber, normalizeDisplayAddress: v => v,
+  const deps = { isAwaitingPartnerCompletion, dropoffIsRepresented, hasActiveTripContact, containsContactNumber, normalizeDisplayAddress: v => v,
     maskAddress: () => 'Địa chỉ đã ẩn', maskRiderName: () => 'Khách hàng', maskRiderPhone: () => '' };
   return new Function(...Object.keys(deps), controllerSource.slice(start, end) + '; return serializeDriverTrip;')(...Object.values(deps));
 }
@@ -29,7 +30,7 @@ test('customer API keeps active vehicle details and never includes a driver phon
   const statuses = [...activeStatuses, 'PENDING', 'COMPLETED', 'CANCELLED'];
   let options;
   const dependencies = {
-    tripPagination, tripPage, hasActiveTripContact,
+    isAwaitingPartnerCompletion, tripPagination, tripPage, hasActiveTripContact,
     prisma: { trip: { findMany: async query => {
       options = query;
       return statuses.map(status => ({ id: status, riderId: 'rider', driverId: 'driver', status, driver }));
@@ -159,20 +160,23 @@ test('Driver status changes return the private trip projection instead of the ra
   const serializeDriverTrip = driverSerializer();
   const start = controllerSource.indexOf('export async function changeTripStatus(');
   const end = controllerSource.indexOf('\n}', start) + 2;
+  const applyStart = controllerSource.indexOf('async function applyTripStatus(');
+  const applyEnd = controllerSource.indexOf('\n}', applyStart) + 2;
   for (const [from, to] of [['ACCEPTED', 'CONTACTED'], ['CONTACTED', 'IN_PROGRESS'], ['IN_PROGRESS', 'COMPLETED']]) {
     const trip = { id: 'trip', driverId: 'driver', status: from, partnerCompanyId: 'company',
       riderName: '0901111111', riderPhone: '0901111111', partnerBookerPhone: '0901111111', partnerManagerPhone: '0902222222' };
-    const tx = { trip: { findUnique: async () => trip, update: async ({ data }) => ({ ...trip, status: data.status }) },
+    const tx = { trip: { findUnique: async () => trip, update: async ({ data }) => ({ ...trip, ...data }) },
       adminTripActionLog: { create: async () => ({}) } };
     const noop = async () => null;
-    const deps = { makeTripEvent,recordTripEvent,prisma: { $transaction: fn => fn(tx) }, serializeDriverTrip,
-      lockTripMilestones: noop, recordTripMilestone: noop, notifyTripMilestone: noop,
+    const deps = { isAwaitingPartnerCompletion, makeTripEvent,recordTripEvent,prisma: { $transaction: fn => fn(tx) }, serializeDriverTrip,
+      lockTrip: noop, lockTripMilestones: noop, recordTripMilestone: noop, notifyTripMilestone: noop,
       createRiderTripNotification: noop, sendAdminPushNotification: noop,
       buildAdminTripStatusPushContent: () => ({}), sendTripStatusChangedToRider: noop, console };
-    const action = new Function(...Object.keys(deps), controllerSource.slice(start, end).replace('export ', '') + ';return changeTripStatus;')(...Object.values(deps));
+    const action = new Function(...Object.keys(deps), controllerSource.slice(start, end).replace('export ', '') + '\n' + controllerSource.slice(applyStart, applyEnd) + ';return changeTripStatus;')(...Object.values(deps));
     const res = { status: () => assert.fail('API error'), json(body) { this.body = body; } };
     await action({ user: { id: 'driver' }, body: { tripId: 'trip', newStatus: to } }, res);
-    assert.equal(res.body.success, true); assert.equal(res.body.trip.status, to);
+    assert.equal(res.body.success, true); assert.equal(res.body.trip.status, to === "COMPLETED" ? "IN_PROGRESS" : to);
+    assert.equal(res.body.trip.awaitingPartnerCompletion, to === "COMPLETED");
     assert.equal(res.body.trip.isPartnerTrip, true);
     assert.doesNotMatch(JSON.stringify(res.body.trip), /0901111111|0902222222/);
   }

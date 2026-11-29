@@ -126,6 +126,8 @@ type RiderTripItem = {
   riderName?: string | null;
   riderPhone?: string | null;
   canManage?: boolean;
+  awaitingPartnerCompletion?: boolean;
+  canConfirmPartnerCompletion?: boolean;
   note?: string | null;
   driverVehicle?: {
     vehicleBrand?: string | null;
@@ -157,6 +159,20 @@ export async function getMyTrips(): Promise<RiderTripItem[]> {
     if (!res.ok) throw Object.assign(new Error(data.message || "Không tải được danh sách chuyến."),{status:res.status});
     return data;
   });
+}
+
+export async function confirmPartnerTripCompletion(tripId: string) {
+  const token = await getRiderToken();
+  if (!token) throw new Error("Bạn cần đăng nhập để xác nhận hoàn thành.");
+
+  const res = await fetchWithTimeout(
+    `${API_BASE_URL}/api/trips/${encodeURIComponent(tripId)}/confirm-partner-completion`,
+    { method: "POST", headers: { Authorization: `Bearer ${token}` } },
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) {
+    throw new Error(data.message || "Không thể xác nhận hoàn thành chuyến.");
+  }
 }
 
 export async function cancelTripByRider(

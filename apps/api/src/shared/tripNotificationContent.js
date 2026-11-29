@@ -1,3 +1,5 @@
+import { isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "./partnerTripCompletion.js";
+
 // In-app and push notifications share wording, including bookings on behalf of others.
 export function tripNotificationContent(trip, reason='') {
   const status=String(trip?.status||'').trim().toUpperCase();
@@ -11,6 +13,8 @@ export function tripNotificationContent(trip, reason='') {
     title='Đã có tài xế nhận chuyến';message='Mở Liên hệ chuyến để xác nhận lịch đón và trao đổi với tài xế.';
   } else if(status==='CONTACTED') {
     title='Đã xác nhận liên hệ';message='Tài xế đã xác nhận liên hệ. Mở Liên hệ chuyến nếu cần bổ sung thông tin đón khách.';
+  } else if(isAwaitingPartnerCompletion(trip)) {
+    title=PARTNER_COMPLETION_LABEL;message='Tài xế đã trả khách. Sau khi đối soát, vui lòng mở Hoạt động để xác nhận hoàn thành chuyến.';
   } else if(status==='IN_PROGRESS') {
     title='Chuyến đi đã bắt đầu';message='Tài xế đã xác nhận đón khách. Chúc quý khách có hành trình an toàn.';
   } else if(status==='COMPLETED') {

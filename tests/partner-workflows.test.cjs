@@ -45,7 +45,7 @@ function routes(){
  const access={partnerAuth(){},partnerWrap:fn=>fn,partnerFail:fail,companyScope:req=>req.partnerActor.superAdmin?req.query.companyId:req.partnerActor.member.companyId,
   requireCompanyAdmin:req=>{if(!req.partnerActor.superAdmin&&req.partnerActor.member.role!=='ADMIN')throw fail('denied',403);},requireSuperAdmin(){},publicMember:m=>m,publicCompany:c=>c,serializePartnerTrip:t=>t,partnerAudit:async()=>{}};
  load('apps/api/src/routes/partners.js',{'../services/partnerRiderAccess.js':load('apps/api/src/services/partnerRiderAccess.js',{}),'../shared/tripSelfService.js':load('apps/api/src/shared/tripSelfService.js',{}),'../shared/tripChatVisibility.js':{},express:{Router:()=>fakeRouter},bcryptjs:{default:{hash:async()=> 'hash'}},sharp:{default:()=>{}},'../utils/db.js':{prisma:db},'../services/partnerAccess.js':access,
-  './trips.js':{createTripHandler:async req=>{booking=req;}},'../controllers/pricingController.js':{quote(){}},'../shared/tripChat.js':{assertNoContactNumber(){}},'../services/tripAudience.js':{emitDriverTripEvent(){}}});
+  '../controllers/tripController.js':{},'./trips.js':{createTripHandler:async req=>{booking=req;}},'../controllers/pricingController.js':{quote(){}},'../shared/tripChat.js':{assertNoContactNumber(){}},'../services/tripAudience.js':{emitDriverTripEvent(){}}});
  const res={json:d=>d,status(){return this;}};db.$transaction=fn=>fn(db);db.$queryRawUnsafe=async()=>[];db.partnerAuditLog={create:async()=>{}};
  return{handlers,db,res,booking:()=>booking};
 }

@@ -1,3 +1,4 @@
+import { PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { canSelfCancelTrip } from "../../api/src/shared/tripSelfService.js";
 import { TripChatButton } from "../services/tripChat";
@@ -22,7 +23,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import AppBrandHeader from "../components/AppBrandHeader";
-import { cancelTripByRider, getMyTrips } from "../services/tripApi";
+import { cancelTripByRider, confirmPartnerTripCompletion, getMyTrips } from "../services/tripApi";
 import { onRiderSocketEvent } from "../services/riderSocket";
 import { useTripActivity } from "../context/TripActivityContext";
 
@@ -46,6 +47,8 @@ type TripItem = {
   riderName?: string | null;
   riderPhone?: string | null;
   canManage?: boolean;
+  awaitingPartnerCompletion?: boolean;
+  canConfirmPartnerCompletion?: boolean;
   driverId?: string | null;
   cancelledAt?: string | null;
   note?: string | null;
@@ -97,6 +100,8 @@ function getTripStatusMeta(item: TripItem) {
   const status = String(item?.status || "")
     .trim()
     .toUpperCase();
+
+  if (item.awaitingPartnerCompletion) return { label: PARTNER_COMPLETION_LABEL, bg: "#FEF3C7", text: "#92400E" };
 
   const isVerified = Boolean(item?.isVerified);
   const hasVerifiedAt = Boolean(item?.verifiedAt);
@@ -203,6 +208,7 @@ export default function RiderTripHistoryScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [items, setItems] = useState<TripItem[]>([]);
   const [errorText, setErrorText] = useState("");
+  const [completingTripId, setCompletingTripId] = useState("");
   const [cancellingTripId, setCancellingTripId] = useState("");
 
   const scrollViewRef = useRef<ScrollView | null>(null);
@@ -234,6 +240,35 @@ export default function RiderTripHistoryScreen() {
         setLoading(false);
       }
     }
+  }
+
+  function handleCompleteTrip(item: TripItem) {
+    if (!item.canConfirmPartnerCompletion || completingTripId) return;
+    async function complete() {
+      setCompletingTripId(item.id);
+      try {
+        await confirmPartnerTripCompletion(item.id);
+        setItems(current => current.map(trip => trip.id === item.id ? {
+          ...trip, status: "COMPLETED", awaitingPartnerCompletion: false,
+          canConfirmPartnerCompletion: false, driverVehicle: null,
+        } : trip));
+        await loadTrips({ silent: true });
+      } catch (error) {
+        Alert.alert("Lỗi", error instanceof Error ? error.message : "Không thể xác nhận hoàn thành chuyến.");
+      } finally {
+        setCompletingTripId("");
+      }
+    }
+
+    if (Platform.OS === "web") {
+      if (window.confirm(PARTNER_COMPLETION_CONFIRMATION)) void complete();
+      return;
+    }
+
+    Alert.alert("Xác nhận hoàn thành", PARTNER_COMPLETION_CONFIRMATION, [
+      { text: "Để sau", style: "cancel" },
+      { text: "Xác nhận hoàn thành", onPress: () => void complete() },
+    ]);
   }
 
   async function doCancelTrip(item: TripItem) {
@@ -551,6 +586,18 @@ export default function RiderTripHistoryScreen() {
                       <Text style={styles.noteValue}>{item.note}</Text>
                     </View>
                   ) : null}
+
+                  {item.canConfirmPartnerCompletion && (
+                    <Pressable
+                      style={styles.primaryButton}
+                      disabled={Boolean(completingTripId)}
+                      onPress={() => handleCompleteTrip(item)}
+                    >
+                      <Text style={styles.primaryButtonText}>
+                        {completingTripId === item.id ? "Đang xác nhận..." : "Xác nhận hoàn thành"}
+                      </Text>
+                    </Pressable>
+                  )}
 
                   {item.canManage !== false && canSelfCancelTrip(item) ? (
                     <Pressable

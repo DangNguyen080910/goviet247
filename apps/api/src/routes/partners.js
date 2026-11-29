@@ -1,3 +1,4 @@
+import { confirmPartnerTripFromWeb } from "../controllers/tripController.js";
 import { partnerSessionPolicy, setPartnerRefreshCookie, refreshPartnerSession, partnerRememberUntil } from '../services/partnerAccess.js';
 import { normalizePartnerPhone } from '../services/partnerRiderAccess.js';
 import { canSelfCancelTrip } from '../shared/tripSelfService.js';
@@ -189,9 +190,13 @@ router.get('/trips',wrap(async(req,res)=>{
     where.status='PENDING';
     if(req.query.status==='PENDING_REVIEW') Object.assign(where,{isVerified:false,verifiedAt:null});
     else where.OR=[{isVerified:true},{verifiedAt:{not:null}}];
+  } else if (req.query.status === "AWAITING_PARTNER_COMPLETION") {
+    where.status = "IN_PROGRESS";
+    where.partnerDriverFinishedAt = { not: null };
   } else if(req.query.status) {
     if(!['PENDING','ACCEPTED','CONTACTED','IN_PROGRESS','COMPLETED','CANCELLED'].includes(req.query.status)) throw fail('Trạng thái không hợp lệ.');
     where.status=req.query.status;
+    if (where.status === "IN_PROGRESS") where.partnerDriverFinishedAt = null;
   }
   if(req.query.date) {
     const day=String(req.query.date);
@@ -205,6 +210,7 @@ router.get('/trips',wrap(async(req,res)=>{
     const item=serializePartnerTrip(t);
     item.canReassign=actor.superAdmin || actor.member.role==='ADMIN' || t.partnerAssignedToId===actor.member.id;
     item.canCancel=item.canCancel && item.canReassign;
+    item.canConfirmPartnerCompletion=item.awaitingPartnerCompletion && !actor.superAdmin && item.canReassign;
     item.canChat=actor.superAdmin || (item.canChat && (actor.member.role==='ADMIN' || t.partnerAssignedToId===actor.member.id));
     if(item.canChat) {
       const read=await prisma.tripChatRead.findUnique({where:{tripId_actorId:{tripId:t.id,actorId}}});
@@ -220,8 +226,13 @@ router.get('/trips/:id',wrap(async(req,res)=>{
   const item=serializePartnerTrip(trip),actor=req.partnerActor;
   item.canReassign=actor.superAdmin || actor.member.role==='ADMIN' || trip.partnerAssignedToId===actor.member.id;
   item.canCancel=item.canCancel && item.canReassign;
+  item.canConfirmPartnerCompletion=item.awaitingPartnerCompletion && !actor.superAdmin && item.canReassign;
   item.canChat=actor.superAdmin || (item.canChat && (actor.member.role==='ADMIN' || trip.partnerAssignedToId===actor.member.id));
   res.json({success:true,trip:item});
+}));
+router.post('/trips/:id/confirm-completion', wrap(async (req, res) => {
+  if (req.partnerActor.superAdmin) throw fail('Chỉ đối tác được xác nhận hoàn thành chuyến này.', 403);
+  await confirmPartnerTripFromWeb(req, res);
 }));
 router.patch('/trips/:id/assignment',wrap(async(req,res)=>{
   const companyId=companyScope(req),assigneeId=text(req.body.assignedToId);

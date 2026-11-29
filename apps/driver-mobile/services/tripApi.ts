@@ -77,6 +77,7 @@ export type AvailableTripItem = {
 
 export type MyTripItem = {
   id: string;
+  awaitingPartnerCompletion?: boolean;
   isPartnerTrip?: boolean;
   partnerCompanyName?: string | null;
   partnerGreeting?: string | null;

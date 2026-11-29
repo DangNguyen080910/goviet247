@@ -1,3 +1,4 @@
+import { PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import NotificationContent from "../../mobile-chat/NotificationContent";
 import { sortNotifications } from "../../api/src/shared/notificationPresentation.js";
 import { driverServerClock } from "../services/serverClock";
@@ -1076,7 +1077,7 @@ export default function DashboardScreen() {
 
       try {
         setChangingTripId(statusConfirmTrip.id);
-        await changeDriverTripStatus(statusConfirmTrip.id, nextStatus);
+        const result = await changeDriverTripStatus(statusConfirmTrip.id, nextStatus);
 
         setStatusConfirmTripId(null);
 
@@ -1088,7 +1089,7 @@ export default function DashboardScreen() {
           COMPLETED: "Đã hoàn thành chuyến.",
         };
 
-        showSuccess(successMessages[nextStatus]);
+        showSuccess(result?.trip?.awaitingPartnerCompletion ? "Đã xác nhận trả khách. Chờ đối tác xác nhận hoàn thành." : successMessages[nextStatus]);
       } catch (error) {
         const message =
           error instanceof Error
@@ -1103,10 +1104,10 @@ export default function DashboardScreen() {
     [loadAvailableTrips, loadMyTrips, statusConfirmTrip],
   );
 
-  const getStatusActionLabel = (status: MyTripItem["status"]) => {
+  const getStatusActionLabel = ({status, isPartnerTrip}: MyTripItem) => {
     if (status === "ACCEPTED") return "Đã liên hệ khách";
     if (status === "CONTACTED") return "Xác nhận đã đón khách";
-    if (status === "IN_PROGRESS") return "Hoàn thành chuyến";
+    if (status === "IN_PROGRESS") return isPartnerTrip ? "Đã chở khách xong" : "Hoàn thành chuyến";
     return "Cập nhật trạng thái";
   };
 
@@ -1131,6 +1132,14 @@ export default function DashboardScreen() {
       };
     }
 
+    if (trip?.isPartnerTrip && trip.status === "IN_PROGRESS") {
+      return {
+        title: "Xác nhận đã chở khách xong",
+        message: "Bạn xác nhận đã trả khách an toàn và đã gửi ảnh, định vị điểm trả trong Liên hệ chuyến?",
+        note: "Chat vẫn mở để đối soát. Đối tác sẽ xác nhận hoàn thành chuyến sau.",
+        confirmLabel: "Xác nhận đã trả khách",
+      };
+    }
     return {
       title: "Xác nhận hoàn thành chuyến",
       message: `Bạn xác nhận đã trả khách an toàn và đã gửi hình ảnh kèm định vị điểm trả trong Liên hệ chuyến để Admin kiểm tra?`,
@@ -1687,7 +1696,7 @@ export default function DashboardScreen() {
                       styles.tripStatusBadgeTextCancelled,
                   ]}
                 >
-                  {getStatusLabel(trip.status)}
+                  {trip.awaitingPartnerCompletion ? PARTNER_COMPLETION_LABEL : getStatusLabel(trip.status)}
                 </Text>
               </View>
             </View>
@@ -1701,7 +1710,7 @@ export default function DashboardScreen() {
             )}
           </View>
 
-          <View style={styles.cardFooterRow}>
+          {!trip.awaitingPartnerCompletion && <View style={styles.cardFooterRow}>
             <TouchableOpacity
               style={[
                 styles.leftActionButton,
@@ -1716,7 +1725,7 @@ export default function DashboardScreen() {
               <Text style={styles.acceptButtonText}>
                 {isChanging
                   ? "Đang cập nhật..."
-                  : getStatusActionLabel(trip.status)}
+                  : getStatusActionLabel(trip)}
               </Text>
             </TouchableOpacity>
 
@@ -1733,7 +1742,7 @@ export default function DashboardScreen() {
                 {isCanceling ? "Đang huỷ..." : "Huỷ chuyến"}
               </Text>
             </TouchableOpacity>
-          </View>
+          </View>}
         </View>
       );
     });

@@ -24,9 +24,10 @@ async function serializeDriver(trip, scope = 'available') {
   const tree = ts.createSourceFile('controller.js', source, ts.ScriptTarget.Latest, true);
   const fn = tree.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'serializeDriverTrip');
   const { dropoffIsRepresented, tripRoutePoints } = await routeModule;
-  const serialize = new Function('dropoffIsRepresented', 'tripRoutePoints', 'normalizeDisplayAddress', 'hasActiveTripContact',
+  const { isAwaitingPartnerCompletion } = await import('../apps/api/src/shared/partnerTripCompletion.js');
+  const serialize = new Function('isAwaitingPartnerCompletion', 'dropoffIsRepresented', 'tripRoutePoints', 'normalizeDisplayAddress', 'hasActiveTripContact',
     'maskAddress', 'maskRiderName', 'maskRiderPhone', fn.getText(tree) + ';return serializeDriverTrip;')(
-    dropoffIsRepresented, tripRoutePoints, value => value, () => true, value => value, () => 'Khách hàng', () => '',
+    isAwaitingPartnerCompletion, dropoffIsRepresented, tripRoutePoints, value => value, () => true, value => value, () => 'Khách hàng', () => '',
   );
   return serialize(trip, scope);
 }
