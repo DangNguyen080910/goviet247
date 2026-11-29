@@ -1,6 +1,6 @@
 import { destinationChargeLines, destinationSummary, INCLUDED_CHARGES_LABEL } from './destinationService.js';
-export function driverTourSummary(snapshot, { hidePaymentAndScope = false, chargesOnly = false } = {}) {
-  const summary = chargesOnly ? [] : destinationSummary(snapshot);
+export function driverTourSummary(snapshot, { hidePaymentAndScope = false, chargesOnly = false, showTitle = true } = {}) {
+  const summary = chargesOnly ? [] : destinationSummary(snapshot, { showTitle });
   const result = chargesOnly || !hidePaymentAndScope ? summary : summary.slice(0, -2);
   if (snapshot?.version === 5) {
     const charges = destinationChargeLines(snapshot, { combineCharterAndOvernight: true });

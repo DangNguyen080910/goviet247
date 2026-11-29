@@ -12,7 +12,7 @@ export function ServiceSummary({ snapshot, quote = false, config }: { snapshot?:
   ];
   return (
     <View style={{ padding: 12, marginVertical: 10, backgroundColor: "#eff6ff", borderRadius: 10 }}>
-      {(quote ? destinationQuoteSummary(snapshot, config) : destinationSummary(snapshot)).map((line: string, index: number) => (
+      {(quote ? destinationQuoteSummary(snapshot, config) : destinationSummary(snapshot, { showTitle: false })).map((line: string, index: number) => (
         <Text key={index} style={{ color: "#1e3a5f", marginBottom: 6, marginTop: line === INCLUDED_CHARGES_LABEL ? 8 : 0, lineHeight: 21, fontWeight: line === INCLUDED_CHARGES_LABEL || notices.includes(line) ? "700" : "400" }}>
           {line}
         </Text>

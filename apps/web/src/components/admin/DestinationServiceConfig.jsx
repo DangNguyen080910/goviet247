@@ -39,7 +39,7 @@ export default function DestinationServiceConfig() {
  <Typography variant="h6" sx={{mt:3}}>Xem trước nội dung khách chọn</Typography>
  <DestinationService config={c} {...previewTrip} anchor={anchor} onAnchor={setAnchor} mode={previewMode} onMode={setPreviewMode}/>
  <Typography variant="h6">Xem trước nội dung chuyến Rider / Driver</Typography>
- <ServiceSummary quote config={c} snapshot={{
+ <ServiceSummary quote showQuoteTitle config={c} snapshot={{
    version: 5,
    eligible: c.enabled,
    selectionMode: previewMode,

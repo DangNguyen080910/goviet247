@@ -131,11 +131,12 @@ export function destinationPackageLabel(snapshot) {
   const charter = snapshot?.charterName || DEFAULT_DESTINATION_CONFIG.charterName;
   return selection === "STANDARD" ? standard : selection === "CHARTER" ? charter : `${charter} theo lịch đã xác nhận`;
 }
-export function destinationSummary(snapshot) {
+export function destinationSummary(snapshot, { showTitle = true } = {}) {
   const terms = snapshot || {}, rows = [];
   if (terms.eligible) {
     const selection = destinationSelection(terms);
-    rows.push(terms.title, destinationPackageLabel(terms));
+    if (showTitle) rows.push(terms.title);
+    rows.push(destinationPackageLabel(terms));
     if (selection !== "CHARTER") rows.push(terms.standardDescription);
     if (selection !== "STANDARD") rows.push(terms.charterDescription, terms.outsideNotice);
   }
@@ -148,9 +149,9 @@ export function destinationSummary(snapshot) {
 export const INCLUDED_CHARGES_LABEL = "Giá trên đã bao gồm";
 
 // Quote notices apply to every trip, independently of destination package eligibility.
-export function destinationQuoteSummary(snapshot, config) {
+export function destinationQuoteSummary(snapshot, config, { showTitle = false } = {}) {
   const c = destinationConfig(config);
-  const summary = snapshot?.eligible === true ? destinationSummary(snapshot)
+  const summary = snapshot?.eligible === true ? destinationSummary(snapshot, { showTitle })
     : [snapshot?.allInclusiveNotice || c.allInclusiveNotice, snapshot?.paymentNotice || c.paymentNotice];
   const charges = destinationChargeLines(snapshot);
   return charges.length ? [...summary, INCLUDED_CHARGES_LABEL, ...charges] : summary;

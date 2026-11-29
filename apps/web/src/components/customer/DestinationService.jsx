@@ -1,7 +1,7 @@
 import { driverTourSummary } from "../../../../api/src/shared/driverTourSummary.js";
 import { Box, Typography, Radio, FormControlLabel, RadioGroup, Alert } from "@mui/material";
 import { destinationConfig, destinationDescription, destinationPackageAvailable, destinationWindows, CHARTER_UNAVAILABLE_MESSAGE, destinationSummary, destinationQuoteSummary, INCLUDED_CHARGES_LABEL } from "../../../../../packages/shared/destinationService.js";
-export function ServiceSummary({ snapshot, admin = false, quote = false, config }) {
+export function ServiceSummary({ snapshot, admin = false, quote = false, config, showQuoteTitle = false }) {
   // Only booked destination-service packages belong in this panel.
   if (snapshot?.eligible !== true && !quote) return null;
   const defaults = destinationConfig(config);
@@ -11,7 +11,7 @@ export function ServiceSummary({ snapshot, admin = false, quote = false, config 
   ];
   return (
     <Box sx={{ my: 1, p: 1.5, bgcolor: "#f0f7ff", color: "#1e3a5f", borderRadius: 2 }}>
-      {(quote ? destinationQuoteSummary(snapshot, config) : admin ? driverTourSummary(snapshot) : destinationSummary(snapshot)).map((line, index) => (
+      {(quote ? destinationQuoteSummary(snapshot, config, { showTitle: showQuoteTitle }) : admin ? driverTourSummary(snapshot) : destinationSummary(snapshot)).map((line, index) => (
         <Typography key={index} variant="body2" sx={{ color: "#1e3a5f", mb: 0.7, mt: line === INCLUDED_CHARGES_LABEL ? 1 : 0, whiteSpace: "pre-line", fontWeight: line === INCLUDED_CHARGES_LABEL || notices.includes(line) || line.startsWith("Phụ phí phục vụ tour:") || (admin && line.startsWith("Phí Bao xe")) ? 700 : 400 }}>
           {line}
         </Typography>

@@ -7,6 +7,7 @@ const DRIVER_INCLUDED_CHARGES_LABEL = "Giá chuyến đã bao gồm";
 export function ServiceSummary({ snapshot }: { snapshot?: any }) {
   const lines = driverTourSummary(snapshot, {
     hidePaymentAndScope: true,
+    showTitle: false,
     chargesOnly: snapshot?.eligible !== true,
   });
   if (!lines.length) return null;

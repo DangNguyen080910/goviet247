@@ -149,7 +149,8 @@ for(const destinationServiceMode of ['STANDARD','CHARTER'])test(`${destinationSe
  const snapshot=result.data.destinationService,before=JSON.stringify(snapshot);
  const customer=destinationQuoteSummary(snapshot,c),driver=driverTourSummary(snapshot,{hidePaymentAndScope:true});
  const label=destinationServiceMode==='CHARTER'?c.charterName:c.standardName;
- assert.deepEqual(riderPackageLines(snapshot),[label]);assert.ok(customer.includes(label));assert.ok(driver.includes(label));
+ assert.deepEqual(riderPackageLines(snapshot),[label]);assert.equal(customer[0],label);assert.ok(!customer.includes(snapshot.title));
+ assert.equal(driver[0],snapshot.title);assert.ok(driver.includes(label));
  assert.doesNotMatch(customer.join('\n'),/Phụ phí|600[.,]000|\+\d|Đã bao gồm trong giá|2099-|ngày chọn Bao xe/);
  assert.doesNotMatch(driver.join('\n'),/Lịch phục vụ:|2099-|Đã bao gồm trong giá/);
  assert.equal(customer.filter(line=>line.startsWith('Phí Ăn nghỉ tài xế')).length,1);
@@ -188,6 +189,7 @@ test('Web package control has exactly two radio choices and no per-day/price UI'
   assert.equal(group.props.value,mode);
   const options=nodes.filter(node=>node.props.control&&['STANDARD','CHARTER'].includes(node.props.value));
   assert.equal(options.length,2);
+  assert.ok(texts.includes(c.title));
   const packageCards=group.props.children;
   assert.ok(packageCards[0].props.children.some(child=>child?.props?.children===standardOvernightNotice));
   assert.equal(texts.filter(text=>text===standardOvernightNotice).length,1);

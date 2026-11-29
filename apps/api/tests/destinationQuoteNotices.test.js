@@ -15,6 +15,9 @@ test("destination package quotes keep descriptions and include each notice only 
   const config = destinationConfig();
   const snapshot = buildDestinationSnapshot(config, {direction:"ROUND_TRIP", pickupTime:"2026-11-01T07:00:00+07:00", returnTime:"2026-11-03T12:00:00+07:00", outboundDriveMinutes:240, destinationServiceDates:[], dropoffAddress:"Khách sạn"});
   const lines = destinationQuoteSummary(snapshot,config);
+  assert.equal(lines[0], snapshot.standardName);
+  assert.ok(!lines.includes(snapshot.title));
+  assert.equal(destinationQuoteSummary(snapshot, config, { showTitle: true })[0], snapshot.title);
   assert(lines.includes(snapshot.standardDescription));
   assert.equal(lines.filter(line => line === config.allInclusiveNotice).length,1);
   assert.equal(lines.filter(line => line === config.paymentNotice).length,1);
