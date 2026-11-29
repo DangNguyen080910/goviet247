@@ -180,10 +180,10 @@ export function destinationChargeLines(snapshot, { combineCharterAndOvernight = 
   const dateLabel = charter ? charterDateLabel(snapshot.sessions) : "";
   const money = amount => `${amount.toLocaleString("vi-VN")}đ`;
   if (combineCharterAndOvernight && charter && overnight) {
-    return [`Phí Bao xe và Ăn nghỉ tài xế${dateLabel}: ${money(snapshot.fee + overnightCost)}`];
+    return [`Phí Bao xe tại điểm đến và Ăn nghỉ tài xế${dateLabel}: ${money(snapshot.fee + overnightCost)}`];
   }
   const lines = [];
-  if (charter) lines.push(`Phí Bao xe${dateLabel}: ${money(snapshot.fee)}`);
+  if (charter) lines.push(`Phí Bao xe tại điểm đến${dateLabel}: ${money(snapshot.fee)}`);
   if (overnight) lines.push(`Phí Ăn nghỉ tài xế · ${overnightCount} đêm: ${money(overnightCost)}`);
   return lines;
 }

@@ -1,15 +1,19 @@
-import { destinationChargeLines, destinationSummary } from './destinationService.js';
-export function driverTourSummary(snapshot, { hidePaymentAndScope = false } = {}) {
-  const summary = destinationSummary(snapshot);
-  const result = hidePaymentAndScope ? summary.slice(0, -2) : [...summary];
-  if (snapshot?.version === 5) return [...result, ...destinationChargeLines(snapshot, { combineCharterAndOvernight: true })];
+import { destinationChargeLines, destinationSummary, INCLUDED_CHARGES_LABEL } from './destinationService.js';
+export function driverTourSummary(snapshot, { hidePaymentAndScope = false, chargesOnly = false } = {}) {
+  const summary = chargesOnly ? [] : destinationSummary(snapshot);
+  const result = chargesOnly || !hidePaymentAndScope ? summary : summary.slice(0, -2);
+  if (snapshot?.version === 5) {
+    const charges = destinationChargeLines(snapshot, { combineCharterAndOvernight: true });
+    return charges.length ? [...result, INCLUDED_CHARGES_LABEL, ...charges] : result;
+  }
+  if (chargesOnly) return result;
   const display = snapshot?.tourDisplay;
   if (display && Number.isFinite(display.total) && display.total > 0) {
-    result.push(`Phụ phí phục vụ tour: ${display.total.toLocaleString('vi-VN')}đ`);
+    result.push(INCLUDED_CHARGES_LABEL, `Phụ phí phục vụ tour: ${display.total.toLocaleString('vi-VN')}đ`);
   } else if (!display && Number(snapshot?.fee) > 0) {
     // Only the charter amount is known on legacy snapshots, never invent a
     // combined waiting/overnight/service amount for those trips.
-    result.push(`Phí Bao xe đã xác nhận: ${Number(snapshot.fee).toLocaleString('vi-VN')}đ`);
+    result.push(INCLUDED_CHARGES_LABEL, `Phí Bao xe tại điểm đến đã xác nhận: ${Number(snapshot.fee).toLocaleString('vi-VN')}đ`);
   }
   return result;
 }

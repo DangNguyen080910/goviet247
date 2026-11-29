@@ -4,7 +4,7 @@ import { Box, TextField, Button, Typography, Switch, FormControlLabel, Alert } f
 import { fetchTripConfig, patchTripConfig } from "../../api/adminConfig";
 import { destinationConfig, destinationDescription, destinationWindows, charterPricingHours, charterTripFee, wholeTripCharterTemplate } from "../../../../../packages/shared/destinationService.js";
 import DestinationService, { ServiceSummary } from "../customer/DestinationService";
-const numbers = {charterRadiusKm:"Bao xe: phạm vi (km)",charterHoursPerDay:"Bao xe: giờ sử dụng tối đa/ngày",charterStartHour:"Bao xe: mốc đầu quy đổi giá (giờ)",charterEndHour:"Bao xe: mốc cuối quy đổi giá (giờ)",charterDailyFee:"Bao xe: phí tối đa mỗi 24 giờ (đ)"};
+const numbers = {charterRadiusKm:"Bao xe: phạm vi (km)",charterHoursPerDay:"Bao xe: giờ sử dụng tối đa/ngày",charterStartHour:"Bao xe: mốc đầu quy đổi giá (giờ)",charterEndHour:"Bao xe: mốc cuối quy đổi giá (giờ)",charterDailyFee:"Phí Bao xe tại điểm đến tối đa mỗi 24 giờ (đ)"};
 const texts = {title:"Tiêu đề",introduction:"Giới thiệu",standardName:"Tên gói Không bao xe",standardDescription:"Nội dung Không bao xe",charterName:"Tên gói Bao xe",charterDescription:"Nội dung Bao xe (dùng {radius} và {hours})",outsideNotice:"Hướng dẫn ngoài phạm vi",allInclusiveNotice:"Thông báo giá trọn gói khi tính giá (mọi chuyến)",paymentNotice:"Hướng dẫn thanh toán",scopeNotice:"Phạm vi áp dụng giá trọn gói"};
 const previewTrip = {
   direction: "ROUND_TRIP",
@@ -27,7 +27,7 @@ export default function DestinationServiceConfig() {
  const previewSessions = previewMode === "CHARTER" && canPreviewFee
    ? destinationWindows(c, previewTrip.direction, previewTrip.pickup, previewTrip.returnTime, previewTrip.outboundMinutes, true)
    : [];
- return <Box><Typography variant="h6">Phục vụ tại điểm đến</Typography><Typography>Phí Bao xe tính từ lúc dự kiến đến điểm cuối đến lúc bắt đầu quay về. Hai mốc giờ dùng để quy đổi đơn giá. Phí đạt trần thì giữ nguyên đến hết chu kỳ 24 giờ tính từ lúc đến. Cước hai chặng và phí ăn nghỉ tài xế được tính riêng. Thay đổi áp dụng cho báo giá mới.</Typography>
+ return <Box><Typography variant="h6">Phục vụ tại điểm đến</Typography><Typography>Phí Bao xe tại điểm đến tính từ lúc dự kiến đến điểm cuối đến lúc bắt đầu quay về. Hai mốc giờ dùng để quy đổi đơn giá. Phí đạt trần thì giữ nguyên đến hết chu kỳ 24 giờ tính từ lúc đến. Cước hai chặng và phí ăn nghỉ tài xế được tính riêng. Thay đổi áp dụng cho báo giá mới.</Typography>
  <FormControlLabel control={<Switch checked={c.enabled} onChange={e=>field("enabled",e.target.checked)}/>} label="Cho chọn gói tại điểm đến (chỉ hiển thị thông tin gói trên chuyến có áp dụng)"/>
  <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",md:"1fr 1fr"},gap:2,my:2}}>{Object.entries(numbers).map(([key,label])=><MoneyTextField moneySuggestions={key === "charterDailyFee"} key={key} type="number" label={label} value={c[key]} onChange={e=>field(key,e.target.value === "" ? "" : Number(e.target.value))}/>)}</Box>
  {canPreviewFee && <Typography variant="body2" sx={{ mb: 2 }}>

@@ -28,7 +28,7 @@ test('legacy trips do not invent combined fees or a service schedule', () => {
  const old = buildDestinationSnapshot(config, { ...input, destinationServiceDates: ['2026-11-03'] });
  const lines = driverTourSummary(old);
  assert.equal(lines.some(line => line.startsWith('Phụ phí phục vụ tour:')), false);
- assert.ok(lines.includes(`Phí Bao xe đã xác nhận: ${old.fee.toLocaleString('vi-VN')}đ`));
+ assert.deepEqual(lines.slice(-2), ['Giá trên đã bao gồm', `Phí Bao xe tại điểm đến đã xác nhận: ${old.fee.toLocaleString('vi-VN')}đ`]);
 });
 
 test('all-charter two-day trip omits the standard block and retains booked terms and fees', async () => {
@@ -73,13 +73,23 @@ test('two-day Bao xe shows only saved service dates and combines the two amounts
  };
  assert.deepEqual(destinationQuoteSummary(snapshot).slice(-3), [
   'Giá trên đã bao gồm',
-  'Phí Bao xe từ 30/11/2026 đến 01/12/2026: 985.714đ',
+  'Phí Bao xe tại điểm đến từ 30/11/2026 đến 01/12/2026: 985.714đ',
   'Phí Ăn nghỉ tài xế · 1 đêm: 300.000đ',
  ]);
- assert.deepEqual(driverTourSummary(snapshot).filter(line => line.startsWith('Phí ')),
-  ['Phí Bao xe và Ăn nghỉ tài xế từ 30/11/2026 đến 01/12/2026: 1.285.714đ']);
- assert.equal(driverTourSummary({...snapshot, sessions: [snapshot.sessions[0]], tourDisplay: null}).at(-1),
-  'Phí Bao xe ngày 30/11/2026: 985.714đ');
- assert.equal(driverTourSummary({...snapshot, selectionMode: 'STANDARD', sessions: []}).at(-1),
-  'Phí Ăn nghỉ tài xế · 1 đêm: 300.000đ');
+ assert.deepEqual(driverTourSummary(snapshot).slice(-2),
+  ['Giá trên đã bao gồm', 'Phí Bao xe tại điểm đến và Ăn nghỉ tài xế từ 30/11/2026 đến 01/12/2026: 1.285.714đ']);
+ assert.deepEqual(driverTourSummary({...snapshot, sessions: [snapshot.sessions[0]], tourDisplay: null}).slice(-2),
+  ['Giá trên đã bao gồm', 'Phí Bao xe tại điểm đến ngày 30/11/2026: 985.714đ']);
+ assert.deepEqual(driverTourSummary({...snapshot, selectionMode: 'STANDARD', sessions: []}).slice(-2),
+  ['Giá trên đã bao gồm', 'Phí Ăn nghỉ tài xế · 1 đêm: 300.000đ']);
+});
+
+test('only show the included heading when a displayed fee follows it', () => {
+ const empty = { version: 5, eligible: true, selectionMode: 'STANDARD' };
+ assert.equal(driverTourSummary(empty).includes('Giá trên đã bao gồm'), false);
+ assert.deepEqual(driverTourSummary(null, { chargesOnly: true }), []);
+ const overnight = { ...empty, eligible: false, tourDisplay: { overnightCount: 1, overnightCost: 300000 } };
+ assert.deepEqual(driverTourSummary(overnight, { chargesOnly: true }), [
+  'Giá trên đã bao gồm', 'Phí Ăn nghỉ tài xế · 1 đêm: 300.000đ',
+ ]);
 });

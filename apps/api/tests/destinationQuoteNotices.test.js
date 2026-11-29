@@ -21,7 +21,7 @@ test("destination package quotes keep descriptions and include each notice only 
 });
 
 test("customer quote introduces only applicable charges as included in the total", () => {
-  const charter = "Phí Bao xe: 1.533.571đ";
+  const charter = "Phí Bao xe tại điểm đến: 1.533.571đ";
   const overnight = "Phí Ăn nghỉ tài xế · 1 đêm: 200.000đ";
   const label = "Giá trên đã bao gồm";
   for (const [mode, nights, expected] of [

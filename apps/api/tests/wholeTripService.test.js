@@ -151,9 +151,9 @@ for(const destinationServiceMode of ['STANDARD','CHARTER'])test(`${destinationSe
  assert.doesNotMatch(driver.join('\n'),/Lịch phục vụ:|2099-|Đã bao gồm trong giá/);
  assert.equal(customer.filter(line=>line.startsWith('Phí Ăn nghỉ tài xế')).length,1);
  const charter = destinationServiceMode === 'CHARTER';
- assert.equal(customer.filter(line=>line.startsWith('Phí Bao xe')).length,charter?1:0);
+ assert.equal(customer.filter(line=>line.startsWith('Phí Bao xe tại điểm đến')).length,charter?1:0);
  assert.equal(driver.filter(line=>line.startsWith('Phí Ăn nghỉ tài xế')).length,charter?0:1);
- assert.equal(driver.filter(line=>line.startsWith('Phí Bao xe và Ăn nghỉ tài xế')).length,charter?1:0);
+ assert.equal(driver.filter(line=>line.startsWith('Phí Bao xe tại điểm đến và Ăn nghỉ tài xế')).length,charter?1:0);
  assert.ok(customer.includes(destinationServiceMode==='CHARTER'?snapshot.charterDescription:snapshot.standardDescription));
  assert.equal(JSON.stringify(snapshot),before);
  const edited=structuredClone(snapshot);edited.tourDisplay.total+=1;

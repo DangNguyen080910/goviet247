@@ -1,11 +1,12 @@
 import { driverTourSummary } from "../../api/src/shared/driverTourSummary.js";
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { destinationConfig, destinationDescription, destinationDays, destinationChargeLines } from "../../../packages/shared/destinationService.js";
+import { destinationConfig, destinationDescription, destinationDays, INCLUDED_CHARGES_LABEL } from "../../../packages/shared/destinationService.js";
 export function ServiceSummary({ snapshot }: { snapshot?: any }) {
-  const lines = snapshot?.eligible === true
-    ? driverTourSummary(snapshot, { hidePaymentAndScope: true })
-    : destinationChargeLines(snapshot, { combineCharterAndOvernight: true });
+  const lines = driverTourSummary(snapshot, {
+    hidePaymentAndScope: true,
+    chargesOnly: snapshot?.eligible !== true,
+  });
   if (!lines.length) return null;
   const defaults = destinationConfig();
   const notices = [
@@ -14,7 +15,7 @@ export function ServiceSummary({ snapshot }: { snapshot?: any }) {
   return (
     <View style={{ padding: 12, marginVertical: 10, backgroundColor: "#eff6ff", borderRadius: 10 }}>
       {lines.map((line: string, index: number) => (
-        <Text key={index} style={{ color: "#1e3a5f", marginBottom: 6, lineHeight: 21, fontWeight: notices.includes(line) || line.startsWith("Phụ phí phục vụ tour:") || line.startsWith("Phí Bao xe") ? "700" : "400" }}>
+        <Text key={index} style={{ color: "#1e3a5f", marginBottom: 6, marginTop: line === INCLUDED_CHARGES_LABEL ? 8 : 0, lineHeight: 21, fontWeight: line === INCLUDED_CHARGES_LABEL || notices.includes(line) || line.startsWith("Phụ phí phục vụ tour:") || line.startsWith("Phí Bao xe") ? "700" : "400" }}>
           {line}
         </Text>
       ))}
