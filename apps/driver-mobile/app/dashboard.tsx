@@ -1263,6 +1263,21 @@ export default function DashboardScreen() {
     [],
   );
 
+  const renderTripSchedule = (trip: AvailableTripItem | MyTripItem) => (
+    <>
+      <Text style={[styles.tripScheduleNotice, styles.pickupScheduleNotice]}>
+        <Text style={styles.tripScheduleLabel}>Ngày giờ đón khách: </Text>
+        {formatDateTime(trip.pickupTime)}
+      </Text>
+      {trip.direction === "ROUND_TRIP" && !!trip.returnTime && (
+        <Text style={[styles.tripScheduleNotice, styles.returnScheduleNotice]}>
+          <Text style={styles.tripScheduleLabel}>Ngày giờ quay về: </Text>
+          {formatDateTime(trip.returnTime)}
+        </Text>
+      )}
+    </>
+  );
+
   const renderAvailableContent = () => {
     if (loadingAvailable) {
       return (
@@ -1314,7 +1329,8 @@ export default function DashboardScreen() {
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
-              Đón: {formatDateTime(trip.pickupTime)}
+              <Text style={styles.tripScheduleLabel}>Đón: </Text>
+              {formatDateTime(trip.pickupTime)}
             </Text>
           </View>
 
@@ -1379,15 +1395,7 @@ export default function DashboardScreen() {
           <TripNotes trip={trip} />
 
           <View style={styles.metaGroup}>
-            <Text style={styles.pickupTimeNotice}>
-              Ngày giờ đón khách: {formatDateTime(trip.pickupTime)}
-            </Text>
-
-            {trip.direction === "ROUND_TRIP" && !!trip.returnTime && (
-              <Text style={styles.metaText}>
-                Ngày giờ quay về: {formatDateTime(trip.returnTime)}
-              </Text>
-            )}
+            {renderTripSchedule(trip)}
           </View>
 
           <View style={styles.cardFooter}>
@@ -1510,7 +1518,8 @@ export default function DashboardScreen() {
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
-              Đón: {formatDateTime(trip.pickupTime)}
+              <Text style={styles.tripScheduleLabel}>Đón: </Text>
+              {formatDateTime(trip.pickupTime)}
             </Text>
           </View>
 
@@ -1683,15 +1692,7 @@ export default function DashboardScreen() {
               </View>
             </View>
 
-            <Text style={styles.pickupTimeNotice}>
-              Ngày giờ đón khách: {formatDateTime(trip.pickupTime)}
-            </Text>
-
-            {trip.direction === "ROUND_TRIP" && !!trip.returnTime && (
-              <Text style={styles.metaText}>
-                Ngày giờ quay về: {formatDateTime(trip.returnTime)}
-              </Text>
-            )}
+            {renderTripSchedule(trip)}
 
             {!!trip.acceptedAt && (
               <Text style={styles.metaText}>
@@ -2387,17 +2388,28 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     lineHeight: 22,
   },
-  pickupTimeNotice: {
-    color: "#1d4ed8",
-    backgroundColor: "#eff6ff",
+  tripScheduleNotice: {
     borderLeftWidth: 3,
-    borderLeftColor: "#2563eb",
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 14,
     fontWeight: "800",
     lineHeight: 22,
+  },
+  pickupScheduleNotice: {
+    color: "#1d4ed8",
+    backgroundColor: "#eff6ff",
+    borderLeftColor: "#2563eb",
+  },
+  returnScheduleNotice: {
+    color: "#0f766e",
+    backgroundColor: "#ecfdf5",
+    borderLeftColor: "#0d9488",
+  },
+  tripScheduleLabel: {
+    color: "#334155",
+    fontWeight: "600",
   },
   tripTitle: {
     fontSize: 18,
