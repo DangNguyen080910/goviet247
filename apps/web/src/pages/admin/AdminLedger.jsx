@@ -1,3 +1,5 @@
+import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
+import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
 import MoneyTextField from '../../components/common/MoneyTextField';
@@ -484,6 +486,15 @@ export default function AdminLedger() {
   const [cashFilters, setCashFilters] = useState(() => accountingRange({quarter:currentQuarter,year:currentYear}));
 
   const [tripItems, setTripItems] = useState([]);
+  const tripSort = useTripSort();
+  const numericTripColumns = ['totalPrice', 'commissionAmount', 'commissionNetAmount', 'commissionOutputVatAmount',
+    'driverVatAmount', 'driverPitAmount', 'totalDeduction', 'driverReceive', 'penaltyAmount'];
+  const { column: tripColumn, direction: tripDirection } = tripSort.sort;
+  const sortedTripItems = sortTripRows(tripItems, tripColumn && (row => {
+    const value = row[tripColumn];
+    if (tripColumn === 'eventAt') return tripSortDate(value);
+    return numericTripColumns.includes(tripColumn) ? tripSortNumber(value) : value;
+  }), tripDirection);
   const [tripLoading, setTripLoading] = useState(false);
   const [tripFilters, setTripFilters] = useState({
     quarter: currentQuarter,
@@ -2769,28 +2780,28 @@ export default function AdminLedger() {
                     <Table sx={{ minWidth: 1600 }}>
                       <TableHead>
                         <TableRow>
-                          <TableCell>Loại dòng</TableCell>
-                          <TableCell>Mã chuyến</TableCell>
-                          <TableCell>Ngày giờ</TableCell>
-                          <TableCell>Tài xế</TableCell>
-                          <TableCell>SĐT</TableCell>
-                          <TableCell>Loại xe</TableCell>
-                          <TableCell>Chiều</TableCell>
-                          <TableCell align="right">Giá chuyến</TableCell>
-                          <TableCell align="right">Phí môi giới đã gồm VAT</TableCell>
-                          <TableCell align="right">Phí chưa VAT</TableCell>
-                          <TableCell align="right">VAT đầu ra phí</TableCell>
-                          <TableCell align="right">VAT tài xế</TableCell>
-                          <TableCell align="right">PIT tài xế</TableCell>
-                          <TableCell align="right">Tổng khấu trừ</TableCell>
-                          <TableCell align="right">Tài xế nhận</TableCell>
-                          <TableCell align="right">Phạt huỷ</TableCell>
-                          <TableCell>Ghi chú</TableCell>
+                          <TripSortHeader column="rowTypeLabel" controls={tripSort}>Loại dòng</TripSortHeader>
+                          <TripSortHeader column="tripId" controls={tripSort}>Mã chuyến</TripSortHeader>
+                          <TripSortHeader column="eventAt" controls={tripSort}>Ngày giờ</TripSortHeader>
+                          <TripSortHeader column="driverName" controls={tripSort}>Tài xế</TripSortHeader>
+                          <TripSortHeader column="driverPhone" controls={tripSort}>SĐT</TripSortHeader>
+                          <TripSortHeader column="carTypeLabel" controls={tripSort}>Loại xe</TripSortHeader>
+                          <TripSortHeader column="directionLabel" controls={tripSort}>Chiều</TripSortHeader>
+                          <TripSortHeader column="totalPrice" controls={tripSort} align="right">Giá chuyến</TripSortHeader>
+                          <TripSortHeader column="commissionAmount" controls={tripSort} align="right">Phí môi giới đã gồm VAT</TripSortHeader>
+                          <TripSortHeader column="commissionNetAmount" controls={tripSort} align="right">Phí chưa VAT</TripSortHeader>
+                          <TripSortHeader column="commissionOutputVatAmount" controls={tripSort} align="right">VAT đầu ra phí</TripSortHeader>
+                          <TripSortHeader column="driverVatAmount" controls={tripSort} align="right">VAT tài xế</TripSortHeader>
+                          <TripSortHeader column="driverPitAmount" controls={tripSort} align="right">PIT tài xế</TripSortHeader>
+                          <TripSortHeader column="totalDeduction" controls={tripSort} align="right">Tổng khấu trừ</TripSortHeader>
+                          <TripSortHeader column="driverReceive" controls={tripSort} align="right">Tài xế nhận</TripSortHeader>
+                          <TripSortHeader column="penaltyAmount" controls={tripSort} align="right">Phạt huỷ</TripSortHeader>
+                          <TripSortHeader column="note" controls={tripSort}>Ghi chú</TripSortHeader>
                         </TableRow>
                       </TableHead>
 
                       <TableBody>
-                        {tripItems.map((row, idx) => (
+                        {sortedTripItems.map((row, idx) => (
                           <TableRow key={`${row.rowType}-${row.tripId}-${idx}`}>
                             <TableCell>{row.rowTypeLabel}</TableCell>
                             <TableCell><TripCode tripId={row.tripId}/><div><TripHistoryButton tripId={row.tripId}/></div></TableCell>

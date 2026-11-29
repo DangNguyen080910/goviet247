@@ -1,3 +1,5 @@
+import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
+import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
 import { tripDestinationPoints } from '../../../../api/src/shared/tripRoute.js';
@@ -84,6 +86,22 @@ function normalizeText(value) {
     .trim();
 }
 
+const sortValues = {
+  id: t => t.tripId || t.id,
+  pickup: t => normalizeDisplayAddress(t.pickupAddress),
+  dropoff: t => tripDestinationPoints(t).map(point => normalizeDisplayAddress(point.address)).join(" → "),
+  car: t => formatCarType(t.carType),
+  fuel: t => formatFuelPreference(t.fuelPreference),
+  pickupTime: t => tripSortDate(t.pickupTime),
+  returnTime: t => tripSortDate(t.returnTime),
+  price: t => tripSortNumber(t.totalPrice),
+  cancelReason: t => t.cancelReason,
+  cancelledAt: t => tripSortDate(t.cancelledAt),
+  creator: t => t.creatorName,
+  rider: t => t.riderName,
+  kind: t => t.verifiedNote === "Driver huỷ chuyến" || t.cancelReason === "Driver huỷ chuyến" ? "Tài xế huỷ" : "Mới",
+};
+
 export default function AdminTrips() {
   const [audienceTripId, setAudienceTripId] = useState("");
   const [tab, setTab] = useState(0);
@@ -94,6 +112,7 @@ export default function AdminTrips() {
   const [selectedTripId, setSelectedTripId] = useState("");
   const [cancelTripId, setCancelTripId] = useState("");
   const [searchText, setSearchText] = useState("");
+  const tripSort = useTripSort();
 
   const [toast, setToast] = useState({
     open: false,
@@ -158,7 +177,7 @@ export default function AdminTrips() {
     };
   }, [tab]);
 
-  const rows = useMemo(() => {
+  const filteredRows = useMemo(() => {
     const q = normalizeText(searchText);
     const baseRows = Array.isArray(items) ? items : [];
 
@@ -174,6 +193,7 @@ export default function AdminTrips() {
       );
     });
   }, [items, searchText]);
+  const rows = sortTripRows(filteredRows, sortValues[tripSort.sort.column], tripSort.sort.direction);
 
   return (
     <Box>
@@ -213,22 +233,22 @@ export default function AdminTrips() {
         <Table size="small" sx={{ minWidth: 2100 }}>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700 }}>Mã chuyến</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Người đặt</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Khách hàng</TableCell>
-              <TableCell sx={{ fontWeight: 700, minWidth: 240 }}>Điểm đón</TableCell>
-              <TableCell sx={{ fontWeight: 700, minWidth: 240 }}>Điểm đến</TableCell>
-              <TableCell sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>Loại xe</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Giờ đón</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Giờ về</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>Giá chuyến / Tài xế thực nhận (đ)</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Nhiên liệu</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Loại</TableCell>
+              <TripSortHeader column="id" controls={tripSort} sx={{ fontWeight: 700 }}>Mã chuyến</TripSortHeader>
+              <TripSortHeader column="creator" controls={tripSort} sx={{ fontWeight: 700 }}>Người đặt</TripSortHeader>
+              <TripSortHeader column="rider" controls={tripSort} sx={{ fontWeight: 700 }}>Khách hàng</TripSortHeader>
+              <TripSortHeader column="pickup" controls={tripSort} sx={{ fontWeight: 700, minWidth: 240 }}>Điểm đón</TripSortHeader>
+              <TripSortHeader column="dropoff" controls={tripSort} sx={{ fontWeight: 700, minWidth: 240 }}>Điểm đến</TripSortHeader>
+              <TripSortHeader column="car" controls={tripSort} sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>Loại xe</TripSortHeader>
+              <TripSortHeader column="pickupTime" controls={tripSort} sx={{ fontWeight: 700 }}>Giờ đón</TripSortHeader>
+              <TripSortHeader column="returnTime" controls={tripSort} sx={{ fontWeight: 700 }}>Giờ về</TripSortHeader>
+              <TripSortHeader column="price" controls={tripSort} align="right" sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>Giá chuyến / Tài xế thực nhận (đ)</TripSortHeader>
+              <TripSortHeader column="fuel" controls={tripSort} sx={{ fontWeight: 700 }}>Nhiên liệu</TripSortHeader>
+              <TripSortHeader column="kind" controls={tripSort} sx={{ fontWeight: 700 }}>Loại</TripSortHeader>
 
               {tab === 1 && (
                 <>
-                  <TableCell sx={{ fontWeight: 700 }}>Lý do huỷ</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Thời gian huỷ</TableCell>
+                  <TripSortHeader column="cancelReason" controls={tripSort} sx={{ fontWeight: 700 }}>Lý do huỷ</TripSortHeader>
+                  <TripSortHeader column="cancelledAt" controls={tripSort} sx={{ fontWeight: 700 }}>Thời gian huỷ</TripSortHeader>
                 </>
               )}
 

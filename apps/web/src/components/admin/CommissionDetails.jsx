@@ -1,3 +1,5 @@
+import TripSortHeader, { useTripSort } from "../common/TripSortHeader.jsx";
+import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../common/TripCode.jsx";
 import TripHistoryButton from "./TripHistoryButton";
 import { useEffect, useRef, useState } from "react";
@@ -5,6 +7,13 @@ import { Alert, Button, MenuItem, Stack, Table, TableBody, TableCell, TableHead,
 import AccountingPdfButton from "./AccountingPdfButton";
 import AdminTableScroll from "./AdminTableScroll";
 import { getAdminToken } from "../../utils/adminAuth";
+const tripColumns = [
+  ["eventAt", "Ngày ghi nhận (VN)"], ["tripId", "Mã chuyến"], ["driverName", "Tài xế"],
+  ["driverPhone", "SĐT"], ["citizenId", "MST / CCCD"], ["residentialAddress", "Địa chỉ"],
+  ["totalPrice", "Giá chuyến"], ["commissionPercent", "% hoa hồng"], ["commissionGross", "Phí gồm VAT"],
+  ["commissionNet", "Trước VAT"], ["commissionVat", "VAT"], ["invoice", "Hóa đơn / hành động"],
+];
+const numericTripColumns = new Set(["totalPrice", "commissionPercent", "commissionGross", "commissionNet", "commissionVat"]);
 const api = `${import.meta.env.VITE_API_BASE || "http://localhost:5050"}/api/admin`;
 const money = value => `${Number(value || 0).toLocaleString("vi-VN")} đ`;
 const today = () => new Date(Date.now()+7*3600000).toISOString().slice(0,10);
@@ -16,6 +25,13 @@ export default function CommissionDetails() {
   const [pendingOnly,setPendingOnly]=useState(true),[data,setData]=useState(null),[summary,setSummary]=useState(null);
   const [error,setError]=useState(''),[loading,setLoading]=useState(false),[downloading,setDownloading]=useState(false),[refresh,setRefresh]=useState(0);
   const [selected,setSelected]=useState(null),[invoiceNumber,setInvoiceNumber]=useState(''),[issuedDay,setIssuedDay]=useState(today()),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState('');
+  const tripSort = useTripSort();
+  const { column, direction } = tripSort.sort;
+  const sortedTrips = sortTripRows(data?.items || [], column && (trip => {
+    if (column === "eventAt") return tripSortDate(trip.eventAt);
+    if (column === "invoice") return trip.invoice?.invoiceNumber;
+    return numericTripColumns.has(column) ? tripSortNumber(trip[column]) : trip[column];
+  }), direction);
   const version=useRef(0);
   const query=new URLSearchParams({...(mode==='day'?{day}:mode==='month'?{month,year}:{quarter,year}),pendingOnly:String(pendingOnly)}).toString();
   useEffect(()=>{
@@ -73,8 +89,8 @@ export default function CommissionDetails() {
     {error&&<Alert severity="error">{error}</Alert>}
     {loading?<CircularProgress/>:data&&<>
       <Typography fontWeight={700}>{data.items.length} chuyến · Hoa hồng gồm VAT: {money(data.totals.gross)} · Trước VAT: {money(data.totals.net)} · VAT: {money(data.totals.vat)}</Typography>
-      <AdminTableScroll><Table size="small"><TableHead><TableRow>{['Ngày ghi nhận (VN)','Mã chuyến','Tài xế','SĐT','MST / CCCD','Địa chỉ','Giá chuyến','% hoa hồng','Phí gồm VAT','Trước VAT','VAT','Hóa đơn / hành động'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead><TableBody>
-        {!data.items.length?<TableRow><TableCell colSpan={12}>Không có chuyến phù hợp bộ lọc.</TableCell></TableRow>:data.items.map(i=><TableRow key={i.tripId}>
+      <AdminTableScroll><Table size="small"><TableHead><TableRow>{tripColumns.map(([column,label]) => <TripSortHeader key={column} column={column} controls={tripSort}>{label}</TripSortHeader>)}</TableRow></TableHead><TableBody>
+        {!data.items.length?<TableRow><TableCell colSpan={12}>Không có chuyến phù hợp bộ lọc.</TableCell></TableRow>:sortedTrips.map(i=><TableRow key={i.tripId}>
           <TableCell>{new Date(i.eventAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh', hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}{i.recognitionEstimated&&<Typography variant="caption" display="block">Mốc dữ liệu cũ, cần đối chiếu</Typography>}</TableCell>
           <TableCell><TripCode tripId={i.tripId}/><div><TripHistoryButton tripId={i.tripId}/></div></TableCell><TableCell>{i.driverName}<br/>{i.driverId}</TableCell><TableCell>{i.driverPhone||'Chưa cập nhật'}</TableCell><TableCell>{i.citizenId||'Chưa cập nhật'}</TableCell><TableCell sx={{minWidth:220}}>{i.residentialAddress||'Chưa cập nhật'}</TableCell>
           <TableCell>{money(i.totalPrice)}</TableCell><TableCell>{i.commissionPercent??'—'}</TableCell><TableCell>{money(i.commissionGross)}</TableCell><TableCell>{money(i.commissionNet)}</TableCell><TableCell>{money(i.commissionVat)}</TableCell>

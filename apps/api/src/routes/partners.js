@@ -1,3 +1,5 @@
+import { partnerTripSortFields } from "../shared/partnerTripSort.js";
+import { sortTripRows } from "../shared/tripTableSort.js";
 import { confirmPartnerTripFromWeb } from "../controllers/tripController.js";
 import { partnerSessionPolicy, setPartnerRefreshCookie, refreshPartnerSession, partnerRememberUntil } from '../services/partnerAccess.js';
 import { normalizePartnerPhone } from '../services/partnerRiderAccess.js';
@@ -204,7 +206,29 @@ router.get('/trips',wrap(async(req,res)=>{
     const start=new Date(`${day}T00:00:00+07:00`);where.pickupTime={gte:start,lt:new Date(start.getTime()+86400000)};
   }
   if(req.query.search) where.id={contains:text(req.query.search,100),mode:'insensitive'};
-  const [rows,total]=await Promise.all([prisma.trip.findMany({where,include:tripInclude,orderBy:[{pickupTime:'desc'},{id:'desc'}],skip:(page-1)*50,take:50}),prisma.trip.count({where})]);
+  const { sort, direction } = req.query;
+  if (sort !== undefined && (typeof sort !== "string" || !Object.hasOwn(partnerTripSortFields, sort) ||
+    !["asc", "desc"].includes(direction))) throw fail("Cột hoặc thứ tự sắp xếp không hợp lệ.");
+  const field = sort === undefined ? null : partnerTripSortFields[sort];
+  const skip = (page - 1) * 50;
+  const defaultOrder = [{pickupTime:"desc"},{id:"desc"}];
+  let rows, total;
+  if (field?.value) {
+    // Read only the sort key for matching trips, then load details for the requested page.
+    const keys = await prisma.trip.findMany({where, select:{id:true,...field.select}, orderBy:defaultOrder});
+    total = keys.length;
+    const ids = sortTripRows(keys, field.value, direction).slice(skip, skip + 50).map(trip => trip.id);
+    const pageRows = ids.length ? await prisma.trip.findMany({
+      where: {...where, id: { in: ids }}, include:tripInclude,
+    }) : [];
+    const byId = new Map(pageRows.map(trip => [trip.id, trip]));
+    rows = ids.map(id => byId.get(id)).filter(Boolean);
+  } else {
+    const orderBy = field ? [field.orderBy(direction), {id:"desc"}] : defaultOrder;
+    [rows,total] = await Promise.all([
+      prisma.trip.findMany({where,include:tripInclude,orderBy,skip,take:50}), prisma.trip.count({where}),
+    ]);
+  }
   const actor=req.partnerActor,actorId=actor.id;
   const items=await Promise.all(rows.map(async t=>{
     const item=serializePartnerTrip(t);

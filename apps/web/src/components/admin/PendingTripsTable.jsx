@@ -1,3 +1,5 @@
+import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
+import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../common/TripCode.jsx";
 import TripHistoryButton from "./TripHistoryButton";
 import { tripDestinationPoints } from '../../../../api/src/shared/tripRoute.js';
@@ -126,6 +128,25 @@ function getPendingTripBookerPhone(trip) {
   return trip?.customer?.phones?.[0]?.e164 || trip?.riderPhone || "-";
 }
 
+const sortValues = {
+  id: t => t.tripId || t.id,
+  pickup: t => normalizeDisplayAddress(t.pickupAddress),
+  dropoff: t => tripDestinationPoints(t).map(point => normalizeDisplayAddress(point.address)).join(" → "),
+  car: t => formatCarType(t.carType),
+  fuel: t => formatFuelPreference(t.fuelPreference),
+  pickupTime: t => tripSortDate(t.pickupTime),
+  returnTime: t => tripSortDate(t.returnTime),
+  price: t => tripSortNumber(t.totalPrice),
+  cancelReason: t => t.cancelReason,
+  cancelledAt: t => tripSortDate(t.cancelledAt),
+  creator: t => t.creatorName || t.rider?.displayName || pickPhone(t.rider),
+  rider: getPendingTripBookerName,
+  created: t => tripSortDate(t.createdAt),
+  waiting: layPhutCho,
+  alerts: laySoLanCanhBao,
+  status: t => t.status,
+};
+
 /**
  * mode (tương thích 2 kiểu):
  * - "PENDING" / "active"      => /api/admin/pending-trips
@@ -140,6 +161,7 @@ export default function PendingTripsTable({
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState("");
   const [trips, setTrips] = useState([]);
+  const tripSort = useTripSort();
   const [hoveredTripId, setHoveredTripId] = useState("");
 
   const [openCancel, setOpenCancel] = useState(false);
@@ -290,7 +312,7 @@ export default function PendingTripsTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCancelledTab]);
 
-  const rows = useMemo(() => {
+  const filteredRows = useMemo(() => {
     const baseRows = Array.isArray(trips) ? trips : [];
     const q = normalizeText(searchText);
 
@@ -306,6 +328,7 @@ export default function PendingTripsTable({
       );
     });
   }, [trips, searchText]);
+  const rows = sortTripRows(filteredRows, sortValues[tripSort.sort.column], tripSort.sort.direction);
 
   if (dangTai) return <div>Đang tải danh sách chuyến…</div>;
   if (loi) return <div style={{ color: "crimson" }}>Lỗi: {loi}</div>;
@@ -328,36 +351,36 @@ export default function PendingTripsTable({
         >
           <thead>
             <tr style={{ textAlign: "left" }}>
-              <th style={th}>Mã chuyến</th>
+              <TripSortHeader component="th" column="id" controls={tripSort} style={th}>Mã chuyến</TripSortHeader>
 
               {/* ✅ show cho tab đã huỷ hoặc khi page cần */}
               {showCustomerCol && (
                 <>
-                  <th style={th}>Người đặt</th>
-                  <th style={th}>Hành khách</th>
+                  <TripSortHeader component="th" column="creator" controls={tripSort} style={th}>Người đặt</TripSortHeader>
+                  <TripSortHeader component="th" column="rider" controls={tripSort} style={th}>Hành khách</TripSortHeader>
                 </>
               )}
 
-              <th style={{ ...th, minWidth: 240 }}>Điểm đón</th>
-              <th style={{ ...th, minWidth: 240 }}>Điểm đến</th>
-              <th style={th}>Loại nhiên liệu</th>
-              <th style={th}>Loại xe</th>
-              <th style={th}>Giờ đón</th>
-              <th style={th}>Giờ về</th>
-              <th style={{ ...th, textAlign: "right" }}>Giá chuyến / Tài xế thực nhận (đ)</th>
+              <TripSortHeader component="th" column="pickup" controls={tripSort} style={{ ...th, minWidth: 240 }}>Điểm đón</TripSortHeader>
+              <TripSortHeader component="th" column="dropoff" controls={tripSort} style={{ ...th, minWidth: 240 }}>Điểm đến</TripSortHeader>
+              <TripSortHeader component="th" column="fuel" controls={tripSort} style={th}>Loại nhiên liệu</TripSortHeader>
+              <TripSortHeader component="th" column="car" controls={tripSort} style={th}>Loại xe</TripSortHeader>
+              <TripSortHeader component="th" column="pickupTime" controls={tripSort} style={th}>Giờ đón</TripSortHeader>
+              <TripSortHeader component="th" column="returnTime" controls={tripSort} style={th}>Giờ về</TripSortHeader>
+              <TripSortHeader component="th" column="price" controls={tripSort} style={{ ...th, textAlign: "right" }}>Giá chuyến / Tài xế thực nhận (đ)</TripSortHeader>
 
               {isCancelledTab ? (
                 <>
-                  <th style={th}>Lý do huỷ</th>
-                  <th style={th}>Thời gian huỷ</th>
+                  <TripSortHeader component="th" column="cancelReason" controls={tripSort} style={th}>Lý do huỷ</TripSortHeader>
+                  <TripSortHeader component="th" column="cancelledAt" controls={tripSort} style={th}>Thời gian huỷ</TripSortHeader>
                   <th style={{ ...th, ...tripActionCellStyle, zIndex: 3 }}>Hành động</th>
                 </>
               ) : (
                 <>
-                  <th style={th}>Thời gian tạo</th>
-                  <th style={th}>Chờ (phút)</th>
-                  <th style={th}>Cảnh báo</th>
-                  <th style={th}>Trạng thái</th>
+                  <TripSortHeader component="th" column="created" controls={tripSort} style={th}>Thời gian tạo</TripSortHeader>
+                  <TripSortHeader component="th" column="waiting" controls={tripSort} style={th}>Chờ (phút)</TripSortHeader>
+                  <TripSortHeader component="th" column="alerts" controls={tripSort} style={th}>Cảnh báo</TripSortHeader>
+                  <TripSortHeader component="th" column="status" controls={tripSort} style={th}>Trạng thái</TripSortHeader>
                   <th style={{ ...th, ...tripActionCellStyle, zIndex: 3 }}>Hành động</th>
                 </>
               )}
