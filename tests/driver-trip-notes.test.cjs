@@ -19,14 +19,16 @@ function load(relative, mocks) {
 async function presentation() {
   return load('apps/driver-mobile/utils/tripPresentation.ts', { '../../api/src/shared/tripRoute.js': await routeModule });
 }
-async function serializeAvailable(trip) {
+async function serializeDriver(trip, scope = 'available') {
   const source = fs.readFileSync(path.join(root, 'apps/api/src/controllers/tripController.js'), 'utf8');
   const tree = ts.createSourceFile('controller.js', source, ts.ScriptTarget.Latest, true);
   const fn = tree.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'serializeDriverTrip');
-  const serialize = new Function('dropoffIsRepresented', 'maskAddress', 'maskRiderName', 'maskRiderPhone', fn.getText(tree) + ';return serializeDriverTrip;')(
-    (await routeModule).dropoffIsRepresented, value => value, () => 'Khách hàng', () => '',
+  const { dropoffIsRepresented, tripRoutePoints } = await routeModule;
+  const serialize = new Function('dropoffIsRepresented', 'tripRoutePoints', 'normalizeDisplayAddress', 'hasActiveTripContact',
+    'maskAddress', 'maskRiderName', 'maskRiderPhone', fn.getText(tree) + ';return serializeDriverTrip;')(
+    dropoffIsRepresented, tripRoutePoints, value => value, () => true, value => value, () => 'Khách hàng', () => '',
   );
-  return serialize(trip, 'available');
+  return serialize(trip, scope);
 }
 const trip = {
   id: 'note-order', direction: 'ROUND_TRIP', pickupAddress: 'A', dropoffAddress: 'B',
@@ -34,7 +36,7 @@ const trip = {
   dispatcherNote: 'Điều hành dặn tài xế', note: 'Khách yêu cầu chụp ODO',
 };
 test('available API notes are displayed once after every destination and return, without changing its legacy payload', async () => {
-  const raw = await serializeAvailable(trip);
+  const raw = await serializeDriver(trip);
   const before = JSON.stringify(raw);
   const display = await presentation();
   for (const masked of [true, false]) {
@@ -55,7 +57,7 @@ test('one-way trips and payloads without embedded notes preserve all destination
   assert.deepEqual(display.driverTripNotes(raw).map(n => n.kind), ['dispatcher', 'customer']);
 });
 test('long available notes use the exact API truncation without dropping route addresses', async () => {
-  const raw = await serializeAvailable({ ...trip, note: '  ' + 'n'.repeat(499) + ' ' + 'n'.repeat(200) + '  ' });
+  const raw = await serializeDriver({ ...trip, note: '  ' + 'n'.repeat(499) + ' ' + 'n'.repeat(200) + '  ' });
   assert.equal(raw.note.length, 500);
   const display = await presentation();
   assert.deepEqual(display.driverTripRoutePoints(raw, { masked: true }).map(p => p.address), ['A', 'B', 'C', 'B', 'A']);
@@ -88,4 +90,35 @@ test('rendered note cards put the dispatcher heading and text above customer hea
   const text = value => value == null ? [] : Array.isArray(value) ? value.flatMap(text) : typeof value === 'object' ? text(value.props?.children) : [value];
   assert.deepEqual(text(Notes({ trip })), ['Ghi chú từ điều hành GoViet247', trip.dispatcherNote, 'Ghi chú khách', trip.note]);
   assert.deepEqual(text(Notes({ trip: {} })), []);
+});
+
+test('multi-pickup trip renders the full itinerary once while retaining real dispatcher notes', async () => {
+  const display = await presentation();
+  const multiPickup = { ...trip, dropoffAddress: 'C', stops: [{ seq: -1, address: 'B' }, { seq: 1, address: 'C' }] };
+  for (const dispatcherNote of [null, 'Điều hành dặn tài xế']) {
+    const payload = await serializeDriver({ ...multiPickup, dispatcherNote }, 'active');
+    const points = display.driverTripRoutePoints(payload);
+    assert.deepEqual(points.map(point => point.label), [
+      'Điểm đón 1', 'Điểm đón 2', 'Điểm đến 1', 'Trả tại điểm đón 2', 'Trả tại điểm đón 1',
+    ]);
+    assert.deepEqual(points.map(point => point.address), ['A', 'B', 'C', 'B', 'A']);
+    assert.equal(payload.dispatcherNoteOriginal, dispatcherNote);
+    assert.match(payload.dispatcherNote, /Điểm đón 2: B/);
+
+    const { dispatcherNoteOriginal, ...olderPayload } = payload;
+    for (const version of [payload, olderPayload]) {
+      const notes = display.driverTripNotes(version);
+      assert.equal(notes.find(note => note.kind === 'dispatcher')?.text ?? null, dispatcherNote);
+      assert.equal(notes.find(note => note.kind === 'customer').text, trip.note);
+    }
+  }
+
+  const customNote = 'Điểm đón 2: Liên hệ bảo vệ khi tới';
+  assert.equal(display.driverTripNotes({ ...multiPickup, dispatcherNote: customNote })[0].text, customNote);
+});
+
+test('vehicle title describes trip direction without suggesting a package', async () => {
+  const { driverTripTitle } = await presentation();
+  assert.equal(driverTripTitle({ carType: 'CAR_5', direction: 'ROUND_TRIP' }), 'Xe 5 chỗ · Khứ hồi');
+  assert.equal(driverTripTitle({ carType: 'CAR_7', direction: 'ONE_WAY' }), 'Xe 7 chỗ · Một chiều');
 });

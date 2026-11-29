@@ -384,6 +384,7 @@ function serializeDriverTrip(trip, scope = "active", extra = {}) {
   return {
     ...base,
     ...(stops.some(stop => Number(stop.seq) < 0) ? {
+      dispatcherNoteOriginal: trip.dispatcherNote || null,
       dispatcherNote: [trip.dispatcherNote, tripRoutePoints(trip).map(point => `${point.label}: ${point.address}`).join("\n")].filter(Boolean).join("\n\n"),
     } : {}),
     partnerDispatcherName: hasActiveTripContact(trip.status) && partnerCompanyId &&

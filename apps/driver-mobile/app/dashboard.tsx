@@ -10,7 +10,7 @@ import { enablePushNotifications } from "../services/pushRegister";
 import {fetchDriverNotifications, type DriverNotificationItem} from "../services/notificationApi";
 import { AvailableTripState, confirmsTripUnavailable } from "../../api/src/shared/availableTripState.js";
 import { TripChatButton } from "../services/tripChat";
-import { driverTripRoutePoints } from "../utils/tripPresentation";
+import { driverTripRoutePoints, driverTripTitle } from "../utils/tripPresentation";
 import TripNotes from "../components/TripNotes";
 import { phoneCallUrl } from "../../api/src/shared/tripContact.js";
 import TripSurcharges from "../components/TripSurcharges";
@@ -228,29 +228,6 @@ export default function DashboardScreen() {
     return `${hh}:${mm} ${dd}/${mmMonth}/${yy}`;
   }, []);
 
-  const getCarTypeLabel = useCallback((carType?: string) => {
-    switch (carType) {
-      case "CAR_5":
-        return "5 chỗ";
-      case "CAR_7":
-        return "7 chỗ";
-      case "CAR_16":
-        return "16 chỗ";
-      default:
-        return "Xe";
-    }
-  }, []);
-
-  const getDirectionLabel = useCallback((direction?: string) => {
-    switch (direction) {
-      case "ROUND_TRIP":
-        return "khứ hồi";
-      case "ONE_WAY":
-      default:
-        return "1 chiều";
-    }
-  }, []);
-
   const getFuelPreferenceLabel = useCallback((fuelPreference?: string) => {
     switch (fuelPreference) {
       case "ELECTRIC":
@@ -262,15 +239,6 @@ export default function DashboardScreen() {
         return "Không yêu cầu";
     }
   }, []);
-
-  const getTripTitle = useCallback(
-    (trip: AvailableTripItem | MyTripItem) => {
-      return `Bao chuyến ${getCarTypeLabel(trip.carType)} (${getDirectionLabel(
-        trip.direction,
-      )})`;
-    },
-    [getCarTypeLabel, getDirectionLabel],
-  );
 
   const getStatusLabel = useCallback((status?: string) => {
     switch (status) {
@@ -1286,10 +1254,11 @@ export default function DashboardScreen() {
       trip: AvailableTripItem | MyTripItem,
       mode: "masked" | "full" = "full",
     ) => {
-      const destinations = driverTripRoutePoints(trip, { masked: mode === "masked" })
-        .filter(point => point.label !== "Điểm đón" && point.label !== "Điểm đón 1")
+      const points = driverTripRoutePoints(trip, { masked: mode === "masked" });
+      const pickupLabel = points[0]?.label === "Điểm đón 1" ? "Điểm đón 1" : "Điểm đón";
+      const destinations = points.filter(point => point.label !== "Điểm đón" && point.label !== "Điểm đón 1")
         .map((point, index) => ({ ...point, key: `${trip.id}-route-${index}` }));
-      return { destinations };
+      return { pickupLabel, destinations };
     },
     [],
   );
@@ -1354,7 +1323,7 @@ export default function DashboardScreen() {
               <Text style={styles.audienceBadgeText}>Mở nhận: {trip.audienceLabel}</Text>
             </View>
           )}
-          <Text style={styles.tripTitle}>{getTripTitle(trip)}{trip.isPartnerTrip ? " · Chuyến đối tác" : ""}</Text>
+          <Text style={styles.tripTitle}>{driverTripTitle(trip)}{trip.isPartnerTrip ? " · Chuyến đối tác" : ""}</Text>
           {trip.isPartnerTrip && <View style={{padding:12,backgroundColor:'#e6f4f1',borderRadius:8,marginBottom:8}}>
             <Text style={{fontWeight:'700'}}>Chuyến của đối tác</Text>
             <Text>Sau khi nhận chuyến, vui lòng chat hoặc gọi điều phối viên trong app GoViet247 để bảo mật thông tin khách hàng của đối tác.</Text>
@@ -1394,7 +1363,7 @@ export default function DashboardScreen() {
           <View style={styles.infoRow}>
             <Text style={styles.infoIcon}>📍</Text>
             <Text style={styles.infoText}>
-              Điểm đón: {trip.pickupAddressMasked || trip.pickupAddress}
+              {routeDisplay.pickupLabel}: {trip.pickupAddressMasked || trip.pickupAddress}
             </Text>
           </View>
 
@@ -1545,7 +1514,7 @@ export default function DashboardScreen() {
             </Text>
           </View>
 
-          <Text style={styles.tripTitle}>{getTripTitle(trip)}{trip.isPartnerTrip ? " · Chuyến đối tác" : ""}</Text>
+          <Text style={styles.tripTitle}>{driverTripTitle(trip)}{trip.isPartnerTrip ? " · Chuyến đối tác" : ""}</Text>
           {trip.isPartnerTrip && <View style={{padding:12,backgroundColor:'#e6f4f1',borderRadius:8,marginBottom:8}}>
             <Text style={{fontWeight:'700'}}>Chuyến đối tác · {trip.partnerCompanyName}</Text>
             <Text>{trip.partnerGreeting}</Text>
@@ -1666,7 +1635,7 @@ export default function DashboardScreen() {
               <Text style={styles.incomeToggleButtonText}>Gọi trực tiếp khách</Text>
             </TouchableOpacity>
           </>}
-          {renderCopyableTripRow("📍", "Điểm đón", trip.pickupAddress)}
+          {renderCopyableTripRow("📍", routeDisplay.pickupLabel, trip.pickupAddress)}
 
           {routeDisplay.destinations.map((destination) => (
             <View key={destination.key}>

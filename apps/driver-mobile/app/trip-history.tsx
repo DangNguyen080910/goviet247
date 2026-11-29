@@ -1,5 +1,6 @@
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { TripChatButton } from "../services/tripChat";
+import { driverTripTitle } from "../utils/tripPresentation";
 import TripRoute from "../components/TripRoute";
 import TripSurcharges from "../components/TripSurcharges";
 // Path: goviet247/apps/driver-mobile/app/trip-history.tsx
@@ -101,12 +102,6 @@ export default function TripHistoryScreen() {
     return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
   };
 
-  const getCarTypeLabel = (carType: MyTripItem["carType"]) => {
-    if (carType === "CAR_5") return "5 chỗ";
-    if (carType === "CAR_7") return "7 chỗ";
-    return "16 chỗ";
-  };
-
   const getStatusLabel = (status?: string | null) => {
     const normalizedStatus = String(status || "")
       .trim()
@@ -152,13 +147,7 @@ export default function TripHistoryScreen() {
         </View>
 
         <Text style={styles.title}>
-          Bao chuyến{" "}
-          {trip.carType === "CAR_5"
-            ? "5 chỗ"
-            : trip.carType === "CAR_7"
-              ? "7 chỗ"
-              : "16 chỗ"}{" "}
-          {trip.direction === "ROUND_TRIP" ? "(khứ hồi)" : "(1 chiều)"}
+          {driverTripTitle(trip)}
         </Text>
 
         <TripRoute trip={trip} />
@@ -233,8 +222,7 @@ export default function TripHistoryScreen() {
         </View>
 
         <Text style={styles.title}>
-          Bao chuyến {getCarTypeLabel(trip.carType)}{" "}
-          {trip.direction === "ROUND_TRIP" ? "(khứ hồi)" : "(1 chiều)"}
+          {driverTripTitle(trip)}
         </Text>
         <TripSurcharges trip={trip} />
         <ServiceSummary snapshot={trip.destinationService} />

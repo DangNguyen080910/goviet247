@@ -53,6 +53,7 @@ export type AvailableTripItem = {
   pickupTime: string;
   returnTime?: string | null;
   dispatcherNote?: string | null;
+  dispatcherNoteOriginal?: string | null;
   destinationService?: any;
   holidaySurcharge?: any;
   totalPrice: number;
@@ -89,6 +90,7 @@ export type MyTripItem = {
   pickupTime: string;
   returnTime?: string | null;
   dispatcherNote?: string | null;
+  dispatcherNoteOriginal?: string | null;
   destinationService?: any;
   holidaySurcharge?: any;
   totalPrice: number;
@@ -129,6 +131,7 @@ export type DriverCancelledTripItem = {
   carType?: DriverCarType | null;
   direction?: DriverTripDirection | null;
   dispatcherNote?: string | null;
+  dispatcherNoteOriginal?: string | null;
   destinationService?: any;
   holidaySurcharge?: any;
   totalPrice: number;
