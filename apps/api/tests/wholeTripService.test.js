@@ -7,8 +7,8 @@ import {buildDestinationSnapshot,destinationSignature} from '../src/services/des
 import {quotePrice} from '../src/services/pricingService.js';
 import {createBookingQuoteService,quoteRequestHash} from '../src/services/bookingQuotes.js';
 import {destinationConfig,destinationSummary,destinationQuoteSummary,destinationPackageLabel} from '../src/shared/destinationService.js';
-import {driverTourSummary} from '../src/shared/driverTourSummary.js';
-import {riderPackageLines} from '../src/shared/riderTripPricing.js';
+import {driverTourSummary,driverTripServiceLines} from '../src/shared/driverTourSummary.js';
+import {riderPackageLines,riderTripServiceLines} from '../src/shared/riderTripPricing.js';
 
 const c=destinationConfig({charterDailyFee:600000,charterName:'Bao xe'});
 const request={pickupAddress:'A',dropoffAddress:'B',stops:['B'],carType:'CAR_5',direction:'ROUND_TRIP',fuelPreference:'ANY',
@@ -151,6 +151,14 @@ for(const destinationServiceMode of ['STANDARD','CHARTER'])test(`${destinationSe
  const label=destinationServiceMode==='CHARTER'?c.charterName:c.standardName;
  assert.deepEqual(riderPackageLines(snapshot),[label]);assert.equal(customer[0],label);assert.ok(!customer.includes(snapshot.title));
  assert.equal(driver[0],snapshot.title);assert.ok(driver.includes(label));
+ const riderApp = riderTripServiceLines(snapshot), driverApp = driverTripServiceLines(snapshot);
+ assert.equal(riderApp[0], label);
+ assert.equal(driverApp[0], label);
+ assert.ok(riderApp.includes(snapshot.paymentNotice));
+ assert.ok(!driverApp.includes(snapshot.paymentNotice));
+ assert.ok(driverApp.includes('Giá chuyến đã bao gồm'));
+ assert.ok(!riderApp.includes(snapshot.title));
+ assert.ok(!driverApp.includes(snapshot.title));
  assert.doesNotMatch(customer.join('\n'),/Phụ phí|600[.,]000|\+\d|Đã bao gồm trong giá|2099-|ngày chọn Bao xe/);
  assert.doesNotMatch(driver.join('\n'),/Lịch phục vụ:|2099-|Đã bao gồm trong giá/);
  assert.equal(customer.filter(line=>line.startsWith('Phí Ăn nghỉ tài xế')).length,1);
@@ -176,7 +184,7 @@ test('Web package control has exactly two radio choices and no per-day/price UI'
  const require=createRequire(new URL('../../web/package.json',import.meta.url));
  const ts=require('typescript');
  const source=readFileSync(new URL('../../web/src/components/customer/DestinationService.jsx',import.meta.url),'utf8');
- const context={exports:{},require:name=>name==='@mui/material'?require(name):name==='react/jsx-runtime'?require(name):name.includes('driverTourSummary')?{driverTourSummary}:name.includes('destinationService')?{destinationConfig,destinationSummary,destinationQuoteSummary,...require('../api/src/shared/destinationService.js')}:require(name)};
+ const context={exports:{},require:name=>name==='@mui/material'?require(name):name==='react/jsx-runtime'?require(name):name.includes('driverTourSummary')?{driverTourSummary,driverTripServiceLines}:name.includes('riderTripPricing')?{riderTripServiceLines}:name.includes('destinationService')?{destinationConfig,destinationSummary,destinationQuoteSummary,...require('../api/src/shared/destinationService.js')}:require(name)};
  vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,context);
  const standardOvernightNotice='Hướng dẫn qua đêm sửa từ Admin';
  for(const mode of ['STANDARD','CHARTER']){

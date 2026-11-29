@@ -1,7 +1,8 @@
-import { driverTourSummary } from "../../../../api/src/shared/driverTourSummary.js";
+import { riderTripServiceLines } from "../../../../api/src/shared/riderTripPricing.js";
+import { driverTourSummary, driverTripServiceLines, DRIVER_INCLUDED_CHARGES_LABEL } from "../../../../api/src/shared/driverTourSummary.js";
 import { Box, Typography, Radio, FormControlLabel, RadioGroup, Alert } from "@mui/material";
 import { destinationConfig, destinationDescription, destinationPackageAvailable, destinationWindows, CHARTER_UNAVAILABLE_MESSAGE, destinationSummary, destinationQuoteSummary, INCLUDED_CHARGES_LABEL } from "../../../../../packages/shared/destinationService.js";
-export function ServiceSummary({ snapshot, admin = false, quote = false, config, showQuoteTitle = false }) {
+export function ServiceSummary({ snapshot, admin = false, quote = false, config, appPreview }) {
   // Only booked destination-service packages belong in this panel.
   if (snapshot?.eligible !== true && !quote) return null;
   const defaults = destinationConfig(config);
@@ -9,10 +10,16 @@ export function ServiceSummary({ snapshot, admin = false, quote = false, config,
     snapshot?.allInclusiveNotice || defaults.allInclusiveNotice,
     snapshot?.paymentNotice || defaults.paymentNotice,
   ];
+  let lines;
+  if (appPreview === "RIDER") lines = riderTripServiceLines(snapshot);
+  else if (appPreview === "DRIVER") lines = driverTripServiceLines(snapshot);
+  else if (quote) lines = destinationQuoteSummary(snapshot, config);
+  else lines = admin ? driverTourSummary(snapshot) : destinationSummary(snapshot);
+  const includedLabel = appPreview === "DRIVER" ? DRIVER_INCLUDED_CHARGES_LABEL : INCLUDED_CHARGES_LABEL;
   return (
     <Box sx={{ my: 1, p: 1.5, bgcolor: "#f0f7ff", color: "#1e3a5f", borderRadius: 2 }}>
-      {(quote ? destinationQuoteSummary(snapshot, config, { showTitle: showQuoteTitle }) : admin ? driverTourSummary(snapshot) : destinationSummary(snapshot)).map((line, index) => (
-        <Typography key={index} variant="body2" sx={{ color: "#1e3a5f", mb: 0.7, mt: line === INCLUDED_CHARGES_LABEL ? 1 : 0, whiteSpace: "pre-line", fontWeight: line === INCLUDED_CHARGES_LABEL || notices.includes(line) || line.startsWith("Phụ phí phục vụ tour:") || (admin && line.startsWith("Phí Bao xe")) ? 700 : 400 }}>
+      {lines.map((line, index) => (
+        <Typography key={index} variant="body2" sx={{ color: "#1e3a5f", mb: 0.7, mt: line === includedLabel ? 1 : 0, whiteSpace: "pre-line", fontWeight: line === includedLabel || notices.includes(line) || line.startsWith("Phụ phí phục vụ tour:") || ((admin || appPreview === "DRIVER") && line.startsWith("Phí Bao xe")) ? 700 : 400 }}>
           {line}
         </Typography>
       ))}

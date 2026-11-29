@@ -27,6 +27,23 @@ export default function DestinationServiceConfig() {
  const previewSessions = previewMode === "CHARTER" && canPreviewFee
    ? destinationWindows(c, previewTrip.direction, previewTrip.pickup, previewTrip.returnTime, previewTrip.outboundMinutes, true)
    : [];
+ const previewSnapshot = {
+   version: 5,
+   eligible: c.enabled,
+   selectionMode: previewMode,
+   standardName: c.standardName,
+   standardDescription: destinationDescription(c),
+   charterName: c.charterName,
+   charterDescription: destinationDescription(c, true, true),
+   sessions: previewSessions,
+   fee: previewSessions.length
+     ? charterTripFee(c, previewSessions)
+     : undefined,
+   outsideNotice: c.outsideNotice,
+   allInclusiveNotice: c.allInclusiveNotice,
+   paymentNotice: c.paymentNotice,
+   scopeNotice: c.scopeNotice,
+ };
  return <Box><Typography variant="h6">Phục vụ tại điểm đến</Typography><Typography>Phí Bao xe tại điểm đến tính từ lúc dự kiến đến điểm cuối đến lúc bắt đầu quay về. Phí tối đa chia cho số giờ đạt trần để ra đơn giá mỗi giờ. Khi đạt trần, phí giữ nguyên đến hết chu kỳ 24 giờ tính từ lúc đến. Cước hai chặng và phí ăn nghỉ tài xế được tính riêng. Thay đổi áp dụng cho báo giá mới.</Typography>
  <FormControlLabel control={<Switch checked={c.enabled} onChange={e=>field("enabled",e.target.checked)}/>} label="Cho chọn gói tại điểm đến (chỉ hiển thị thông tin gói trên chuyến có áp dụng)"/>
  <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",md:"1fr 1fr"},gap:2,my:2}}>{Object.entries(numbers).map(([key,label])=><MoneyTextField moneySuggestions={key === "charterDailyFee"} key={key} type="number" label={label} value={key === "charterFeeCapHours" ? c[key] ?? pricingHours ?? "" : c[key]} onChange={e=>field(key,e.target.value === "" ? "" : Number(e.target.value))}/>)}</Box>
@@ -39,23 +56,17 @@ export default function DestinationServiceConfig() {
  <Typography variant="h6" sx={{mt:3}}>Xem trước nội dung khách chọn</Typography>
  <DestinationService config={c} {...previewTrip} anchor={anchor} onAnchor={setAnchor} mode={previewMode} onMode={setPreviewMode}/>
  <Typography variant="h6">Xem trước nội dung chuyến Rider / Driver</Typography>
- <ServiceSummary quote showQuoteTitle config={c} snapshot={{
-   version: 5,
-   eligible: c.enabled,
-   selectionMode: previewMode,
-   title: c.title,
-   standardName: c.standardName,
-   standardDescription: destinationDescription(c),
-   charterName: c.charterName,
-   charterDescription: destinationDescription(c, true, true),
-   sessions: previewSessions,
-   fee: previewMode === "CHARTER" && canPreviewFee
-     ? charterTripFee(c, previewSessions)
-     : undefined,
-   outsideNotice: c.outsideNotice,
-   allInclusiveNotice: c.allInclusiveNotice,
-   paymentNotice: c.paymentNotice,
-   scopeNotice: c.scopeNotice,
- }} />
+ {c.enabled && (
+   <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mt: 1 }}>
+     <Box>
+       <Typography fontWeight={700}>Rider · Hoạt động</Typography>
+       <ServiceSummary appPreview="RIDER" snapshot={previewSnapshot} />
+     </Box>
+     <Box>
+       <Typography fontWeight={700}>Driver · Chi tiết phục vụ</Typography>
+       <ServiceSummary appPreview="DRIVER" snapshot={previewSnapshot} />
+     </Box>
+   </Box>
+ )}
  </Box>;
 }

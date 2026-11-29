@@ -1,4 +1,14 @@
 import { destinationChargeLines, destinationSummary, INCLUDED_CHARGES_LABEL } from './destinationService.js';
+export const DRIVER_INCLUDED_CHARGES_LABEL = "Giá chuyến đã bao gồm";
+
+export function driverTripServiceLines(snapshot) {
+  return driverTourSummary(snapshot, {
+    hidePaymentAndScope: true,
+    showTitle: false,
+    chargesOnly: snapshot?.eligible !== true,
+  }).map(line => line === INCLUDED_CHARGES_LABEL ? DRIVER_INCLUDED_CHARGES_LABEL : line);
+}
+
 export function driverTourSummary(snapshot, { hidePaymentAndScope = false, chargesOnly = false, showTitle = true } = {}) {
   const summary = chargesOnly ? [] : destinationSummary(snapshot, { showTitle });
   const result = chargesOnly || !hidePaymentAndScope ? summary : summary.slice(0, -2);
