@@ -1,7 +1,7 @@
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { canSelfCancelTrip } from "../../api/src/shared/tripSelfService.js";
 import { TripChatButton } from "../services/tripChat";
-import { hasActiveTripContact, phoneCallUrl } from "../../api/src/shared/tripContact.js";
+import { hasActiveTripContact } from "../../api/src/shared/tripContact.js";
 import TripRoute from "../components/TripRoute";
 // Path: goviet247/apps/rider-mobile/app/trip-history.tsx
 import TripPricingSummary from "../components/TripPricingSummary";
@@ -10,7 +10,6 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -50,7 +49,6 @@ type TripItem = {
   driverId?: string | null;
   cancelledAt?: string | null;
   note?: string | null;
-  driverContact?: { name: string; phone: string | null } | null;
   driverVehicle?: {
     vehicleBrand?: string | null;
     vehicleColor?: string | null;
@@ -428,6 +426,7 @@ export default function RiderTripHistoryScreen() {
           <View style={styles.listWrap} onLayout={event => setListTop(event.nativeEvent.layout.y)}>
             {sortedItems.map((item) => {
               const statusMeta = getTripStatusMeta(item);
+              const completed = String(item.status || "").trim().toUpperCase() === "COMPLETED";
               const displayPrice =
                 item?.totalPrice ?? item?.fareEstimate ?? null;
 
@@ -516,15 +515,9 @@ export default function RiderTripHistoryScreen() {
                         </View>
                       </>
                     ) : null}
-                    {hasActiveTripContact(item.status) && phoneCallUrl(item.driverContact?.phone) && (
-                      <Pressable accessibilityRole="button" onPress={() => {
-                        const url = phoneCallUrl(item.driverContact?.phone);
-                        if (url) void Linking.openURL(url).catch(() => Alert.alert("Không mở được cuộc gọi", "Vui lòng thử lại hoặc liên hệ qua app."));
-                      }}>
-                        <Text style={{ color: "#1D4ED8", paddingVertical: 8 }}>Gọi trực tiếp tài xế · {item.driverContact?.phone}</Text>
-                      </Pressable>
+                    {!completed && (
+                      <TripChatButton tripId={item.id} status={item.status} label={item.status === "PENDING" ? "Nhắn GoViet247" : "Liên hệ tài xế / GoViet247"} />
                     )}
-                    <TripChatButton tripId={item.id} status={item.status} label={item.status === "PENDING" ? "Nhắn GoViet247" : "Liên hệ tài xế / GoViet247"} />
 
                     <View style={styles.metaRow}>
                       <Text style={styles.metaLabel}>Giờ đón</Text>
@@ -581,9 +574,7 @@ export default function RiderTripHistoryScreen() {
                     </Pressable>
                   ) : null}
 
-                  {item.canManage !== false && String(item?.status || "")
-                    .trim()
-                    .toUpperCase() === "COMPLETED" ? (
+                  {item.canManage !== false && completed ? (
                     <Pressable
                       style={styles.feedbackButton}
                       onPress={() => {

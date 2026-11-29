@@ -10,7 +10,7 @@ import { containsContactNumber } from '../shared/tripChat.js';
 import {tripNotificationContent} from '../shared/tripNotificationContent.js';
 import { getPartnerRiderContext, partnerRiderAccessWhere } from "../services/partnerRiderAccess.js";
 import { createAcceptanceChatNotices } from "../services/tripAcceptanceChat.js";
-import { hasActiveTripContact, riderDriverContact } from "../shared/tripContact.js";
+import { hasActiveTripContact } from "../shared/tripContact.js";
 import { lockTripMilestones, recordTripMilestone } from "../services/tripMilestoneService.js";
 import { adminTripMoney } from "../services/adminTripMoney.js";
 import { audienceWhere, canDriverSeeTrip, parseAudience, audienceCarType } from '../services/tripAudiencePolicy.js';
@@ -723,7 +723,6 @@ export async function listMyCustomerTrips(req, res) {
       include: {
         driver: {
           select: {
-            phones: { where: { isVerified: true }, orderBy: { createdAt: "desc" }, take: 1, select: { e164: true } },
             driverProfile: {
               select: {
                 vehicleBrand: true,
@@ -759,7 +758,6 @@ export async function listMyCustomerTrips(req, res) {
         creatorPhone:trip.partnerCompanyId ? trip.partnerManagerPhone : undefined,
         riderName:trip.partnerCompanyId ? trip.partnerBookerName : trip.riderName,
         riderPhone:trip.partnerCompanyId ? trip.partnerBookerPhone : trip.riderPhone,
-        driverContact: riderDriverContact(trip, driver),
         driverVehicle: hasActiveTripContact(trip.status) && driver?.driverProfile
           ? {
               vehicleBrand: driver.driverProfile.vehicleBrand,

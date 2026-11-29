@@ -2,17 +2,10 @@ import { recordTripEvent, makeTripEvent } from "../src/services/tripHistory.js";
 import { tripPagination, tripPage } from "../src/services/tripPagination.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hasActiveTripContact, riderDriverContact, phoneCallUrl } from "../src/shared/tripContact.js";
+import { hasActiveTripContact, phoneCallUrl } from "../src/shared/tripContact.js";
 import { dropoffIsRepresented } from "../src/shared/tripRoute.js";
 import { containsContactNumber } from "../src/shared/tripChat.js";
 const driver = {displayName:"Tên tài khoản", phones:[{e164:"+84901234567"}],driverProfile:{fullName:"Nguyễn Văn A"}};
-test("active trips return verified driver contact", () => {
-  for (const status of ["ACCEPTED","CONTACTED","IN_PROGRESS"]) assert.deepEqual(riderDriverContact({status,driverId:"a"},driver),{name:"Nguyễn Văn A",phone:"+84901234567"});
-});
-test("pending, completed and cancelled trips return no driver name or phone", () => {
-  for (const status of ["PENDING","COMPLETED","CANCELLED",null]) assert.equal(riderDriverContact({status,driverId:"a"},driver),null);
-  assert.equal(riderDriverContact({status:"ACCEPTED",driverId:null},driver),null);
-});
 test("phone links accept dialable numbers and reject control characters and injected URLs", () => {
   assert.equal(phoneCallUrl('+84 901-234-567'), 'tel:+84901234567');
   assert.equal(phoneCallUrl('0901234567'), 'tel:0901234567');
@@ -28,27 +21,31 @@ function driverSerializer() {
     maskAddress: () => 'Địa chỉ đã ẩn', maskRiderName: () => 'Khách hàng', maskRiderPhone: () => '' };
   return new Function(...Object.keys(deps), controllerSource.slice(start, end) + '; return serializeDriverTrip;')(...Object.values(deps));
 }
-test('customer API omits raw driver data and removes contact from finished trips', async () => {
+test('customer API keeps active vehicle details and never includes a driver phone', async () => {
   const start = controllerSource.indexOf('export async function listMyCustomerTrips(');
-  const end = controllerSource.indexOf('\n}',start)+2;
-  const body = controllerSource.slice(start,end).replace('export ','');
-  const dependencies = {tripPagination,tripPage,
-    prisma:{trip:{findMany:async()=>[
-      {id:'active',riderId:'rider',driverId:'driver',status:'ACCEPTED',driver},
-      {id:'done',riderId:'rider',driverId:'driver',status:'COMPLETED',driver},
-      {id:'cancelled',riderId:'rider',driverId:'driver',status:'CANCELLED',driver},
-    ]}},
-    getVerifiedRiderPhoneVariants:async()=>[], riderTripAccessWhere:()=>({riderId:'rider'}), riderDriverContact, hasActiveTripContact,
+  const end = controllerSource.indexOf('\n}', start) + 2;
+  const body = controllerSource.slice(start, end).replace('export ', '');
+  const activeStatuses = ['ACCEPTED', 'CONTACTED', 'IN_PROGRESS'];
+  const statuses = [...activeStatuses, 'PENDING', 'COMPLETED', 'CANCELLED'];
+  let options;
+  const dependencies = {
+    tripPagination, tripPage, hasActiveTripContact,
+    prisma: { trip: { findMany: async query => {
+      options = query;
+      return statuses.map(status => ({ id: status, riderId: 'rider', driverId: 'driver', status, driver }));
+    } } },
+    getVerifiedRiderPhoneVariants: async () => [],
+    riderTripAccessWhere: () => ({ riderId: 'rider' }),
   };
-  const list=new Function(...Object.keys(dependencies), body+'; return listMyCustomerTrips;')(...Object.values(dependencies));
+  const list = new Function(...Object.keys(dependencies), body + '; return listMyCustomerTrips;')(...Object.values(dependencies));
   let response;
-  await list({user:{id:'rider'}},{json:value=>{response=value;},status:()=>assert.fail('API error')});
-  assert.equal(response.items[0].driverContact.phone,"+84901234567");
-  assert.equal("driver" in response.items[0],false);
-  for(const row of response.items.slice(1)) {
-    assert.equal(row.driverContact,null);
-    assert.equal('driver' in row,false);
-    assert.doesNotMatch(JSON.stringify(row),/Nguyễn Văn A|84901234567/);
+  await list({ user: { id: 'rider' } }, { json: value => { response = value; }, status: () => assert.fail('API error') });
+  assert.equal('phones' in options.include.driver.select, false);
+  for (const row of response.items) {
+    assert.equal('driverContact' in row, false);
+    assert.equal('driver' in row, false);
+    assert.equal(Boolean(row.driverVehicle), activeStatuses.includes(row.status));
+    assert.doesNotMatch(JSON.stringify(row), /84901234567/);
   }
 });
 test('driver history already strips customer name and phone', () => {
