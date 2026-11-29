@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { destinationConfig, destinationDescription, destinationPackageAvailable, destinationWindows, CHARTER_UNAVAILABLE_MESSAGE, destinationSummary, destinationQuoteSummary, INCLUDED_CHARGES_LABEL } from "../../../packages/shared/destinationService.js";
@@ -37,8 +38,12 @@ export default function DestinationService({config,direction,pickup,returnTime,o
       <Text style={{color:disabled ? "#64748b" : undefined}}>{destinationDescription(c, charter, wholeTrip)}</Text>
       {charter && !wholeTrip && <Text>Gói Bao xe áp dụng theo lịch trình và khung phục vụ của chuyến.</Text>}
     </Pressable>
-    {!charter && <Text style={{backgroundColor:"#e0f2fe", color:"#075985", padding:8, borderRadius:6}}>{c.standardOvernightNotice}</Text>}
-    {charter && <Text style={{backgroundColor:"#e0f2fe", color:"#075985", padding:8, borderRadius:6}}>{c.outsideNotice}</Text>}
+    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#e0f2fe", padding: 10, borderRadius: 6 }}>
+      <Ionicons name="information-circle-outline" size={20} color="#0284c7" accessible={false} />
+      <Text style={{ flex: 1, color: "#075985", lineHeight: 20 }}>
+        {charter ? c.outsideNotice : c.standardOvernightNotice}
+      </Text>
+    </View>
     {disabled && <Text style={{backgroundColor:"#fff4e5", color:"#854d0e", padding:8, borderRadius:6}}>
       {CHARTER_UNAVAILABLE_MESSAGE}
     </Text>}

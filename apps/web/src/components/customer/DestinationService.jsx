@@ -30,7 +30,7 @@ export default function DestinationService({ config, direction, pickup, returnTi
    <Box sx={{p:1.5,border:"1px solid",borderColor:mode === "STANDARD" ? "primary.main" : "divider",borderRadius:2,mb:1}}>
     <FormControlLabel value="STANDARD" control={<Radio />} label={c.standardName} />
     <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>{destinationDescription(c)}</Typography>
-    <Alert severity="info" icon={false} sx={{ mt: 1, whiteSpace: "pre-wrap" }}>{c.standardOvernightNotice}</Alert>
+    <Alert severity="info" sx={{ mt: 1, whiteSpace: "pre-wrap" }}>{c.standardOvernightNotice}</Alert>
    </Box>
    <Box sx={{p:1.5,border:"1px solid",borderColor:mode === "CHARTER" ? "primary.main" : "divider",borderRadius:2}}>
     <FormControlLabel disabled={!charterAvailable} value="CHARTER" control={<Radio />} label={c.charterName} />
