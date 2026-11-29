@@ -14,6 +14,7 @@ import {
   Tooltip,
   Badge,
   ListItemText,
+  useMediaQuery,
 } from "@mui/material";
 import { keyframes } from "@mui/system";
 import LocalPhoneIcon from "@mui/icons-material/LocalPhone";
@@ -85,7 +86,9 @@ export default function CustomerLayout() {
     useCustomerAuth();
 
   const menuOpen = Boolean(anchorEl);
-  const isBookingPage = location.pathname === "/dat-xe";
+  const isBookingPage = /^\/dat-xe\/?$/.test(location.pathname);
+  const compactLayout = useMediaQuery("(max-width: 899px), (pointer: coarse) and (max-width: 1024px)");
+  const inlineBookingActions = isBookingPage && compactLayout;
 
   const unreadNotificationCount = useMemo(() => {
     return (Array.isArray(notifications) ? notifications : []).filter(
@@ -577,6 +580,7 @@ export default function CustomerLayout() {
           zIndex: 0,
         }}
       >
+        {inlineBookingActions && <ZaloFloatingButton inline />}
         <Outlet />
       </Box>
 
@@ -644,7 +648,7 @@ export default function CustomerLayout() {
         </Container>
       </Box>
 
-      <ZaloFloatingButton />
+      {!inlineBookingActions && <ZaloFloatingButton />}
     </Box>
   );
 }

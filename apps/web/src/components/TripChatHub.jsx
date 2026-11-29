@@ -496,24 +496,27 @@ export default function TripChatHub({ partnerTokenKey = null, adminMode = false,
   const mapUrl = m => chatMapLinks(m.latitude,m.longitude).google;
   const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   const docked = !isAdmin && Boolean(dockTarget);
+  const inline = docked && dockTarget.hasAttribute('data-inline-actions');
+  const launcherDrag = () => docked ? (inline ? null : dockDragRef.current) : (draggableInbox ? inboxDrag : null);
+  const canDragLauncher = docked ? !inline : draggableInbox;
   const launcher = signed && !open ? <Button variant="contained"
     ref={!docked && draggableInbox ? inboxDrag.ref : undefined}
-    onPointerDown={event => (docked ? dockDragRef.current : draggableInbox ? inboxDrag : null)?.startDrag(event)}
-    onPointerMove={event => (docked ? dockDragRef.current : draggableInbox ? inboxDrag : null)?.moveDrag(event)}
-    onPointerUp={event => (docked ? dockDragRef.current : draggableInbox ? inboxDrag : null)?.finish(event)}
-    onPointerCancel={event => (docked ? dockDragRef.current : draggableInbox ? inboxDrag : null)?.finish(event)}
-    onLostPointerCapture={event => (docked ? dockDragRef.current : draggableInbox ? inboxDrag : null)?.finish(event)}
-    aria-label={`Tin nhắn chuyến${unread ? ` (${unread} chưa đọc)` : ''}, có thể kéo để di chuyển`}
+    onPointerDown={event => launcherDrag()?.startDrag(event)}
+    onPointerMove={event => launcherDrag()?.moveDrag(event)}
+    onPointerUp={event => launcherDrag()?.finish(event)}
+    onPointerCancel={event => launcherDrag()?.finish(event)}
+    onLostPointerCapture={event => launcherDrag()?.finish(event)}
+    aria-label={`Tin nhắn chuyến${unread ? ` (${unread} chưa đọc)` : ''}${canDragLauncher ? ", có thể kéo để di chuyển" : ""}`}
     onClick={event => {
-      if ((docked ? dockDragRef.current : draggableInbox ? inboxDrag : null)?.consumeClick(event)) return;
+      if (launcherDrag()?.consumeClick(event)) return;
       setTripId('');
       setOpen(true);
     }} sx={{
       ...(docked ? {} : draggableInbox ? inboxDrag.style : {position:'fixed',bottom:100,right:20,zIndex:1400}),
       minHeight:44,
-      touchAction: docked || draggableInbox ? 'none' : 'auto',
+      touchAction: canDragLauncher ? 'none' : 'auto',
       userSelect:'none',
-      cursor:docked || draggableInbox ? 'grab' : 'pointer',
+      cursor:canDragLauncher ? 'grab' : 'pointer',
       whiteSpace:'nowrap',
       borderRadius: 6,
       textTransform: 'none'

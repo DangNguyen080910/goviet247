@@ -27,7 +27,7 @@ function constrain(position, snap = false) {
   return { x, y: Math.min(maxY, Math.max(minY, position?.y ?? maxY)) };
 }
 
-export default function ZaloFloatingButton() {
+export default function ZaloFloatingButton({ inline = false }) {
   const {setDockTarget, dockDragRef} = useFloatingActions();
   const [phone, setPhone] = useState("");
   const [position, setPosition] = useState(() => {
@@ -54,6 +54,11 @@ export default function ZaloFloatingButton() {
         setShowHint(Boolean(digits));
       }
     }).catch((error) => console.error("Load Zalo config failed:", error));
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (inline) return;
     let wasDesktop = window.innerWidth >= 900;
     const resize = () => {
       const isDesktop = window.innerWidth >= 900;
@@ -69,13 +74,12 @@ export default function ZaloFloatingButton() {
     window.visualViewport?.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("scroll", resize);
     return () => {
-      active = false;
       observer?.disconnect();
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("scroll", resize);
     };
-  }, []);
+  }, [inline]);
 
   useEffect(() => {
     if (!phone) return;
@@ -124,7 +128,27 @@ export default function ZaloFloatingButton() {
     if (dragged) {event.preventDefault();event.stopPropagation();}
     return dragged;
   }
-  dockDragRef.current = {startDrag,moveDrag,finish,consumeClick};
+  dockDragRef.current = inline ? null : {startDrag,moveDrag,finish,consumeClick};
+
+  if (inline) {
+    return (
+      <Box component="nav" aria-label="Liên hệ GoViet247" sx={{
+        display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 1,
+        maxWidth: 900, mx: "auto", px: 2, mt: 1,
+      }}>
+        <Box ref={setDockTarget} data-trip-chat-dock data-inline-actions />
+        {phone && (
+          <Box component="a" href={`https://zalo.me/${phone}`} target="_blank" rel="noopener noreferrer"
+            aria-label="Hỗ trợ GoViet247 qua Zalo"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 44, px: 1.5,
+              borderRadius: 2, color: "primary.main", textDecoration: "none", fontSize: 14, fontWeight: 700,
+              "&:hover": { bgcolor: "action.hover" } }}>
+            <SupportAgentIcon sx={{ fontSize: 20 }} /> Hỗ trợ
+          </Box>
+        )}
+      </Box>
+    );
+  }
 
   if (!phone) return null;
   const onLeft = position.x < window.innerWidth / 2;
