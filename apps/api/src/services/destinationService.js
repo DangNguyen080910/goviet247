@@ -8,8 +8,10 @@ export function validateDestinationConfig(raw) {
   for (const key of ["title", "introduction", "standardName", "standardDescription", "standardOvernightNotice", "charterName", "charterDescription", "outsideNotice", "allInclusiveNotice", "paymentNotice", "scopeNotice"]) if (typeof c[key] !== "string" || !c[key].trim() || c[key].length > 3000) return `${key}: cần nội dung từ 1 đến 3000 ký tự.`;
   for (const [key, min, max] of [["standardRadiusKm",1,500],["standardTripsPerDay",1,10],["charterRadiusKm",1,500],["charterHoursPerDay",1,24],["charterDailyFee",0,100000000],["standardStartHour",0,23],["standardEndHour",1,24],["charterStartHour",0,23],["charterEndHour",1,24]]) if (!Number.isInteger(c[key]) || c[key]<min || c[key]>max) return `${key}: phải là số nguyên từ ${min} đến ${max}.`;
   if (c.standardEndHour <= c.standardStartHour) return "Khung giờ gói Không bao xe không hợp lệ.";
-  if (charterPricingHours(c) === null) return "Mốc cuối để quy đổi giá Bao xe phải sau mốc đầu.";
-  if (Object.keys(raw).some(key => !(key in c) || !Object.hasOwn(destinationConfig(), key))) return "Có trường cấu hình không hợp lệ.";
+  if (c.charterEndHour <= c.charterStartHour) return "Khung giờ Bao xe của phiên bản cũ không hợp lệ.";
+  if (charterPricingHours(c) === null) return "Số giờ để phí Bao xe đạt trần phải là số nguyên từ 1 đến 24.";
+  const defaults = destinationConfig();
+  if (Object.keys(raw).some(key => key !== "charterFeeCapHours" && !Object.hasOwn(defaults, key))) return "Có trường cấu hình không hợp lệ.";
   return "";
 }
 function buildLegacyDestinationSnapshot(raw, input) {

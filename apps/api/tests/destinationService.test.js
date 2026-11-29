@@ -60,6 +60,8 @@ test("configuration changes update templates, old snapshots persist and old quot
 test("admin validates ranges, money, required content and unsupported fields",()=>{
  assert.equal(validateDestinationConfig(c),"");
  assert.equal(validateDestinationConfig({...c,charterStartHour:7,charterEndHour:9,charterHoursPerDay:8}),"");
+ assert.equal(validateDestinationConfig({...c,charterFeeCapHours:14}),"");
+ for (const charterFeeCapHours of [0, 25, 1.5, null, "14"]) assert.ok(validateDestinationConfig({...c,charterFeeCapHours}));
  for(const change of [{charterDailyFee:-1},{charterDailyFee:1.5},{standardRadiusKm:0},{charterStartHour:22,charterEndHour:7},{charterHoursPerDay:25},{allInclusiveNotice:""},{enabled:"yes"},{unknownField:1}]) assert.ok(validateDestinationConfig({...c,...change}));
 });
 
@@ -121,6 +123,9 @@ test('prorated charter uses full configured window, not eight-hour service limit
  assert.deepEqual(s.sessions.map(i => i.fee), [300000,600000,214286]);
  assert.deepEqual(s.sessions.map(i => i.hours), [7,8,5]);
  assert.equal(s.fee, 1114286);
+ assert.deepEqual(buildDestinationSnapshot({ ...cfg, charterFeeCapHours: 10 }, {
+   ...base, destinationServiceDates: ['2026-10-31','2026-11-01','2026-11-02'],
+ }), s);
  assert.equal(buildDestinationSnapshot({ ...cfg, charterHoursPerDay: 4 }, { ...base, destinationServiceDates: ['2026-11-02'] }).fee, 214286);
  const changed = buildDestinationSnapshot({ ...cfg, charterStartHour: 8, charterEndHour: 20 }, { ...base, destinationServiceDates: ['2026-11-02'] });
  assert.equal(changed.fee, 200000);

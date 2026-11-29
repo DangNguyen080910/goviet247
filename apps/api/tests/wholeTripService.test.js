@@ -65,6 +65,9 @@ test('charter uses the configured divisor and excludes the outbound and return l
  assert.equal(snapshot.eligible, true);
  assert.equal(snapshot.fee, 214286);
  assert.equal(buildDestinationSnapshot({...c, charterStartHour:8, charterEndHour:20}, input).fee, 250000);
+ const explicitCap = {...c, charterStartHour:8, charterEndHour:20, charterFeeCapHours:10};
+ assert.equal(buildDestinationSnapshot(explicitCap, input).fee, 300000);
+ assert.equal(buildDestinationSnapshot(explicitCap, {...input, returnTime:'2099-01-01T18:00:00+07:00'}).fee, 600000);
  assert.equal(buildDestinationSnapshot({...c, charterHoursPerDay:2}, input).fee, snapshot.fee);
  assert.equal(buildDestinationSnapshot(c, {...input, returnDriveMinutes:180}).fee, snapshot.fee);
  assert.throws(() => buildDestinationSnapshot({...c, charterStartHour:21, charterEndHour:21}, input), /Khung giờ Bao xe/);

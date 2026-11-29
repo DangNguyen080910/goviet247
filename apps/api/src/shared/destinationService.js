@@ -29,6 +29,10 @@ export function destinationPackageAvailable(c, direction, pickup, returnTime, ou
 export const CHARTER_UNAVAILABLE_MESSAGE = "Cần có thời gian tại điểm đến trước giờ bắt đầu quay về để chọn Bao xe.";
 
 export function charterPricingHours(config) {
+  if (Object.hasOwn(config, "charterFeeCapHours")) {
+    const hours = config.charterFeeCapHours;
+    return Number.isInteger(hours) && hours >= 1 && hours <= 24 ? hours : null;
+  }
   const { charterStartHour: start, charterEndHour: end } = config;
   return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= 24 && end > start
     ? end - start
