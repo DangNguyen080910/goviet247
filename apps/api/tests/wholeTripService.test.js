@@ -184,6 +184,9 @@ test('Web package control has exactly two radio choices and no per-day/price UI'
   assert.equal(group.props.value,mode);
   const options=nodes.filter(node=>node.props.control&&['STANDARD','CHARTER'].includes(node.props.value));
   assert.equal(options.length,2);
+  const packageCards=group.props.children;
+  assert.ok(packageCards[1].props.children.some(child=>child?.props?.children===c.outsideNotice));
+  assert.equal(texts.filter(text=>text===c.outsideNotice).length,1);
   group.props.onChange({target:{value:mode==='STANDARD'?'CHARTER':'STANDARD'}});
   assert.equal(changed,mode==='STANDARD'?'CHARTER':'STANDARD');
   assert.doesNotMatch(texts.join(' '),/Phụ phí Bao xe|600[.,]000|Đã bao gồm trong giá|Chọn ngày|01\/01\/2099/);

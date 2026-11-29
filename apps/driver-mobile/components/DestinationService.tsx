@@ -36,9 +36,9 @@ export default function DestinationService({config,direction,pickup,returnTime,o
     style={{padding:12,borderWidth:1,borderColor:mode===value?"#1976d2":"#cbd5e1",borderRadius:10,gap:6,opacity:disabled?0.6:1}}>
      <Text style={{fontWeight:"700"}}>{mode===value?'◉':'○'} {name}</Text>
      <Text>{destinationDescription(c,charter)}</Text>
+     {charter && <Text style={{backgroundColor:"#e0f2fe", color:"#075985", padding:8, borderRadius:6}}>{c.outsideNotice}</Text>}
      {disabled && <Text>Chưa có khung phục vụ Bao xe phù hợp với lịch này.</Text>}
    </Pressable>;
   })}
-  <Text>{c.outsideNotice}</Text>
  </View>;
 }

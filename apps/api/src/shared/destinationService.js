@@ -132,8 +132,7 @@ export function destinationSummary(snapshot) {
     const selection = destinationSelection(terms);
     rows.push(terms.title, destinationPackageLabel(terms));
     if (selection !== "CHARTER") rows.push(terms.standardDescription);
-    if (selection !== "STANDARD") rows.push(terms.charterDescription);
-    rows.push(terms.outsideNotice);
+    if (selection !== "STANDARD") rows.push(terms.charterDescription, terms.outsideNotice);
   }
   return [...rows.filter(Boolean),
     terms.allInclusiveNotice || DEFAULT_DESTINATION_CONFIG.allInclusiveNotice,

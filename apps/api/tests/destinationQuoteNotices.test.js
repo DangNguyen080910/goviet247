@@ -24,6 +24,7 @@ test("customer quote introduces only applicable charges as included in the total
   const charter = "Phí Bao xe tại điểm đến: 1.533.571đ";
   const overnight = "Phí Ăn nghỉ tài xế · 1 đêm: 200.000đ";
   const label = "Giá trên đã bao gồm";
+  const outsideNotice = "Chỉ áp dụng cho gói Bao xe tại điểm đến.";
   for (const [mode, nights, expected] of [
     ["CHARTER", 1, [charter, overnight]],
     ["CHARTER", 0, [charter]],
@@ -31,9 +32,10 @@ test("customer quote introduces only applicable charges as included in the total
     ["STANDARD", 0, []],
   ]) {
     const lines = destinationQuoteSummary({
-      version: 5, eligible: true, selectionMode: mode, fee: 1533571,
+      version: 5, eligible: true, selectionMode: mode, fee: 1533571, outsideNotice,
       tourDisplay: { overnightCount: nights, overnightCost: nights * 200000 },
     });
+    assert.equal(lines.includes(outsideNotice), mode === "CHARTER");
     if (expected.length) assert.deepEqual(lines.slice(-(expected.length + 1)), [label, ...expected]);
     else assert.ok(!lines.includes(label));
   }

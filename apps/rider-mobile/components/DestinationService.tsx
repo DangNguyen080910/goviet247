@@ -41,11 +41,11 @@ export default function DestinationService({config,direction,pickup,returnTime,o
       <Text style={{color:disabled ? "#64748b" : undefined}}>{destinationDescription(c, charter, wholeTrip)}</Text>
       {charter && !wholeTrip && <Text>Gói Bao xe áp dụng theo lịch trình và khung phục vụ của chuyến.</Text>}
     </Pressable>
+    {charter && <Text style={{backgroundColor:"#e0f2fe", color:"#075985", padding:8, borderRadius:6}}>{c.outsideNotice}</Text>}
     {disabled && <Text style={{backgroundColor:"#fff4e5", color:"#854d0e", padding:8, borderRadius:6}}>
       {CHARTER_UNAVAILABLE_MESSAGE}
     </Text>}
    </View>;
   })}
-  <Text>{c.outsideNotice}</Text>
  </View>;
 }

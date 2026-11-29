@@ -36,9 +36,9 @@ export default function DestinationService({ config, direction, pickup, returnTi
    <Box sx={{p:1.5,border:"1px solid",borderColor:mode === "CHARTER" ? "primary.main" : "divider",borderRadius:2}}>
     <FormControlLabel disabled={!charterAvailable} value="CHARTER" control={<Radio />} label={c.charterName} />
     <Typography variant="body2" color={charterAvailable ? "text.primary" : "text.secondary"} sx={{ whiteSpace: "pre-wrap" }}>{destinationDescription(c, true, true)}</Typography>
+    <Alert severity="info" sx={{mt:1, whiteSpace:"pre-wrap"}}>{c.outsideNotice}</Alert>
     {!charterAvailable && <Alert severity="warning" icon={false} sx={{mt:1}}>{CHARTER_UNAVAILABLE_MESSAGE}</Alert>}
    </Box>
   </RadioGroup>
-  <Alert severity="info" sx={{mt:1}}>{c.outsideNotice}</Alert>
  </Box>;
 }
