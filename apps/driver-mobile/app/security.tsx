@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { changeDriverPassword, getDriverSecurity, requestDriverSetupOtp } from "../services/authApi";
+import { changeDriverPassword, getDriverSecurity, setupDriverPasswordWithSession } from "../services/authApi";
 import { getDriverToken } from "../services/storage";
 
 export default function DriverSecurityScreen() {
@@ -13,8 +13,8 @@ export default function DriverSecurityScreen() {
     try{
       setLoading(true);setError("");
       if(!security?.hasPassword){
-        const data=await requestDriverSetupOtp(security?.phone||"");
-        router.push({pathname:"/otp",params:{phone:security?.phone||"",session_id:data.session_id,resend_after:data.resend_after,setup:"true"}});
+        await setupDriverPasswordWithSession(next);
+        router.back();
         return;
       }
       const token=await getDriverToken();if(!token)throw new Error("Phiên đăng nhập đã hết hạn.");
@@ -24,7 +24,7 @@ export default function DriverSecurityScreen() {
   return <SafeAreaView style={s.safe}><KeyboardAvoidingView style={s.keyboard} behavior={Platform.OS === "ios" ? "padding" : "height"}><ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}><View style={s.card}>
     <Text style={s.title}>Bảo mật tài khoản</Text>
     {security===null&&!error?<ActivityIndicator/>:null}
-    {security?<Text style={s.hint}>{security.hasPassword?"Mật khẩu đã được thiết lập.":"Bạn chưa có mật khẩu. Xác minh OTP một lần để thiết lập."}</Text>:null}
+    {security?<Text style={s.hint}>{security.hasPassword?"Mật khẩu đã được thiết lập.":"Bạn chưa có mật khẩu. Vì bạn đang đăng nhập, có thể thiết lập ngay mà không cần OTP."}</Text>:null}
     {security?.hasPassword?<><Text style={s.label}>Mật khẩu hiện tại</Text><TextInput value={current} onChangeText={setCurrent} secureTextEntry style={s.input}/></>:null}
     {security?<><Text style={s.label}>Mật khẩu mới (ít nhất 15 ký tự)</Text><TextInput value={next} onChangeText={setNext} secureTextEntry autoComplete="new-password" style={s.input}/><Text style={s.label}>Nhập lại mật khẩu mới</Text><TextInput value={confirm} onChangeText={setConfirm} secureTextEntry style={s.input}/></>:null}
     {!!error&&<Text style={s.error}>{error}</Text>}

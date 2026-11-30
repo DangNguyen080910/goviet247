@@ -17,6 +17,7 @@ const router = Router();
 const otpBody = z.object({ phone: z.string().min(1).max(40) });
 const passSchema = z.string().min(15).max(256);
 const loginIpLimit = createRequestRateLimit({ max: 30, windowMs: 15 * 60 * 1000 });
+const passwordSetupLimit = createRequestRateLimit({ max: 5, windowMs: 60 * 60 * 1000, key: (req) => `${req.user?.uid || "anonymous"}:${req.ip}` });
 const recoveryIpLimit = createRequestRateLimit({ max: 20, windowMs: 15 * 60 * 1000 });
 const adminRecoveryLimit = createRequestRateLimit({ max: 5, windowMs: 60 * 60 * 1000, key: (req) => `${req.admin?.id || "admin"}:${req.params.id}` });
 function disconnectDriverSessions(req, ids) {
@@ -132,6 +133,50 @@ router.post("/setup-password", async (req, res) => {
     if (error?.code === "P2002") return fail(res, Object.assign(new Error("AUTH_INVALID"), { status: 409, code: "AUTH_INVALID" }));
     if (["MA_SAI", "MA_HET_HAN", "PHIEN_KHONG_TON_TAI", "PHIEN_KHONG_HOP_LE", "PHIEN_KHONG_DUNG_MUC_DICH", "VUOT_QUA_SO_LAN_THU"].includes(error?.message)) return fail(res, Object.assign(new Error("OTP_INVALID"), { status: 400, code: "OTP_INVALID" }));
     console.error("Driver password setup failed:", error?.code || error?.name);
+    return fail(res, error);
+  }
+});
+
+// A currently authenticated driver may enroll a password without another SMS.
+// Logged-out first-time enrollment continues to use the OTP route above.
+router.post("/password/setup-session", verifyToken, passwordSetupLimit, async (req, res) => {
+  try {
+    const claims = req.user || {};
+    if (claims.appRole !== "DRIVER" || !claims.uid) {
+      return res.status(403).json({ success: false, message: "Phiên đăng nhập không thuộc tài khoản tài xế." });
+    }
+    const body = z.object({ password: passSchema }).parse(req.body || {});
+    validateDriverPassword(body.password);
+
+    const user = await prisma.user.findUnique({
+      where: { id: claims.uid },
+      include: { roles: true, driverProfile: true, phones: { where: { isVerified: true }, take: 1 } },
+    });
+    if (!user || !(user.driverProfile || user.roles.some((role) => role.role === "DRIVER")) || !user.phones.length) {
+      return res.status(403).json({ success: false, message: "Không thể thiết lập mật khẩu cho tài khoản này. Vui lòng liên hệ hỗ trợ." });
+    }
+
+    const passwordHash = await hashDriverPassword(body.password);
+    const tokens = await prisma.$transaction(async (tx) => {
+      await tx.driverCredential.create({ data: { userId: user.id, passwordHash, passwordChangedAt: new Date() } });
+      await tx.driverAuthAuditLog.create({ data: { userId: user.id, actorId: user.id, actorRole: "DRIVER", action: "PASSWORD_SETUP" } });
+
+      if (claims.driverSid) {
+        return rotateDriverSessionTokens(claims.driverSid, user.id, tx);
+      }
+
+      // Replace the legacy authenticated token with a revocable DriverSession.
+      if (claims.sid) await tx.session.updateMany({ where: { id: claims.sid, userId: user.id }, data: { expiresAt: new Date() } });
+      return createDriverSession(user.id, req, tx);
+    });
+    return issueSessionResponse(req, res, { ...tokens, user: {
+      id: user.id, displayName: user.driverProfile?.fullName || user.displayName || phoneForUser(user),
+      phone: phoneForUser(user), role: "DRIVER", hasDriverProfile: Boolean(user.driverProfile), createdAt: user.createdAt,
+    } });
+  } catch (error) {
+    if (error?.name === "ZodError") return fail(res, Object.assign(new Error("PASSWORD_POLICY"), { status: 400, code: "PASSWORD_POLICY" }));
+    if (error?.code === "P2002") return res.status(409).json({ success: false, code: "PASSWORD_EXISTS", message: "Tài khoản đã có mật khẩu. Hãy dùng chức năng đổi mật khẩu." });
+    console.error("Driver session password setup failed:", error?.code || error?.name);
     return fail(res, error);
   }
 });

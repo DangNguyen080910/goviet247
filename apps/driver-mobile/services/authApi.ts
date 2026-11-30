@@ -159,6 +159,18 @@ export async function completeDriverPasswordSetup(sessionId: string, otp: string
   await setDriverSession(data.access_token, data.refresh_token || "");
   return data;
 }
+export async function setupDriverPasswordWithSession(password: string) {
+  const existingToken = await getDriverToken();
+  if (!existingToken) throw new ApiError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "SESSION_INVALID", 401);
+  const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/setup-session`, {
+    method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader, Authorization: `Bearer ${existingToken}` }, credentials: "include",
+    body: JSON.stringify({ password }),
+  });
+  const data = await parseJson(res) as any;
+  if (!res.ok || !data?.success) throw buildApiError(res, data, "Không thiết lập được mật khẩu.");
+  await setDriverSession(data.access_token, data.refresh_token || "");
+  return data;
+}
 export async function recoverDriverPassword(phone: string, code: string, newPassword: string) {
   const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/recover`, {
     method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader }, credentials: "include",
