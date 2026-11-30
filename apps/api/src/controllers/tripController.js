@@ -306,7 +306,8 @@ function serializeDriverTrip(trip, scope = "active", extra = {}) {
     dropoffAlreadyInRoute: dropoffIsRepresented(trip),
     isPartnerTrip:Boolean(partnerCompanyId),
     awaitingPartnerCompletion: isAwaitingPartnerCompletion(trip),
-    partnerCompanyName:scope === "active" ? partnerCompanyName || null : null,
+    // Keep partner identity private from drivers; the partner-trip badge remains visible.
+    partnerCompanyName:scope === "active" && partnerCompanyId ? "Đối Tác" : null,
     partnerGreeting:scope === "active" ? partnerGreeting || null : null,
   };
 

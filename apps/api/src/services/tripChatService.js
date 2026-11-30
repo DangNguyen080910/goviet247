@@ -15,7 +15,7 @@ import { prisma } from '../utils/db.js';
 import { userSessions, pushSessionKey } from './userSessions.js';
 import { verifyAdminSession as verifyAdminJwtToken } from './adminSessions.js';
 import { getVerifiedRiderPhoneVariants, phoneVariants, riderTripAccessWhere } from './riderTripAccess.js';
-import { chatCanSend, isRiderChatEnded, RIDER_CHAT_ENDED_NOTICE, DRIVER_CHAT_ENDED_NOTICE } from '../shared/tripChat.js';
+import { chatCanSend, isRiderChatEnded, partnerChatSenderLabel, RIDER_CHAT_ENDED_NOTICE, DRIVER_CHAT_ENDED_NOTICE } from '../shared/tripChat.js';
 import { activeDriverDevices } from './driverPushAccess.js';
 const s3 = new S3Client({
   region: process.env.TRIP_CHAT_AWS_REGION || process.env.AWS_REGION
@@ -29,7 +29,7 @@ export async function chatAuth(req, res, next) {
     if (jwt.decode(token)?.aud === 'goviet247-partners') {
       const member = await verifyPartnerToken(token);
       if(member.mustChangePassword) throw fail('Vui lòng đổi mật khẩu ban đầu.',403);
-      req.chatActor={id:`partner-${member.id}`,memberId:member.id,companyId:member.companyId,role:'PARTNER',label:`${member.company.name} · ${member.displayName}`};
+      req.chatActor={id:`partner-${member.id}`,memberId:member.id,companyId:member.companyId,role:'PARTNER',label:partnerChatSenderLabel(`${member.company.name} · ${member.displayName}`)};
       return next();
     }
     let admin;
@@ -105,7 +105,7 @@ export async function chatAccess(db, tripId, actor, {allowEnded=false}={}) {
     actor.role='PARTNER';actor.partnerViaRider=true;
     const manager=phones.includes(context.partnerCompany.managementPhone);
     const member=context.partnerCompany.members?.[0];
-    actor.label=`${context.partnerCompany.name} · ${manager ? context.partnerCompany.managementName : member?.displayName || 'Điều phối viên'}`;
+    actor.label=partnerChatSenderLabel(`${context.partnerCompany.name} · ${manager ? context.partnerCompany.managementName : member?.displayName || 'Điều phối viên'}`);
     return trip;
   }
   if (trip.riderId !== actor.id && !phoneVariants(trip.riderPhone).some(p => phones.includes(p))) throw fail('Không có quyền xem hội thoại.');
@@ -316,7 +316,7 @@ export async function deliverChatPush() {
         const notifications = uniqueDevices.filter(d => !acknowledged.has(digest(d.pushToken))).filter(d => /^(ExponentPushToken|ExpoPushToken)\[/.test(d.pushToken)).map(d => ({
           to: d.pushToken,
           title: call?.status === 'MISSED' ? 'Cuộc gọi nhỡ · GoViet247' : `Liên hệ chuyến #${trip.id}`,
-          body: m.senderRole === 'SYSTEM' ? m.text || 'Có thông báo mới về chuyến.' : `${m.senderLabel} đã gửi ${m.kind === 'AUDIO' ? 'tin nhắn thoại' : m.kind === 'IMAGE' ? 'hình ảnh' : m.kind === 'LOCATION' ? 'vị trí' : 'tin nhắn'}.`,
+          body: m.senderRole === 'SYSTEM' ? m.text || 'Có thông báo mới về chuyến.' : `${m.senderRole === 'PARTNER' ? partnerChatSenderLabel(m.senderLabel) : m.senderLabel} đã gửi ${m.kind === 'AUDIO' ? 'tin nhắn thoại' : m.kind === 'IMAGE' ? 'hình ảnh' : m.kind === 'LOCATION' ? 'vị trí' : 'tin nhắn'}.`,
           sound: 'default',
           channelId: 'trip_chat_default_v1',
           priority: 'high',

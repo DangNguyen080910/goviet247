@@ -1539,7 +1539,7 @@ export default function DashboardScreen() {
 
           <Text style={styles.tripTitle}>{driverTripTitle(trip)}{trip.isPartnerTrip ? " · Chuyến đối tác" : ""}</Text>
           {trip.isPartnerTrip && <View style={{padding:12,backgroundColor:'#e6f4f1',borderRadius:8,marginBottom:8}}>
-            <Text style={{fontWeight:'700'}}>Chuyến đối tác · {trip.partnerCompanyName}</Text>
+            <Text style={{fontWeight:'700'}}>Chuyến đối tác</Text>
             <Text>{trip.partnerGreeting}</Text>
             <Text>Đây là chuyến của đối tác. Vui lòng chat hoặc gọi trực tiếp với điều phối viên trong app GoViet247 để xác nhận chuyến và bảo mật thông tin khách hàng của đối tác. Điều phối viên sẽ liên hệ khách.</Text>
           </View>}

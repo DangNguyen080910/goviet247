@@ -74,10 +74,25 @@ export function assertNoContactNumber(value) {
 export const RIDER_CHAT_ENDED_NOTICE = 'Bạn không thể xem hoặc nhắn tin khi chuyến đã hoàn thành hoặc đã hủy. Nếu cần hỗ trợ, vui lòng liên hệ GoViet247 qua Zalo.';
 export function isRiderChatEnded(status) { return ['COMPLETED', 'CANCELLED'].includes(String(status || '').trim().toUpperCase()); }
 
+export function partnerChatSenderLabel(value) {
+  const label = String(value || '').trim();
+  const prefix = 'Đối Tác - ';
+  if (!label) return 'Đối Tác';
+  if (label.startsWith(prefix)) return label;
+  const contactName = label.includes(' · ')
+    ? label.slice(label.lastIndexOf(' · ') + 3).trim()
+    : label;
+  return contactName ? `${prefix}${contactName}` : 'Đối Tác';
+}
+
 // Older installed clients treat unknown kinds as locations; never send them IMAGE.
 export function chatMessageForClient(message, supportsImages) {
-  if (!message || message.kind !== 'IMAGE' || supportsImages) return message;
-  return {...message, kind:'TEXT', text:message.deletedAt ? null : 'Hình ảnh trong chuyến. Vui lòng cập nhật ứng dụng hoặc mở GoViet247 trên Web để xem.'};
+  if (!message) return message;
+  const safeMessage = message.senderRole === 'PARTNER'
+    ? {...message, senderLabel: partnerChatSenderLabel(message.senderLabel)}
+    : message;
+  if (safeMessage.kind !== 'IMAGE' || supportsImages) return safeMessage;
+  return {...safeMessage, kind:'TEXT', text:safeMessage.deletedAt ? null : 'Hình ảnh trong chuyến. Vui lòng cập nhật ứng dụng hoặc mở GoViet247 trên Web để xem.'};
 }
 
 export const DRIVER_CHAT_ENDED_NOTICE=RIDER_CHAT_ENDED_NOTICE;
