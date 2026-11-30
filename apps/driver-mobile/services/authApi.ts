@@ -1,6 +1,9 @@
 // Path: goviet247/apps/driver-mobile/services/authApi.ts
+import { Platform } from "react-native";
 import { getDriverToken, setDriverToken, setDriverSession, removeDriverToken } from "./storage";
 import { API_BASE_URL } from "../constants/api";
+
+const driverClientHeader: Record<string, string> = Platform.OS === "web" ? { "X-Driver-Client": "web" } : {};
 
 type RequestOtpResponse = {
   success: boolean;
@@ -129,7 +132,7 @@ export async function verifyOtp(sessionId: string, code: string) {
 
 export async function loginDriver(phone: string, password: string) {
   const res = await fetch(`${API_BASE_URL}/api/driver-auth/login`, {
-    method: "POST", headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" ? { "X-Driver-Client": "web" } : {}) }, credentials: "include",
+    method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader }, credentials: "include",
     body: JSON.stringify({ phone, password }),
   });
   const data = await parseJson(res) as any;
@@ -148,7 +151,7 @@ export async function requestDriverSetupOtp(phone: string) {
 export async function completeDriverPasswordSetup(sessionId: string, otp: string, password: string) {
   const existingToken = await getDriverToken();
   const res = await fetch(`${API_BASE_URL}/api/driver-auth/setup-password`, {
-    method: "POST", headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" ? { "X-Driver-Client": "web" } : {}), ...(existingToken ? { Authorization: `Bearer ${existingToken}` } : {}) }, credentials: "include",
+    method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader, ...(existingToken ? { Authorization: `Bearer ${existingToken}` } : {}) }, credentials: "include",
     body: JSON.stringify({ session_id: sessionId, otp, password }),
   });
   const data = await parseJson(res) as any;
@@ -158,7 +161,7 @@ export async function completeDriverPasswordSetup(sessionId: string, otp: string
 }
 export async function recoverDriverPassword(phone: string, code: string, newPassword: string) {
   const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/recover`, {
-    method: "POST", headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" ? { "X-Driver-Client": "web" } : {}) }, credentials: "include",
+    method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader }, credentials: "include",
     body: JSON.stringify({ phone, code, new_password: newPassword }),
   });
   const data = await parseJson(res) as any;
@@ -174,7 +177,7 @@ export async function getDriverSecurity(token: string) {
 }
 export async function changeDriverPassword(token: string, currentPassword: string, newPassword: string) {
   const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/change`, {
-    method: "POST", headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" ? { "X-Driver-Client": "web" } : {}), Authorization: `Bearer ${token}` }, credentials: "include",
+    method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader, Authorization: `Bearer ${token}` }, credentials: "include",
     body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
   });
   const data = await parseJson(res) as any;
@@ -222,7 +225,7 @@ export async function logoutSession() {
     const token = await getDriverToken();
     if (!token) return;
     const res = await fetch(`${API_BASE_URL}/api/driver-auth/logout`, {
-      method: "POST", headers: { Authorization: `Bearer ${token}`, ...(typeof window !== "undefined" ? { "X-Driver-Client": "web" } : {}) }, credentials: "include",
+      method: "POST", headers: { Authorization: `Bearer ${token}`, ...driverClientHeader }, credentials: "include",
     });
     const data = await parseJson(res);
     if (res.status !== 401 && (!res.ok || !data?.success)) {
