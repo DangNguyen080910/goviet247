@@ -67,6 +67,7 @@ type DashboardTab = "AVAILABLE" | "MY_TRIPS";
 type DriverMenuKey =
   | "HOME"
   | "PROFILE"
+  | "SECURITY"
   | "HISTORY"
   | "WALLET"
   | "NOTIFICATIONS"
@@ -958,6 +959,10 @@ export default function DashboardScreen() {
               error?.message || "Không thể tải hồ sơ tài xế.",
             );
           }
+          return;
+
+        case "SECURITY":
+          router.push("/security" as Href);
           return;
 
         case "HISTORY":
@@ -1973,6 +1978,15 @@ export default function DashboardScreen() {
                   >
                     <Text style={styles.menuItemIcon}>👤</Text>
                     <Text style={styles.menuItemText}>Hồ sơ tài xế</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    activeOpacity={0.85}
+                    onPress={() => void handleMenuPress("SECURITY")}
+                  >
+                    <Text style={styles.menuItemIcon}>🔐</Text>
+                    <Text style={styles.menuItemText}>Bảo mật tài khoản</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity

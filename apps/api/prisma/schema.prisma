@@ -200,6 +200,10 @@ model User {
   devices               Device[]
   phones                Phone[]
   sessions              Session[]
+  driverCredential      DriverCredential?
+  driverSessions        DriverSession[]
+  driverRecoveryCodes   DriverRecoveryCode[]
+  driverAuthAuditLogs   DriverAuthAuditLog[]
   driverTrips           Trip[]                   @relation("DriverTrips")
   riderTrips            Trip[]                   @relation("RiderTrips")
   roles                 UserRole[]
@@ -276,6 +280,59 @@ model Session {
   user             User     @relation(fields: [userId], references: [id])
 
   @@index([userId])
+}
+
+
+model DriverCredential {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passwordHash String
+  passwordChangedAt DateTime @default(now()) @db.Timestamptz(6)
+  failedAttempts Int @default(0)
+  lockedUntil DateTime? @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model DriverSession {
+  id String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessTokenHash String
+  refreshTokenHash String @unique
+  refreshGeneration Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  lastUsedAt DateTime @default(now()) @db.Timestamptz(6)
+  expiresAt DateTime @db.Timestamptz(6)
+  revokedAt DateTime? @db.Timestamptz(6)
+  deviceInfo String?
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model DriverRecoveryCode {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String @unique
+  issuedBy String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  expiresAt DateTime @db.Timestamptz(6)
+  attempts Int @default(0)
+  consumedAt DateTime? @db.Timestamptz(6)
+  @@index([userId, expiresAt, consumedAt])
+}
+
+model DriverAuthAuditLog {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actorId String?
+  actorRole String
+  action String
+  detail Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  @@index([userId, createdAt])
 }
 
 enum PartnerRole {

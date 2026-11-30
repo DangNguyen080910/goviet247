@@ -71,6 +71,23 @@ export async function fetchDriverWalletSummary() {
   };
 }
 
+export async function issueDriverRecoveryCode(profileId) {
+  const res = await fetch(`/api/driver-auth/admin/drivers/${encodeURIComponent(profileId)}/recovery-code`, {
+    method: "POST", headers: getHeaders(), body: JSON.stringify({}),
+  });
+  const data = await safeJson(res);
+  if (!res.ok || !data?.success) throw new Error(data?.message || "Không cấp được mã khôi phục.");
+  return data;
+}
+export async function revokeDriverSessions(profileId) {
+  const res = await fetch(`/api/driver-auth/admin/drivers/${encodeURIComponent(profileId)}/revoke-sessions`, {
+    method: "POST", headers: getHeaders(), body: JSON.stringify({}),
+  });
+  const data = await safeJson(res);
+  if (!res.ok || !data?.success) throw new Error(data?.message || "Không thu hồi được phiên.");
+  return data;
+}
+
 export async function fetchDriverDetail(id) {
   const res = await fetch(`${BASE_URL}/drivers/${id}`, {
     headers: getHeaders(),

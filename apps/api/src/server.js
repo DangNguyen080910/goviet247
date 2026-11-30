@@ -23,6 +23,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { prisma } from "./utils/db.js";
 
 import authRoutes from "./routes/auth.js";
+import driverAuthRoutes from "./routes/driverAuth.js";
 import tripRoutes from "./routes/trips.js";
 import deviceRoutes from "./routes/devices.js";
 import tripPublicRoutes from "./routes/tripPublicRoutes.js";
@@ -87,6 +88,7 @@ const corsOptions = {
     "x-app-version",
     "Accept",
     "X-Session-Mode",
+    "X-Driver-Client",
   ],
 };
 
@@ -128,6 +130,7 @@ app.use("/api/partners", partnerRoutes);
 app.use("/api/trip-chat", tripChatRoutes);
 app.use("/api/trip-calls", tripCallRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/driver-auth", driverAuthRoutes);
 app.use("/api/driver/documents", driverDocumentsRoutes);
 app.use("/api/driver/profile", driverProfileRoutes);
 app.use("/api/trips", tripRoutes);

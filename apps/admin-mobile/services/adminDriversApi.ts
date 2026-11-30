@@ -201,6 +201,7 @@ export async function fetchDriverDetail(id: string) {
           ? raw.plateNumber
           : null,
     createdAt: typeof raw?.createdAt === "string" ? raw.createdAt : null,
+    authSecurity: raw?.authSecurity || null,
     rejectedReason:
       typeof raw?.rejectedReason === "string"
         ? raw.rejectedReason
@@ -363,4 +364,11 @@ export async function patchDriverProvince(id: string, payload: { operatingProvin
 
 export async function patchDriverProfile(id: string, payload: Record<string, unknown>) {
   return adminRequest(`/api/admin/drivers/${id}/profile`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function issueDriverRecoveryCode(id: string) {
+  return adminRequest(`/api/driver-auth/admin/drivers/${encodeURIComponent(id)}/recovery-code`, { method: 'POST', body: JSON.stringify({}) });
+}
+export async function revokeDriverSessions(id: string) {
+  return adminRequest(`/api/driver-auth/admin/drivers/${encodeURIComponent(id)}/revoke-sessions`, { method: 'POST', body: JSON.stringify({}) });
 }

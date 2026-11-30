@@ -119,6 +119,20 @@ export async function requestOtpHandler(req, res) {
       });
     }
 
+    if (appRole === "DRIVER") {
+      const phoneRecord = await prisma.phone.findUnique({
+        where: { e164: phone },
+        include: { user: { select: { driverCredential: { select: { userId: true } } } } },
+      });
+      if (phoneRecord?.user?.driverCredential) {
+        return res.status(409).json({
+          success: false,
+          code: "PASSWORD_LOGIN",
+          message: "Tài khoản này đã dùng mật khẩu. Vui lòng đăng nhập bằng số điện thoại và mật khẩu.",
+        });
+      }
+    }
+
     const result = await requestOtp(phone, appRole);
 
     // 🔥 TEST MODE
@@ -164,6 +178,20 @@ export async function verifyOtpHandler(req, res) {
       return res.status(400).json({
         success: false,
         message: "Thiếu session_id hoặc otp.",
+      });
+    }
+
+    const otpSession = await prisma.otpSession.findUnique({
+      where: { id: sessionId },
+      include: { phone: { include: { user: { select: { driverCredential: { select: { userId: true } } } } } } },
+    });
+    let sessionAppRole = "RIDER";
+    try { sessionAppRole = JSON.parse(otpSession?.payloadJson || "{}").appRole || "RIDER"; } catch {}
+    if (sessionAppRole === "DRIVER" && otpSession?.phone?.user?.driverCredential) {
+      return res.status(409).json({
+        success: false,
+        code: "PASSWORD_LOGIN",
+        message: "Tài khoản này đã dùng mật khẩu. Vui lòng đăng nhập bằng số điện thoại và mật khẩu.",
       });
     }
 

@@ -9,6 +9,7 @@ ignoredBuiltDependencies:
 nodeLinker: hoisted
 
 onlyBuiltDependencies:
+  - argon2
   - '@prisma/client'
   - '@prisma/engines'
   - prisma

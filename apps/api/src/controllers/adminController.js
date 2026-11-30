@@ -3597,6 +3597,13 @@ export function makeAdminController(prisma) {
         }
 
         const documents = await mapDriverDocumentsForAdmin(driver.documents);
+        const authSecurity = req.admin?.role === "ADMIN" ? await (async () => {
+          const [credential, activeSessions] = await Promise.all([
+            prisma.driverCredential.findUnique({ where: { userId: driver.userId }, select: { passwordChangedAt: true } }),
+            prisma.driverSession.count({ where: { userId: driver.userId, revokedAt: null, expiresAt: { gt: new Date() } } }),
+          ]);
+          return { hasPassword: Boolean(credential), passwordChangedAt: credential?.passwordChangedAt || null, activeSessions };
+        })() : undefined;
 
         const [completedTripCount, cancelledTripCount] = await Promise.all([
           prisma.trip.count({
@@ -3615,6 +3622,7 @@ export function makeAdminController(prisma) {
         return res.json({
           ...driver,
           documents,
+          ...(authSecurity ? { authSecurity } : {}),
           completedTripCount,
           cancelledTripCount,
         });

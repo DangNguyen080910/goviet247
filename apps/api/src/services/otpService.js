@@ -411,6 +411,29 @@ export async function verifyOtp(sessionId, code, fallbackAppRole = "RIDER") {
   });
 }
 
+// Driver credential setup verifies a Driver-purpose OTP while preserving an
+// existing user's Rider primary role and profile.
+export async function verifyDriverSetupOtp(sessionId, code) {
+  return verifyOtpAttempt(sessionId, code, "AUTH", async (tx, session, phone) => {
+    const payload = safeParseJson(session.payloadJson);
+    if (payload?.appRole !== "DRIVER") throw new Error("PHIEN_KHONG_DUNG_MUC_DICH");
+    let userId = phone.userId;
+    if (!userId) {
+      const created = await tx.user.create({ data: { primaryRole: "DRIVER" } });
+      userId = created.id;
+      await tx.phone.update({ where: { id: phone.id }, data: { userId, isVerified: true } });
+    } else {
+      await tx.phone.update({ where: { id: phone.id }, data: { isVerified: true } });
+    }
+    await ensureUserRole(tx, userId, "DRIVER");
+    const user = await tx.user.findUnique({ where: { id: userId }, include: {
+      roles: { orderBy: { role: "asc" } }, phones: { orderBy: { createdAt: "desc" } },
+      driverProfile: true, riderProfile: true,
+    }});
+    return { userId, appRole: "DRIVER", user };
+  });
+}
+
 /* =====================================================
    OTP CHO ĐẶT CHUYẾN (RIDER WEB)
    ===================================================== */

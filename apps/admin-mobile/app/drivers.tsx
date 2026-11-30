@@ -32,6 +32,8 @@ import {
   fetchDrivers,
   patchDriverAccount,
   patchDriverKyc,
+  issueDriverRecoveryCode,
+  revokeDriverSessions,
 } from "../services/adminDriversApi";
 
 const PAGE_SIZE = 10;
@@ -650,6 +652,38 @@ export default function DriversScreen() {
     }
   }
 
+  async function handleIssueRecoveryCode() {
+    if (!selectedDriverId) return;
+    Alert.alert("Xác minh danh tính", "Chỉ cấp mã sau khi đã xác minh đúng tài xế qua kênh hỗ trợ.", [
+      { text: "Huỷ", style: "cancel" },
+      { text: "Cấp mã", onPress: () => { void (async () => {
+        try {
+          setActionSubmitting(true);
+          const result = await issueDriverRecoveryCode(selectedDriverId);
+          await Clipboard.setStringAsync(result.code);
+          Alert.alert("Mã đã được copy", `${result.code}\n\nGửi riêng cho tài xế. Mã dùng một lần và hết hạn sau 30 phút.`);
+          await loadDriverDetail(selectedDriverId);
+        } catch (error: any) { Alert.alert("Không cấp được mã", error?.message || "Vui lòng thử lại."); }
+        finally { setActionSubmitting(false); }
+      })(); } },
+    ]);
+  }
+  function handleRevokeDriverSessions() {
+    if (!selectedDriverId) return;
+    Alert.alert("Thu hồi phiên đăng nhập", "Tất cả thiết bị Driver của tài xế sẽ cần đăng nhập lại.", [
+      { text: "Huỷ", style: "cancel" },
+      { text: "Thu hồi", style: "destructive", onPress: () => { void (async () => {
+        try {
+          setActionSubmitting(true);
+          const result = await revokeDriverSessions(selectedDriverId);
+          Alert.alert("Đã thu hồi phiên", `Đã thu hồi ${result.revoked || 0} phiên.`);
+          await loadDriverDetail(selectedDriverId);
+        } catch (error: any) { Alert.alert("Không thu hồi được", error?.message || "Vui lòng thử lại."); }
+        finally { setActionSubmitting(false); }
+      })(); } },
+    ]);
+  }
+
   async function handleOpenFile(url?: string | null) {
     if (!url) return;
 
@@ -1105,6 +1139,18 @@ export default function DriversScreen() {
               >
                 {detailTab === "INFO" ? (
                   <View style={styles.detailCard}>
+                    {driverDetail?.authSecurity ? (
+                      <View style={{ marginBottom: 12, padding: 12, borderWidth: 1, borderColor: "#dbe3ef", borderRadius: 10 }}>
+                        <Text style={{ fontWeight: "800", color: "#111827" }}>Bảo mật tài khoản</Text>
+                        <Text style={{ color: "#475569", marginVertical: 6 }}>
+                          Mật khẩu: {driverDetail.authSecurity.hasPassword ? "Đã thiết lập" : "Chưa thiết lập"} · Phiên hoạt động: {driverDetail.authSecurity.activeSessions}
+                        </Text>
+                        {driverDetail.authSecurity.hasPassword ? (
+                          <Pressable style={styles.secondaryButton} disabled={actionSubmitting} onPress={handleIssueRecoveryCode}><Text style={styles.secondaryButtonText}>Cấp mã khôi phục</Text></Pressable>
+                        ) : null}
+                        <Pressable style={[styles.secondaryButton, { borderColor: "#ef4444" }]} disabled={actionSubmitting || !driverDetail.authSecurity.activeSessions} onPress={handleRevokeDriverSessions}><Text style={[styles.secondaryButtonText, { color: "#b91c1c" }]}>Thu hồi phiên đăng nhập</Text></Pressable>
+                      </View>
+                    ) : null}
               <DriverOperatingControls key={driverDetail.id} driver={driverDetail} onSaved={async () => {
                 await loadDriverDetail(driverDetail.id);
                 await loadDrivers(false);

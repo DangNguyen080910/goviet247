@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { prisma } from "../utils/db.js";
 import { signPersistentToken, signToken, verifyJwtToken } from "../utils/jwt.js";
+import { verifyDriverAccess, revokeDriverSession } from "./driverAuth.js";
 
 const hash = value => createHash("sha256").update(value).digest("hex");
 const legacyId = token => `legacy_${hash(token)}`;
@@ -15,6 +16,11 @@ export function createSessionService(db) {
   async function verify(token) {
     let claims;
     try { claims = verifyJwtToken(token); } catch { throw denied(); }
+    if (claims.driverSid) return verifyDriverAccess(token);
+    if (claims.appRole === "DRIVER" && typeof db.driverCredential?.findUnique === "function") {
+      const credential = await db.driverCredential.findUnique({ where: { userId: claims.uid || claims.id }, select: { userId: true } });
+      if (credential) throw denied();
+    }
     if (!(claims.uid || claims.id) || (!claims.sid && !Number.isFinite(claims.exp))) throw denied();
     const session = await db.session.findUnique({ where: { id: claims.sid || legacyId(token) } });
     if (claims.sid && (!session || session.refreshTokenHash !== hash(token) || session.userId !== (claims.uid || claims.id))) throw denied();
@@ -41,6 +47,7 @@ export function createSessionService(db) {
   }
 
   async function revoke(token, claims) {
+    if (claims.driverSid) return revokeDriverSession(claims.driverSid);
     const id = claims.sid || legacyId(token);
     // Upsert never resurrects a revoked session; racing upgrades see the expired record.
     await db.session.upsert({ where: { id },

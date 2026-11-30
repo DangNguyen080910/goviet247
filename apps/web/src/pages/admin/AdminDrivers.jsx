@@ -38,6 +38,8 @@ import {
   patchDriverKyc,
   patchDriverAccount,
   patchDriverTripAcceptance,
+  issueDriverRecoveryCode,
+  revokeDriverSessions,
 } from "../../api/adminDrivers";
 import { initializeAdminSocketBridge } from "../../services/adminSocket";
 
@@ -912,6 +914,32 @@ export default function AdminDrivers() {
                       </Typography>
                     );
                   })()}
+
+                  {getAdminUser()?.role === "ADMIN" && detail.authSecurity && (
+                    <Box sx={{ mt: 2, p: 1.5, border: "1px solid #dbe3ef", borderRadius: 2 }}>
+                      <Typography fontWeight={700}>Bảo mật tài khoản tài xế</Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
+                        Mật khẩu: {detail.authSecurity.hasPassword ? "Đã thiết lập" : "Chưa thiết lập"} · Phiên đang hoạt động: {detail.authSecurity.activeSessions}
+                        {detail.authSecurity.passwordChangedAt ? ` · Đổi lần cuối: ${formatNgayGio(detail.authSecurity.passwordChangedAt)}` : ""}
+                      </Typography>
+                      {detail.authSecurity.hasPassword && <Button sx={{ mr: 1, mb: 1 }} variant="outlined" disabled={actionLoading} onClick={async () => {
+                        if (!window.confirm("Đã xác minh danh tính tài xế và muốn cấp mã khôi phục dùng một lần?")) return;
+                        try {
+                          setActionLoading(true);
+                          const result = await issueDriverRecoveryCode(detail.id);
+                          window.prompt(`Mã khôi phục · hết hạn ${formatNgayGio(result.expires_at)} · chỉ hiển thị lần này`, result.code);
+                          await refreshSelected(detail.id);
+                        } catch (error) { window.alert(error.message || "Không cấp được mã khôi phục."); }
+                        finally { setActionLoading(false); }
+                      }}>Cấp mã khôi phục</Button>}
+                      <Button sx={{ mb: 1 }} color="error" variant="outlined" disabled={actionLoading || !detail.authSecurity.activeSessions} onClick={async () => {
+                        if (!window.confirm("Thu hồi tất cả phiên Driver đang hoạt động của tài xế này?")) return;
+                        try { setActionLoading(true); await revokeDriverSessions(detail.id); await refreshSelected(detail.id); }
+                        catch (error) { window.alert(error.message || "Không thu hồi được phiên."); }
+                        finally { setActionLoading(false); }
+                      }}>Thu hồi các phiên</Button>
+                    </Box>
+                  )}
 
                   {getAdminUser()?.role === "ADMIN" && <Button sx={{my:1}} variant="outlined" disabled={actionLoading} onClick={async()=>{
                     try {await downloadDriverContractEvidence(detail.id);}catch(error){window.alert(error.message || "Không xuất được bản ghi hợp đồng.");}

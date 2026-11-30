@@ -17,7 +17,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
-import { requestOtp, verifyOtp, logoutSession } from "../services/authApi";
+import { requestOtp, verifyOtp, logoutSession, requestDriverSetupOtp, completeDriverPasswordSetup } from "../services/authApi";
 import { setDriverToken } from "../services/storage";
 import { API_BASE_URL } from "../constants/api";
 
@@ -33,6 +33,7 @@ export default function OtpScreen() {
   const params = useLocalSearchParams<{
     phone?: string;
     session_id?: string;
+    setup?: string;
   }>();
 
   const initialPhone = useMemo(
@@ -52,6 +53,9 @@ export default function OtpScreen() {
   const [resending, setResending] = useState(false);
   const [expireSecondsLeft, setExpireSecondsLeft] = useState(180);
   const [supportPhone, setSupportPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const isSetupFlow = String(params.setup || "") === "true";
 
   useEffect(() => {
     if (initialPhone) {
@@ -120,6 +124,10 @@ export default function OtpScreen() {
   };
 
   const goBackToPhoneInput = async () => {
+    if (isSetupFlow) {
+      router.back();
+      return;
+    }
     try {
       await logoutSession();
       setCode("");
@@ -154,15 +162,18 @@ export default function OtpScreen() {
       setLoading(true);
       setErrorText("");
 
-      const verifyData = await verifyOtp(sessionId, cleanCode);
-      const token = verifyData.access_token;
-
-      if (!token) {
-        throw new Error("Không nhận được access token.");
+      if (isSetupFlow) {
+        if (Array.from(password).length < 15 || password !== confirmPassword) {
+          setErrorText(password !== confirmPassword ? "Mật khẩu nhập lại chưa khớp." : "Mật khẩu cần ít nhất 15 ký tự.");
+          return;
+        }
+        await completeDriverPasswordSetup(sessionId, cleanCode, password);
+      } else {
+        const verifyData = await verifyOtp(sessionId, cleanCode);
+        const token = verifyData.access_token;
+        if (!token) throw new Error("Không nhận được access token.");
+        await setDriverToken(token);
       }
-
-      await setDriverToken(token);
-
       router.replace("/bootstrap");
     } catch (error: any) {
       console.error("Verify OTP error:", error);
@@ -225,7 +236,7 @@ export default function OtpScreen() {
       setResending(true);
       setErrorText("");
 
-      const data = await requestOtp(phone);
+      const data = isSetupFlow ? await requestDriverSetupOtp(phone) : await requestOtp(phone);
       setSessionId(data.session_id);
       setCode("");
       setExpireSecondsLeft(180);
@@ -261,9 +272,9 @@ export default function OtpScreen() {
               </View>
 
               <View style={styles.card}>
-                <Text style={styles.title}>Nhập mã OTP</Text>
+                <Text style={styles.title}>{isSetupFlow ? "Xác minh và tạo mật khẩu" : "Nhập mã OTP"}</Text>
                 <Text style={styles.subtitle}>
-                  Mã OTP đã được gửi tới số{" "}
+                  Mã xác minh đã được gửi tới số{" "}
                   <Text style={styles.bold}>{phone}</Text>
                 </Text>
 
@@ -303,6 +314,15 @@ export default function OtpScreen() {
                   maxLength={6}
                 />
 
+                {isSetupFlow ? (
+                  <>
+                    <Text style={styles.label}>Mật khẩu mới (ít nhất 15 ký tự)</Text>
+                    <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" style={styles.input} editable={!loading} />
+                    <Text style={styles.label}>Nhập lại mật khẩu</Text>
+                    <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoComplete="new-password" style={styles.input} editable={!loading} />
+                  </>
+                ) : null}
+
                 {!!errorText && (
                   <Text style={styles.errorText}>{errorText}</Text>
                 )}
@@ -318,7 +338,7 @@ export default function OtpScreen() {
                   {loading ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.buttonText}>Xác nhận OTP</Text>
+                    <Text style={styles.buttonText}>{isSetupFlow ? "Xác minh và tạo mật khẩu" : "Xác nhận OTP"}</Text>
                   )}
                 </TouchableOpacity>
 
