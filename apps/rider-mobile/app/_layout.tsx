@@ -33,7 +33,7 @@ import {
 } from "../services/notify";
 import GlobalSupportButton from "../components/GlobalSupportButton";
 import AppUpdatePrompt from "../components/AppUpdatePrompt";
-import { requestNotificationPermission } from "../../mobile-chat/permissionHelp";
+import { ensureRiderNotificationPermission } from "../services/pushRegister";
 
 configureRiderNotificationHandler();
 
@@ -267,7 +267,7 @@ function RootLayoutInner() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    void requestNotificationPermission().catch(error => {
+    void ensureRiderNotificationPermission().catch(error => {
       console.warn("[RiderPush] startup permission request error:", error);
     });
   }, []);

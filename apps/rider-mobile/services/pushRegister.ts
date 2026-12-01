@@ -2,7 +2,19 @@
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
+import { requestNotificationPermission } from "../../mobile-chat/permissionHelp";
 import { API_BASE_URL } from "../constants/api";
+
+let notificationPermissionRequest: Promise<boolean> | null = null;
+
+export function ensureRiderNotificationPermission() {
+  if (!notificationPermissionRequest) {
+    notificationPermissionRequest = requestNotificationPermission().finally(() => {
+      notificationPermissionRequest = null;
+    });
+  }
+  return notificationPermissionRequest;
+}
 
 function getExpoProjectId() {
   const projectId =
@@ -60,7 +72,8 @@ async function preparePushNotifications() {
 }
 
 export async function refreshPushNotifications(token: string) {
-  if (Platform.OS === "web" || !(await Notifications.getPermissionsAsync()).granted) return;
+  if (Platform.OS === "web" || !(await ensureRiderNotificationPermission())) return;
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
   await preparePushNotifications();
   await registerPushToken(token);
 }
