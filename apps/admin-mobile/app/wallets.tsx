@@ -820,7 +820,6 @@ export default function WalletsScreen() {
                     placeholder="Nhập số tiền"
                     placeholderTextColor="#9ca3af"
                     keyboardType="numeric"
-                    onFocus={scrollFocusedInputIntoView}
                     style={styles.modalInput}
                   />
 
