@@ -13,6 +13,7 @@ import { getDriverToken, removeDriverToken } from "../services/storage";
 import { ApiError, getMe } from "../services/authApi";
 import { getDriverContract, getMyDriverProfile } from "../services/driverProfileApi";
 import { refreshPushNotifications } from "../services/pushRegister";
+import { initializeIncomingCalls, supportsIncomingCalls } from "../../mobile-chat/TripCalls";
 
 function isDriverRole(role: string | null | undefined) {
   const normalized = String(role || "")
@@ -54,18 +55,29 @@ export default function BootstrapScreen() {
           return;
         }
 
+        const status = data?.profile?.status;
+        try {
+          // Register the device and request OS notification permission before the
+          // contract gate, so drivers can receive trip and contract reminders.
+          await refreshPushNotifications(token);
+        } catch (error) {
+          console.warn("[Push] register token error:", error);
+        }
+
+        if (status === "VERIFIED" && supportsIncomingCalls) {
+          // Keep call setup automatic without holding the contract/login route
+          // open while the OS asks for microphone access or the driver decides.
+          void initializeIncomingCalls().catch((error) => {
+            console.warn("[TripCall] automatic setup error:", error);
+          });
+        }
+
         const agreement = await getDriverContract((await getDriverToken()) || token);
         if (!active) return;
         if (agreement.needsAcceptance) {
           router.replace("/driver-contract?required=1" as Href);
           return;
         }
-
-        const status = data?.profile?.status;
-
-        void refreshPushNotifications(token).catch((error) => {
-          console.warn("[Push] register token error:", error);
-        });
 
         if (status === "PENDING") {
           router.replace("/driver-profile/pending");

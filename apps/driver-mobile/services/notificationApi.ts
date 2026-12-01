@@ -7,6 +7,8 @@ export type DriverNotificationItem = {
   id: string;
   isPinnedByDefault?: boolean;
   isPinned?: boolean;
+  isPinRequired?: boolean;
+  pinOrder?: number;
   isCollapsed?: boolean;
   title: string;
   message: string;
@@ -45,6 +47,8 @@ function normalizeItem(item: any): DriverNotificationItem {
     isRead: Boolean(item?.isRead),
     isPinnedByDefault: Boolean(item?.isPinnedByDefault),
     isPinned: Boolean(item?.isPinned),
+    isPinRequired: Boolean(item?.isPinRequired),
+    pinOrder: Number(item?.pinOrder) || 0,
     isCollapsed: item?.isCollapsed ?? true,
     readAt: item?.readAt ? String(item.readAt) : null,
   };

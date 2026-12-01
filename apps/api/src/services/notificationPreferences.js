@@ -16,8 +16,10 @@ export function driverNotificationScope(userId) {
 
 export function notificationPreferences(item) {
   const pref = item.preferences?.[0];
-  return { isPinnedByDefault: Boolean(item.isPinnedByDefault),
-    isPinned: pref?.isPinned ?? Boolean(item.isPinnedByDefault), isCollapsed: pref?.isCollapsed ?? true };
+  const isPinRequired = Boolean(item.isPinRequired);
+  return { isPinnedByDefault: Boolean(item.isPinnedByDefault) || isPinRequired,
+    isPinRequired, pinOrder: Number(item.pinOrder) || 0,
+    isPinned: isPinRequired ? true : (pref?.isPinned ?? Boolean(item.isPinnedByDefault)), isCollapsed: pref?.isCollapsed ?? true };
 }
 
 export async function notificationFeed(db, where, userId, notificationId = '') {
@@ -27,9 +29,10 @@ export async function notificationFeed(db, where, userId, notificationId = '') {
   // Query pins separately: old important announcements must survive the newest-50 window.
   const pins = notificationId ? [] : await db.systemNotification.findMany({
     where: { AND: [where, { OR: [
+      { isPinRequired: true },
       { isPinnedByDefault: true, ...(userId ? { preferences: { none: { userId, isPinned: false } } } : {}) },
       ...(userId ? [{ preferences: { some: { userId, isPinned: true } } }] : []),
-    ] }] }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...(include ? { include } : {}),
+    ] }] }, orderBy: [{ pinOrder: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }], ...(include ? { include } : {}),
   });
   return sortNotifications([...new Map([...pins, ...latest].map(item => {
     const { preferences, ...safe } = item;
@@ -52,8 +55,9 @@ export function createNotificationPreferenceHandler(db) {
       }
       if (!Object.keys(data).length) return res.status(400).json({ success: false, message: 'Chưa có thay đổi cần lưu.' });
       const scope = audience === 'DRIVER' ? driverNotificationScope(userId) : await riderNotificationScope(db, userId);
-      const item = await db.systemNotification.findFirst({ where: { AND: [scope, { id: req.params.id }] }, select: { id: true, isPinnedByDefault: true } });
+      const item = await db.systemNotification.findFirst({ where: { AND: [scope, { id: req.params.id }] }, select: { id: true, isPinnedByDefault: true, isPinRequired: true } });
       if (!item) return res.status(404).json({ success: false, message: 'Không tìm thấy thông báo.' });
+      if (item.isPinRequired && data.isPinned === false) return res.status(400).json({ success: false, message: 'Thông báo này được ghim bắt buộc và không thể bỏ ghim.' });
       const preference = await db.systemNotificationPreference.upsert({
         where: { notificationId_userId: { notificationId: item.id, userId } },
         create: { notificationId: item.id, userId, ...data }, update: data,

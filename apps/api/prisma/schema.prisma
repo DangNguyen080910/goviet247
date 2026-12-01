@@ -717,6 +717,8 @@ model SystemNotification {
   message          String
   isActive         Boolean                      @default(true)
   isPinnedByDefault Boolean                     @default(false)
+  isPinRequired    Boolean                      @default(false)
+  pinOrder         Int                          @default(0)
   createdByAdminId Int?
   createdAt        DateTime                     @default(now()) @db.Timestamptz(6)
   updatedAt        DateTime                     @updatedAt @db.Timestamptz(6)
@@ -729,6 +731,7 @@ model SystemNotification {
   @@index([audience, createdAt])
   @@index([audience, isActive, createdAt])
   @@index([audience, targetType, isActive, createdAt])
+  @@index([isPinnedByDefault, pinOrder, createdAt])
   @@index([targetUserId, isActive, createdAt])
   @@index([createdByAdminId])
 }

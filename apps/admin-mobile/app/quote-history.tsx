@@ -3,7 +3,7 @@ import TripVehicleButton from "../components/TripVehicleButton";
 import TripCode from "../components/TripCode";
 import {useCallback,useEffect,useState} from 'react';
 import {router,useFocusEffect} from 'expo-router';
-import {ActivityIndicator,Pressable,RefreshControl,ScrollView,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,KeyboardAvoidingView,Platform,Pressable,RefreshControl,ScrollView,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import ClearableSearchInput from '../../mobile-chat/ClearableSearchInput';
 import TripHistoryButton from '../components/TripHistoryButton';
@@ -45,9 +45,9 @@ export default function QuoteHistoryScreen(){
   async function toggle(next:boolean){if(saving)return;setSaving(true);setSettingError('');try{const result=await setQuoteHistoryEnabled(next);setEnabled(result.enabled);}catch(e:any){setSettingError(e.message);}finally{setSaving(false);}}
   if(!allowed)return <SafeAreaView style={styles.screen}><ActivityIndicator/></SafeAreaView>;
   const stats=data?.stats || {};
-  return <SafeAreaView style={styles.screen} edges={['top','bottom']}>
+  return <SafeAreaView style={styles.screen} edges={['top','bottom']}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':'height'}>
     <View style={styles.header}><Pressable accessibilityRole="button" onPress={()=>router.back()}><Text style={styles.link}>‹ Quay lại</Text></Pressable><Text style={styles.title}>Lịch sử tính giá</Text></View>
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>setRefresh(n=>n+1)}/>}>
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>setRefresh(n=>n+1)}/>}>
       <Text>Lượt khách tính giá thành công, kể cả chưa đặt chuyến. Thời gian Việt Nam.</Text>
       <View style={styles.card}><View style={styles.row}><Text style={styles.bold}>Ghi lịch sử: {enabled===null?'Đang tải':enabled?'Bật':'Tắt'}</Text><Switch value={enabled===true} disabled={enabled===null || saving} onValueChange={next=>void toggle(next)}/></View>
         <Text style={styles.hint}>Tắt chỉ ngừng ghi mới. Khách vẫn tính giá bình thường; lịch sử cũ xem được và tự dọn sau 90 ngày.</Text>
@@ -91,6 +91,6 @@ export default function QuoteHistoryScreen(){
         <View style={styles.row}><Pressable accessibilityRole="button" disabled={busy||page<=1} style={styles.button} onPress={()=>{setPage(p=>p-1);setExpanded('');}}><Text style={[styles.link,page<=1&&styles.disabled]}>Trước</Text></Pressable><Text>Trang {page}/{Math.max(1,data.totalPages || 0)} · {money(stats.total)} lượt</Text><Pressable accessibilityRole="button" disabled={busy||page>=data.totalPages} style={styles.button} onPress={()=>{setPage(p=>p+1);setExpanded('');}}><Text style={[styles.link,page>=data.totalPages&&styles.disabled]}>Sau</Text></Pressable></View>
       </>}
     </ScrollView>
-  </SafeAreaView>;
+  </KeyboardAvoidingView></SafeAreaView>;
 }
 const styles=StyleSheet.create({screen:{flex:1,backgroundColor:'#f8fafc'},header:{padding:16,gap:12},title:{fontSize:24,fontWeight:'800',color:'#0f172a'},content:{padding:16,gap:14,paddingBottom:40},card:{backgroundColor:'white',padding:16,gap:12,borderRadius:12,borderWidth:1,borderColor:'#e2e8f0'},row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10},bold:{fontWeight:'700',fontSize:16},hint:{fontSize:13,lineHeight:20,color:'#475569'},link:{color:'#1d4ed8',fontWeight:'700'},button:{padding:10,borderRadius:8,borderWidth:1,borderColor:'#bfdbfe',alignSelf:'flex-start'},pill:{padding:9,borderRadius:20,borderWidth:1,borderColor:'#bfdbfe'},selected:{backgroundColor:'#1976d2'},white:{color:'white',fontWeight:'700'},input:{borderWidth:1,borderColor:'#cbd5e1',borderRadius:8,padding:12,color:'#0f172a'},error:{color:'#b91c1c',lineHeight:22},notice:{backgroundColor:'#eff6ff',padding:14,lineHeight:21,color:'#334155'},stat:{backgroundColor:'white',borderWidth:1,borderColor:'#e2e8f0',borderRadius:10,padding:12,minWidth:140,flexGrow:1},number:{fontSize:24,fontWeight:'800',color:'#0f172a',marginTop:8},time:{color:'#1d4ed8',fontWeight:'700'},price:{fontWeight:'800',fontSize:18,color:'#c2410c'},disabled:{color:'#94a3b8'}});

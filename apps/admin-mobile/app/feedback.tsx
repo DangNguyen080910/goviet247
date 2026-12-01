@@ -742,6 +742,7 @@ export default function FeedbackScreen() {
           style={styles.modalContainer}
           edges={["left", "right", "bottom"]}
         >
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View
             style={[
               styles.modalHeader,
@@ -779,6 +780,7 @@ export default function FeedbackScreen() {
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}
+              automaticallyAdjustKeyboardInsets
             >
               <View style={styles.detailCard}>
                 <View style={styles.detailTopRow}>
@@ -956,6 +958,7 @@ export default function FeedbackScreen() {
               </View>
             </ScrollView>
           )}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>

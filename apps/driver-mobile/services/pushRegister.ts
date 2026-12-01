@@ -1,11 +1,13 @@
 // Path: goviet247/apps/driver-mobile/services/pushRegister.ts
-import { requestNotificationPermission } from "../../mobile-chat/permissionHelp";
+import { requestNotificationPermission, showPermissionSettings } from "../../mobile-chat/permissionHelp";
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { prepareNotificationUx } from "../services/notify";
 import { API_BASE_URL } from "../constants/api";
+
+let notificationSettingsPromptShown = false;
 
 function resolveExpoProjectId() {
   const fromEasConfig = String(Constants?.easConfig?.projectId || "").trim();
@@ -60,16 +62,21 @@ async function registerPushToken(token: string) {
 }
 
 export async function refreshPushNotifications(token: string) {
-  if (Platform.OS === "web" || !Device.isDevice || !(await Notifications.getPermissionsAsync()).granted) return;
+  if (Platform.OS === "web" || !Device.isDevice) return false;
+  let permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted) {
+    if (!permission.canAskAgain) {
+      if (!notificationSettingsPromptShown) {
+        notificationSettingsPromptShown = true;
+        showPermissionSettings("Thông báo", "Bật quyền Thông báo cho GoViet247 trong Cài đặt để nhận chuyến mới.");
+      }
+      return false;
+    }
+    if (!(await requestNotificationPermission())) return false;
+    permission = await Notifications.getPermissionsAsync();
+    if (!permission.granted) return false;
+  }
   await prepareNotificationUx();
   await registerPushToken(token);
-}
-
-export async function enablePushNotifications(getToken: () => Promise<string | null>) {
-  const token = await getToken();
-  if (!token) throw new Error("Vui lòng đăng nhập lại.");
-  if (!await requestNotificationPermission() || await getToken() !== token) return false;
-
-  await refreshPushNotifications(token);
   return true;
 }

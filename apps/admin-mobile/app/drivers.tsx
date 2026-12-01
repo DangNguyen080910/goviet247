@@ -902,6 +902,7 @@ export default function DriversScreen() {
           style={styles.modalContainer}
           edges={["left", "right", "bottom"]}
         >
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View style={styles.modalHeader}>
             <Pressable
               style={styles.modalBackButton}
@@ -1136,6 +1137,8 @@ export default function DriversScreen() {
               <ScrollView
                 style={styles.modalScroll}
                 contentContainerStyle={styles.modalContent}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
               >
                 {detailTab === "INFO" ? (
                   <View style={styles.detailCard}>
@@ -1316,6 +1319,7 @@ export default function DriversScreen() {
               </ScrollView>
             </>
           )}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>

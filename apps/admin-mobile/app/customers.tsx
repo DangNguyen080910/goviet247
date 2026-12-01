@@ -708,6 +708,7 @@ export default function CustomersScreen() {
         onRequestClose={closeDetail}
       >
         <SafeAreaView style={styles.modalContainer} edges={["top", "bottom"]}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View style={styles.modalHeader}>
             <Pressable style={styles.modalBackButton} onPress={closeDetail}>
               <Text style={styles.modalBackButtonText}>← Đóng</Text>
@@ -731,6 +732,7 @@ export default function CustomersScreen() {
               style={styles.scroll}
               contentContainerStyle={styles.modalContent}
               keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets
             >
               <View style={styles.tabRow}>
                 <Pressable
@@ -947,6 +949,7 @@ export default function CustomersScreen() {
               )}
             </ScrollView>
           )}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>

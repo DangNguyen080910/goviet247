@@ -265,6 +265,8 @@ export function makeAdminController(prisma) {
       message: item.message,
       isActive: Boolean(item.isActive),
       isPinnedByDefault: Boolean(item.isPinnedByDefault),
+      isPinRequired: Boolean(item.isPinRequired),
+      pinOrder: Number(item.pinOrder) || 0,
       createdByAdminId: item.createdByAdminId ?? null,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
@@ -2937,7 +2939,7 @@ export function makeAdminController(prisma) {
 
         const items = await prisma.systemNotification.findMany({
           where,
-          orderBy: [{ isPinnedByDefault: "desc" }, { createdAt: "desc" }],
+          orderBy: [{ isPinnedByDefault: "desc" }, { pinOrder: "desc" }, { createdAt: "desc" }],
           take: limit,
           include: {
             createdBy: {
@@ -2998,6 +3000,14 @@ export function makeAdminController(prisma) {
         if (req.body?.isPinnedByDefault !== undefined && typeof req.body.isPinnedByDefault !== "boolean") {
           return res.status(400).json({ success: false, message: "Trạng thái ghim mặc định phải là true hoặc false." });
         }
+        if (req.body?.isPinRequired !== undefined && typeof req.body.isPinRequired !== "boolean") {
+          return res.status(400).json({ success: false, message: "Trạng thái ghim bắt buộc phải là true hoặc false." });
+        }
+        const pinOrder = req.body?.pinOrder === undefined ? 0 : Number(req.body.pinOrder);
+        if (!Number.isInteger(pinOrder) || pinOrder < 0 || pinOrder > 9999) {
+          return res.status(400).json({ success: false, message: "Thứ tự ưu tiên ghim phải là số nguyên từ 0 đến 9999." });
+        }
+        const isPinRequired = req.body?.isPinRequired ?? false;
         const notification = await prisma.systemNotification.create({
           data: {
             title,
@@ -3005,7 +3015,9 @@ export function makeAdminController(prisma) {
             audience,
             targetType: "ALL",
             isActive: req.body?.isActive ?? true,
-            isPinnedByDefault: req.body?.isPinnedByDefault ?? false,
+            isPinnedByDefault: isPinRequired || (req.body?.isPinnedByDefault ?? false),
+            isPinRequired,
+            pinOrder,
             createdByAdminId: req.admin?.id ?? null,
           },
         });
@@ -3064,16 +3076,21 @@ export function makeAdminController(prisma) {
       try {
         const { id } = req.params;
         const changes = {};
-        for (const key of ["isActive", "isPinnedByDefault"]) {
+        for (const key of ["isActive", "isPinnedByDefault", "isPinRequired"]) {
           if (!Object.prototype.hasOwnProperty.call(req.body || {}, key)) continue;
           if (typeof req.body[key] !== "boolean") return res.status(400).json({ success: false, message: "Trạng thái thông báo phải là true hoặc false." });
           changes[key] = req.body[key];
+        }
+        if (Object.prototype.hasOwnProperty.call(req.body || {}, "pinOrder")) {
+          const pinOrder = Number(req.body.pinOrder);
+          if (!Number.isInteger(pinOrder) || pinOrder < 0 || pinOrder > 9999) return res.status(400).json({ success: false, message: "Thứ tự ưu tiên ghim phải là số nguyên từ 0 đến 9999." });
+          changes.pinOrder = pinOrder;
         }
         if (!Object.keys(changes).length) return res.status(400).json({ success: false, message: "Chưa có thay đổi cần lưu." });
 
         const existed = await prisma.systemNotification.findUnique({
           where: { id },
-          select: { id: true },
+          select: { id: true, isPinRequired: true },
         });
 
         if (!existed) {
@@ -3082,6 +3099,10 @@ export function makeAdminController(prisma) {
             message: "Không tìm thấy thông báo hệ thống.",
           });
         }
+
+        const nextRequired = changes.isPinRequired ?? existed.isPinRequired;
+        if (nextRequired && changes.isPinnedByDefault === false) return res.status(400).json({ success: false, message: "Ghim bắt buộc cần bật Ghim mặc định." });
+        if (changes.isPinRequired === true) changes.isPinnedByDefault = true;
 
         const item = await prisma.systemNotification.update({
           where: { id },

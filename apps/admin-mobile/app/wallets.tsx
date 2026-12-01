@@ -242,6 +242,17 @@ export default function WalletsScreen() {
   const [refundQuote, setRefundQuote] = useState<PenaltyRefundQuote | null>(null);
   const [refundQuoteLoading, setRefundQuoteLoading] = useState(false);
   const [refundQuoteError, setRefundQuoteError] = useState("");
+  const mainScrollRef = useRef<ScrollView | null>(null);
+
+  function scrollFocusedInputIntoView(event: any) {
+    requestAnimationFrame(() => {
+      mainScrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(
+        event.nativeEvent.target,
+        140,
+        true,
+      );
+    });
+  }
 
   useEffect(() => {
     if (actionMode !== "REFUND_PENALTY" || !actionDriver?.id || !actionExpandedId) return;
@@ -789,6 +800,7 @@ export default function WalletsScreen() {
                         placeholder="Nhập TripID của chuyến bị phạt"
                         placeholderTextColor="#9ca3af"
                         autoCapitalize="none"
+                        onFocus={scrollFocusedInputIntoView}
                         style={styles.modalInput}
                       />
                       {refundQuoteLoading ? <ActivityIndicator /> : null}
@@ -808,6 +820,7 @@ export default function WalletsScreen() {
                     placeholder="Nhập số tiền"
                     placeholderTextColor="#9ca3af"
                     keyboardType="numeric"
+                    onFocus={scrollFocusedInputIntoView}
                     style={styles.modalInput}
                   />
 
@@ -819,6 +832,7 @@ export default function WalletsScreen() {
                     placeholderTextColor="#9ca3af"
                     multiline
                     textAlignVertical="top"
+                    onFocus={scrollFocusedInputIntoView}
                     style={[styles.modalInput, styles.modalTextarea]}
                   />
                   </>
@@ -1111,10 +1125,12 @@ export default function WalletsScreen() {
         keyboardVerticalOffset={0}
       >
         <ScrollView
+          ref={mainScrollRef}
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

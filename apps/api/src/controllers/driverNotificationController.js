@@ -20,6 +20,8 @@ function mapNotificationItem(item) {
     audience: item.audience,
     isRead: Boolean(read),
     isPinnedByDefault: Boolean(item.isPinnedByDefault),
+    isPinRequired: Boolean(item.isPinRequired),
+    pinOrder: Number(item.pinOrder) || 0,
     isPinned: Boolean(item.isPinned),
     isCollapsed: item.isCollapsed ?? true,
     readAt: read?.readAt || null,

@@ -28,7 +28,7 @@ function formatDateTime(value) {
   return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-function NotificationCard({ id, title, message, createdAt, unread = false, tripId, isPinned, isCollapsed = true, onChange }) {
+function NotificationCard({ id, title, message, createdAt, unread = false, tripId, isPinned, isPinRequired, isCollapsed = true, onChange }) {
   const [collapsed, setCollapsed] = useState(isCollapsed);
   useEffect(() => setCollapsed(isCollapsed), [id, isCollapsed]);
   const [busy, setBusy] = useState(false);
@@ -118,7 +118,7 @@ function NotificationCard({ id, title, message, createdAt, unread = false, tripI
           </Typography>
           <Stack spacing={0.5} sx={{ mt: 0.5 }}>
             <Button sx={{ alignSelf: "flex-start" }} disabled={busy} aria-expanded={!collapsed} onClick={() => change({ isCollapsed: !collapsed })}>{collapsed ? "Xem thêm" : "Thu gọn"}</Button>
-            <Button variant="outlined" size="small" sx={{ alignSelf: "flex-end" }} disabled={busy} aria-pressed={Boolean(isPinned)} onClick={() => change({ isPinned: !isPinned })}>{isPinned ? "📌 Bỏ ghim" : "Ghim"}</Button>
+            {isPinRequired ? <Button variant="outlined" size="small" sx={{ alignSelf: "flex-end" }} disabled aria-label="Thông báo được ghim bắt buộc">📌 Ghim bắt buộc</Button> : <Button variant="outlined" size="small" sx={{ alignSelf: "flex-end" }} disabled={busy} aria-pressed={Boolean(isPinned)} onClick={() => change({ isPinned: !isPinned })}>{isPinned ? "📌 Bỏ ghim" : "Ghim"}</Button>}
           </Stack>
           {error && <Alert severity="error">{error}</Alert>}
           {tripId && <CopyTripIdButton tripId={tripId}/>}
@@ -232,7 +232,7 @@ export default function CustomerNotifications() {
               {visibleItems.map((item) => (
                 <NotificationCard
                   key={item.id}
-                  id={item.id} isPinned={item.isPinned} isCollapsed={item.isCollapsed} onChange={updateNotificationPreferences}
+                  id={item.id} isPinned={item.isPinned} isPinRequired={item.isPinRequired} isCollapsed={item.isCollapsed} onChange={updateNotificationPreferences}
                   tripId={item.tripId || item.data?.tripId || item.meta?.tripId || String(item.message||'').match(/\[tripId:([^\]]+)\]/)?.[1]}
                   title={item.title || "Thông báo hệ thống"}
                   message={String(item.message || "").replace(/\s*\[tripId:[^\]]+\]/g, "").trim()}

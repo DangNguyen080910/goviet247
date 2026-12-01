@@ -76,6 +76,10 @@ async function ensureConfigured(mode: 'restore' | 'outgoing' | 'incoming' = 'res
 export async function enableIncomingCalls() {
  return ensureConfigured('incoming');
 }
+export async function initializeIncomingCalls() {
+ if (await ensureConfigured('restore')) return true;
+ return ensureConfigured('incoming');
+}
 export const supportsIncomingCalls = !!native;
 
 export async function clearCallSession(){

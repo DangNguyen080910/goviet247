@@ -9,6 +9,8 @@ export type RiderSystemNotificationItem = {
   id: string;
   isPinnedByDefault?: boolean;
   isPinned?: boolean;
+  isPinRequired?: boolean;
+  pinOrder?: number;
   isCollapsed?: boolean;
   title: string;
   body?: string | null;
@@ -62,5 +64,5 @@ export async function updateNotificationPreference(id: string, changes: { isPinn
   });
   const data = await response.json();
   if (!response.ok || !data?.success) throw new Error(data?.message || "Chưa lưu được lựa chọn thông báo.");
-  return data.item as { id: string; isPinned: boolean; isCollapsed: boolean; isPinnedByDefault: boolean };
+  return data.item as { id: string; isPinned: boolean; isCollapsed: boolean; isPinnedByDefault: boolean; isPinRequired: boolean; pinOrder: number };
 }

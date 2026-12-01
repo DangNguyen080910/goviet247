@@ -6,8 +6,6 @@ import { acceptCountdownSeconds } from "../../mobile-chat/serverClock.js";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { useDriverRules } from '../context/DriverRulesContext';
 import ContractReminder from '../components/ContractReminder';
-import { NotificationPermissionActions } from "../../mobile-chat/NotificationPermissionActions";
-import { enablePushNotifications } from "../services/pushRegister";
 import {fetchDriverNotifications, type DriverNotificationItem} from "../services/notificationApi";
 import { AvailableTripState, confirmsTripUnavailable } from "../../api/src/shared/availableTripState.js";
 import { TripChatButton } from "../services/tripChat";
@@ -2101,8 +2099,6 @@ export default function DashboardScreen() {
                   <Text style={styles.notificationCloseButtonText}>✕</Text>
                 </TouchableOpacity>
               </View>
-
-              <NotificationPermissionActions enablePush={() => enablePushNotifications(getDriverToken)} />
 
               <ScrollView
                 style={styles.notificationListScroll}
