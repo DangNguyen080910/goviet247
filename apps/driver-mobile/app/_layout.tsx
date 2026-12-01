@@ -12,6 +12,7 @@ import { NotificationProvider } from "../context/NotificationContext";
 import { getDriverToken } from "../services/storage";
 import AppUpdatePrompt from "../components/AppUpdatePrompt";
 import DriverContractGate from "../components/DriverContractGate";
+import DriverPermissionGate from "../components/DriverPermissionGate";
 
 Notifications.setNotificationHandler({
   handleNotification: async notification => {
@@ -82,6 +83,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <DriverPermissionGate>
       <NotificationProvider>
       <DriverRulesProvider>
         <DriverContractGate>
@@ -100,6 +102,7 @@ export default function RootLayout() {
         <AppUpdatePrompt />
       </DriverRulesProvider>
       </NotificationProvider>
+      </DriverPermissionGate>
     </SafeAreaProvider>
   );
 }

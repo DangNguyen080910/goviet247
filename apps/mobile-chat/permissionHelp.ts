@@ -7,7 +7,7 @@ export function showPermissionSettings(title: string, message: string) {
   ]);
 }
 
-export async function requestNotificationPermission() {
+export async function requestNotificationPermission(options: {showSettingsWhenBlocked?: boolean} = {}) {
   if (Platform.OS === 'web') return false;
   let permission = await Notifications.getPermissionsAsync();
   if (!permission.granted && permission.canAskAgain) {
@@ -24,7 +24,7 @@ export async function requestNotificationPermission() {
     }
     permission = await Notifications.requestPermissionsAsync();
   }
-  if (!permission.granted && !permission.canAskAgain) {
+  if (!permission.granted && !permission.canAskAgain && options.showSettingsWhenBlocked !== false) {
     showPermissionSettings('Thông báo', 'Bật quyền Thông báo cho GoViet247 trong Cài đặt.');
   }
   return permission.granted;

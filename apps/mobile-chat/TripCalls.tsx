@@ -1,4 +1,4 @@
-import {requestNotificationPermission, showPermissionSettings} from './permissionHelp';
+import {showPermissionSettings} from './permissionHelp';
 import {tripCallActionLabel} from '../api/src/shared/tripCallLabels.js';
 import {setChatCallActive} from './chatAlerts';
 import React, {useEffect, useState} from 'react';
@@ -41,29 +41,20 @@ async function request(path:string,body?:object){
   const data=await response.json();if(!response.ok)throw Object.assign(new Error(data.message||'Không kết nối được cuộc gọi.'),{code:data.code});return data;
  }finally{clearTimeout(timeout);}
 }
-async function ensureConfigured(mode: 'restore' | 'outgoing' | 'incoming' = 'restore'): Promise<boolean> {
+async function ensureConfigured(mode: 'restore' | 'outgoing' | 'automatic' = 'restore'): Promise<boolean> {
  if(!native||!config||config.role==='ADMIN')return false;
  const epoch = sessionEpoch;
  const token = await config.getToken();
  if(!token || epoch !== sessionEpoch)return false;
  const stillCurrent = async () => epoch === sessionEpoch && await config.getToken() === token;
  if(mode==='restore' && !await native.matchesSession(token))return false;
- if(configuredToken===token && mode!=='incoming')return true;
+ if(configuredToken===token)return true;
  if(configuring)return configuring;
  configuring=(async()=>{
   const deviceIdValue=await deviceId();
   await request(`/incoming?deviceId=${encodeURIComponent(deviceIdValue)}`);
   if(!await stillCurrent())return false;
-  if(mode==='incoming'){
-   const agree = await new Promise<boolean>(resolve => Alert.alert(
-    'Bật nhận cuộc gọi trong app',
-    `${recordingNotice} Ứng dụng cần quyền micro để bạn nghe máy, kể cả khi điện thoại đang khóa.`,
-    [{text:'Để sau',style:'cancel',onPress:()=>resolve(false)},{text:'Bật',onPress:()=>resolve(true)}],
-    {cancelable:false},
-   ));
-   if(!agree || !await stillCurrent() || !await requestMicrophone() || !await stillCurrent())return false;
-   if(Platform.OS==='android' && !await requestNotificationPermission())return false;
-  }
+  if(mode==='automatic' && !await requestMicrophone())return false;
   if(!await stillCurrent())return false;
   const androidToken=Platform.OS==='android'?(await Notifications.getExpoPushTokenAsync({projectId:Constants.easConfig?.projectId||Constants.expoConfig?.extra?.eas?.projectId})).data:undefined;
   if(epoch!==sessionEpoch||await config.getToken()!==token)return false;
@@ -73,12 +64,9 @@ async function ensureConfigured(mode: 'restore' | 'outgoing' | 'incoming' = 'res
  })().finally(()=>{configuring=null;});
  return configuring;
 }
-export async function enableIncomingCalls() {
- return ensureConfigured('incoming');
-}
 export async function initializeIncomingCalls() {
  if (await ensureConfigured('restore')) return true;
- return ensureConfigured('incoming');
+ return ensureConfigured('automatic');
 }
 export const supportsIncomingCalls = !!native;
 
