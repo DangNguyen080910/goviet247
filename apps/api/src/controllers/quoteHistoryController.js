@@ -67,7 +67,7 @@ export async function listQuoteHistory(req, res) {
   try {
     const [items, aggregate] = await Promise.all([
       prisma.$queryRaw(Prisma.sql`SELECT "id", "createdAt", "userId", "customerName", "customerPhone", "identityVerified",
-        "source", "pickupAddress", "stops", "pickupTime", "returnTime", "carType", "direction", "fuelPreference",
+        "source", "pickupAddress", "stops", "pickupTime", "returnTime", "carType", "direction", "destinationServiceMode", "fuelPreference",
         "distanceKm", "driveMinutes", "finalPrice", "tripId", "bookedAt"
         FROM "QuoteHistory" WHERE ${filter}
         ORDER BY "createdAt" DESC, "id" DESC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`),

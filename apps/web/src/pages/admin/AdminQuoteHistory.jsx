@@ -18,6 +18,7 @@ const day = (date) => date.toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_
 const formatTime = (value) => value ? new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
 const money = (value) => Number(value || 0).toLocaleString("vi-VN");
 const fuels = { ANY: "Không yêu cầu", ELECTRIC: "Xe điện", GASOLINE: "Xe xăng" };
+const destinationServiceModes = { STANDARD: "Không bao xe", CHARTER: "Bao xe" };
 async function request(path, options = {}) {
   const res = await fetch(`/api/admin/quote-history${path}`, {
     ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${getAdminToken()}` },
@@ -110,9 +111,9 @@ export default function AdminQuoteHistory() {
     {loading ? <CircularProgress /> : <Paper variant="outlined">
       <AdminTableScroll label="Lịch sử tính giá">
         <Table size="small" sx={{ minWidth: 1900 }}>
-          <TableHead><TableRow>{["Thời điểm tính giá", "Khách hàng", "Số điện thoại", "Nguồn", "Điểm đón", "Các điểm đến", "Giờ đón", "Giờ về", "Loại xe", "Loại chuyến", "Nhiên liệu", "Km", "Giá đã báo (đ)", "Đặt chuyến", "Chi tiết"].map(label => <TableCell key={label} sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>{label}</TableCell>)}</TableRow></TableHead>
+          <TableHead><TableRow>{["Thời điểm tính giá", "Khách hàng", "Số điện thoại", "Nguồn", "Điểm đón", "Các điểm đến", "Giờ đón", "Giờ về", "Loại xe", "Loại chuyến", "Gói phục vụ", "Nhiên liệu", "Km", "Giá đã báo (đ)", "Đặt chuyến", "Chi tiết"].map(label => <TableCell key={label} sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>{label}</TableCell>)}</TableRow></TableHead>
           <TableBody>
-            {!data?.items?.length && <TableRow><TableCell colSpan={15} align="center">Chưa có lịch sử phù hợp.</TableCell></TableRow>}
+            {!data?.items?.length && <TableRow><TableCell colSpan={16} align="center">Chưa có lịch sử phù hợp.</TableCell></TableRow>}
             {data?.items?.map(row => <TableRow key={row.id} hover>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.createdAt)}</TableCell>
               <TableCell>{row.customerName || "Khách chưa xác định"}<br /><Chip size="small" label={row.identityVerified ? "Đã đăng nhập" : "Khách vãng lai"} /></TableCell>
@@ -123,7 +124,7 @@ export default function AdminQuoteHistory() {
                 : "Chưa được cung cấp"}</TableCell>
               <TableCell sx={{ minWidth: 260 }}>{Array.isArray(row.stops) && row.stops.length ? row.stops.map((stop, index) => <div key={index}>{index + 1}. {stop}</div>) : "Chưa được cung cấp"}</TableCell>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.pickupTime)}</TableCell><TableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.returnTime)}</TableCell>
-              <TableCell>{formatCarType(row.carType)}</TableCell><TableCell>{row.direction === "ROUND_TRIP" ? "Khứ hồi" : "Một chiều"}</TableCell><TableCell>{fuels[row.fuelPreference]}</TableCell>
+              <TableCell>{formatCarType(row.carType)}</TableCell><TableCell>{row.direction === "ROUND_TRIP" ? "Khứ hồi" : "Một chiều"}</TableCell><TableCell>{row.direction === "ROUND_TRIP" ? destinationServiceModes[row.destinationServiceMode] || "—" : "—"}</TableCell><TableCell>{fuels[row.fuelPreference] || "—"}</TableCell>
               <TableCell align="right">{Number(row.distanceKm).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}</TableCell>
               <TableCell align="right" sx={{ whiteSpace: "nowrap", fontWeight: 700 }}>{money(row.finalPrice)}</TableCell>
               <TableCell>{row.tripId ? <><TripCode tripId={row.tripId}><Button onClick={() => setTripId(row.tripId)}>#{row.tripId.slice(-8).toUpperCase()}</Button></TripCode><div><TripHistoryButton tripId={row.tripId}/></div></> : "Chưa ghi nhận"}</TableCell>
@@ -146,7 +147,7 @@ export default function AdminQuoteHistory() {
           : <Typography>Điểm đón: Chưa được cung cấp</Typography>}
         {Array.isArray(detail.stops) && detail.stops.map((stop, index) => <Typography key={index}>Điểm đến {index + 1}: {stop}</Typography>)}
         <Typography>Giờ đón: {formatTime(detail.pickupTime)} · Giờ về: {formatTime(detail.returnTime)}</Typography>
-        <Typography>{formatCarType(detail.carType)} · {detail.direction === "ROUND_TRIP" ? "Khứ hồi" : "Một chiều"} · {fuels[detail.fuelPreference]}</Typography>
+        <Typography>{formatCarType(detail.carType)} · {detail.direction === "ROUND_TRIP" ? "Khứ hồi" : "Một chiều"} · {detail.direction === "ROUND_TRIP" ? destinationServiceModes[detail.destinationServiceMode] || "—" : "—"} · {fuels[detail.fuelPreference] || "—"}</Typography>
         <Typography>{detail.distanceKm} km · Thời gian lái dự kiến: {detail.driveMinutes ?? "—"} phút</Typography>
         <Typography sx={{ fontWeight: 700 }}>Giá đã báo: {money(detail.finalPrice)} đ</Typography>
         <Typography component="div">Đặt chuyến: {detail.tripId ? <TripCode tripId={detail.tripId}/> : "Chưa ghi nhận"} · {formatTime(detail.bookedAt)}</Typography>

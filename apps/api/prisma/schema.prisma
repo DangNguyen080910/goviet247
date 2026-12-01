@@ -603,6 +603,7 @@ model QuoteHistory {
   returnTime       DateTime? @db.Timestamptz(6)
   carType          String
   direction        String
+  destinationServiceMode String?
   fuelPreference   String
   distanceKm       Float
   driveMinutes     Float?

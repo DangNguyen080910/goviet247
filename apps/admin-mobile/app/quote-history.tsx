@@ -13,6 +13,7 @@ import {historyTime,vietnamDay,historyDateInput,parseHistoryDateInput} from '../
 
 const cars:Record<string,string>={CAR_5:'Xe 5 chỗ',CAR_7:'Xe 7 chỗ',CAR_16:'Xe 16 chỗ'};
 const fuels:Record<string,string>={ANY:'Không yêu cầu',ELECTRIC:'Xe điện',GASOLINE:'Xe xăng'};
+const destinationServiceModes:Record<string,string>={STANDARD:'Không bao xe',CHARTER:'Bao xe'};
 const money=(value:any)=>Number(value||0).toLocaleString('vi-VN');
 const initial=():QuoteFilters=>({from:vietnamDay(),to:vietnamDay(),q:'',source:'',carType:''});
 export default function QuoteHistoryScreen(){
@@ -75,11 +76,11 @@ export default function QuoteHistoryScreen(){
             <Text key={index}>Điểm đón{item.additionalPickups?.length > 0 ? ` ${index+1}` : ''}: {address}</Text>)
             : <Text>Điểm đón: Chưa được cung cấp</Text>}
           <Text style={styles.price}>{money(item.finalPrice)} đ · {cars[item.carType] || item.carType}</Text>
+          <Text>{item.direction==='ROUND_TRIP'?'Khứ hồi':'Một chiều'} · {item.direction==='ROUND_TRIP'?destinationServiceModes[item.destinationServiceMode]||'—':'—'} · {fuels[item.fuelPreference] || item.fuelPreference}</Text>
           <Text>{item.tripId?'Đã liên kết chuyến đặt':'Chưa ghi nhận đặt chuyến'}</Text>
           <Pressable accessibilityRole="button" onPress={()=>setExpanded(expanded===item.id?'':item.id)} style={styles.button}><Text style={styles.link}>{expanded===item.id?'Thu gọn':'Xem chi tiết lần tính giá'}</Text></Pressable>
           {expanded===item.id&&<>
             {item.stops?.length?item.stops.map((stop:string,index:number)=><Text key={index}>Điểm đến {index+1}: {stop}</Text>):<Text>Điểm đến: Chưa được cung cấp</Text>}
-            <Text>{item.direction==='ROUND_TRIP'?'Khứ hồi':'Một chiều'} · {fuels[item.fuelPreference] || item.fuelPreference}</Text>
             <Text>Giờ đón: {historyTime(item.pickupTime)}{item.returnTime?` · Giờ về: ${historyTime(item.returnTime)}`:''}</Text>
             <Text>{Number(item.distanceKm).toLocaleString('vi-VN',{maximumFractionDigits:1})} km · Lái dự kiến: {item.driveMinutes??'—'} phút</Text>
             <Text selectable>Tài khoản: {item.userId || 'Khách vãng lai'}</Text>

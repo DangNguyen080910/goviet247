@@ -46,7 +46,11 @@ export async function recordQuoteHistory(req, quote) {
       pickupAddress: text(context.pickupAddress, 800), stops: encodeQuoteHistoryRoute(stops, additionalPickups),
       pickupTime: new Date(input.pickupTime),
       returnTime: input.returnTime ? new Date(input.returnTime) : null,
-      carType: input.carType, direction: input.direction, fuelPreference: input.fuelPreference || "ANY",
+      carType: input.carType, direction: input.direction,
+      destinationServiceMode: input.direction === "ROUND_TRIP" && ["STANDARD", "CHARTER"].includes(input.destinationServiceMode)
+        ? input.destinationServiceMode
+        : null,
+      fuelPreference: input.fuelPreference || "ANY",
       distanceKm: Number(input.distanceKm),
       driveMinutes: input.driveMinutes == null ? null : Number(input.driveMinutes),
       finalPrice: Math.round(Number(quote.finalPrice)), bookingTokenHash: hash(bookingToken),
