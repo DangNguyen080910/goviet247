@@ -2,10 +2,10 @@ import { destinationChargeLines, destinationSummary, INCLUDED_CHARGES_LABEL } fr
 export const DRIVER_INCLUDED_CHARGES_LABEL = "Giá chuyến đã bao gồm";
 
 export function driverTripServiceLines(snapshot) {
+  if (!snapshot) return [];
   return driverTourSummary(snapshot, {
     hidePaymentAndScope: true,
     showTitle: false,
-    chargesOnly: snapshot?.eligible !== true,
   }).map(line => line === INCLUDED_CHARGES_LABEL ? DRIVER_INCLUDED_CHARGES_LABEL : line);
 }
 

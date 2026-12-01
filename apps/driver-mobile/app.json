@@ -2,7 +2,7 @@
   "expo": {
     "name": "GoViet247 Driver",
     "slug": "driver-mobile",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "icon": "./assets/images/GoViet247_driver_icon.png",
     "scheme": "drivermobile",
     "userInterfaceStyle": "automatic",

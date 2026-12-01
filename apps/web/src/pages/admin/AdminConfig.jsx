@@ -1865,7 +1865,7 @@ export default function AdminConfig() {
               icon={<DirectionsCarIcon />}
               iconPosition="start"
             />
-            <Tab label="Phục vụ tại điểm đến" icon={<LocalTaxiIcon />} iconPosition="start" />
+            <Tab label="Gói dịch vụ & thông báo chuyến" icon={<LocalTaxiIcon />} iconPosition="start" />
             <Tab label="Phụ thu lễ, Tết" icon={<TimerOutlinedIcon />} iconPosition="start" />
             <Tab label="Chuyến đi" icon={<TuneIcon />} iconPosition="start" />
             <Tab label="Tài xế" icon={<LocalTaxiIcon />} iconPosition="start" />

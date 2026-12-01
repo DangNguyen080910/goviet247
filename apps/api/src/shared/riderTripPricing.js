@@ -4,5 +4,6 @@ export function riderPackageLines(snapshot) {
 }
 
 export function riderTripServiceLines(snapshot) {
-  return snapshot?.eligible === true ? destinationSummary(snapshot, { showTitle: false }) : [];
+  if (!snapshot) return [];
+  return destinationSummary(snapshot, { showTitle: false });
 }

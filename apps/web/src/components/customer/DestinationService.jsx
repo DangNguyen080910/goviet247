@@ -4,7 +4,7 @@ import { Box, Typography, Radio, FormControlLabel, RadioGroup, Alert } from "@mu
 import { destinationConfig, destinationDescription, destinationPackageAvailable, destinationWindows, CHARTER_UNAVAILABLE_MESSAGE, destinationSummary, destinationQuoteSummary, INCLUDED_CHARGES_LABEL } from "../../../../../packages/shared/destinationService.js";
 export function ServiceSummary({ snapshot, admin = false, quote = false, config, appPreview }) {
   // Only booked destination-service packages belong in this panel.
-  if (snapshot?.eligible !== true && !quote) return null;
+  if (snapshot?.eligible !== true && !quote && !appPreview && !snapshot?.allInclusiveNotice) return null;
   const defaults = destinationConfig(config);
   const notices = [
     snapshot?.allInclusiveNotice || defaults.allInclusiveNotice,

@@ -5,7 +5,7 @@ import { View, Text, Pressable } from "react-native";
 import { destinationConfig, destinationDescription, destinationPackageAvailable, destinationWindows, CHARTER_UNAVAILABLE_MESSAGE, destinationQuoteSummary, INCLUDED_CHARGES_LABEL } from "../../../packages/shared/destinationService.js";
 export function ServiceSummary({ snapshot, quote = false, config }: { snapshot?: any; quote?: boolean; config?: any }) {
   // Only booked destination-service packages belong in this panel.
-  if (snapshot?.eligible !== true && !quote) return null;
+  if (snapshot?.eligible !== true && !quote && !snapshot?.allInclusiveNotice) return null;
   const defaults = destinationConfig(config);
   const notices = [
     snapshot?.allInclusiveNotice || defaults.allInclusiveNotice,
