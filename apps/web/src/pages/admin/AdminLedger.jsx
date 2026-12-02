@@ -1,3 +1,4 @@
+import { CATEGORY_OPTIONS, CASH_FORM_CATEGORY_OPTIONS_BY_TYPE } from "./companyCashCategories";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
 import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../../components/common/TripCode.jsx";
@@ -66,48 +67,6 @@ const TYPE_OPTIONS = [
   { value: "IN", label: "Thu" },
   { value: "OUT", label: "Chi" },
 ];
-
-const CATEGORY_OPTIONS = [
-  { value: "OWNER_CAPITAL", label: "Vốn chủ sở hữu" },
-  { value: "DRIVER_TOPUP", label: "Tài xế nạp ví" },
-  { value: "COMMISSION_IN", label: "Hoa hồng" },
-  { value: "OTHER_IN", label: "Thu khác" },
-  { value: "MARKETING", label: "Marketing" },
-  { value: "AWS", label: "AWS" },
-  { value: "SERVER", label: "Server" },
-  { value: "SALARY", label: "Lương" },
-  { value: "OPERATIONS", label: "Vận hành" },
-  { value: "DRIVER_WITHDRAW", label: "Tài xế rút ví" },
-  { value: "OWNER_WITHDRAW", label: "Chủ sở hữu rút tiền" },
-  { value: "REFUND", label: "Hoàn tiền" },
-  { value: "OTHER_OUT", label: "Chi khác" },
-];
-
-const CASH_FORM_CATEGORY_OPTIONS_BY_TYPE = {
-  IN: [
-    { value: "OWNER_CAPITAL", label: "Ch s hu np vn" },
-    { value: "OWNER_LOAN_IN", label: "Ch s hu cho cng ty vay" },
-    { value: "DRIVER_TOPUP", label: "Ti x np v" },
-    { value: "COMMISSION_IN", label: "Hoa hng" },
-    { value: "OTHER_IN", label: "Thu khc" },
-  ],
-  OUT: [
-    { value: "MARKETING", label: "Marketing" },
-    { value: "AWS", label: "AWS" },
-    { value: "SERVER", label: "Server" },
-    { value: "SOFTWARE_API", label: "Phn mm, API & dch v s" },
-    { value: "BANK_FEES", label: "Ph ngn hng/thanh ton" },
-    { value: "TAXES_FEES", label: "Thu & ph ca cng ty" },
-    { value: "INTEREST_EXPENSE", label: "Li vay" },
-    { value: "SALARY", label: "Lng" },
-    { value: "OPERATIONS", label: "Vn hnh" },
-    { value: "DRIVER_WITHDRAW", label: "Ti x rt v" },
-    { value: "OWNER_WITHDRAW", label: "Ch s hu rt tin c nhn" },
-    { value: "OWNER_LOAN_REPAYMENT", label: "Cng ty tr gc vay ch s hu" },
-    { value: "REFUND", label: "Hon tin" },
-    { value: "OTHER_OUT", label: "Chi khc" },
-  ],
-};
 
 const DEFAULT_CASH_CATEGORY_BY_TYPE = {
   IN: "OWNER_CAPITAL",
@@ -2560,7 +2519,7 @@ export default function AdminLedger() {
                       <TextField
                         label="Nguồn"
                         value={cashForm.source}
-                        helperText="Hoàn quảng cáo: AWS_REFUND hoặc GOOGLE_ADS_REFUND hoặc TIKTOK_ADS_REFUND."
+                        helperText="Hoàn phí AWS hoặc quảng cáo: chọn Thu → Thu khác và nhập mã nguồn AWS_REFUND, GOOGLE_ADS_REFUND hoặc TIKTOK_ADS_REFUND."
                         onChange={(e) =>
                           setCashForm((prev) => ({
                             ...prev,
@@ -2630,8 +2589,8 @@ export default function AdminLedger() {
                                 {new Date(row.txnDate).toLocaleDateString(
                                   "vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" })}
                               </TableCell>
-                              <TableCell>{row.type}</TableCell>
-                              <TableCell>{row.category}</TableCell>
+                              <TableCell>{TYPE_OPTIONS.find((option) => option.value === row.type)?.label || row.type}</TableCell>
+                              <TableCell>{CATEGORY_OPTIONS.find((option) => option.value === row.category)?.label || row.category}</TableCell>
                               <TableCell>{formatNumber(row.amount)}</TableCell>
                               <TableCell>{row.source || "-"}</TableCell>
                               <TableCell>{row.note || "-"}</TableCell>

@@ -1975,24 +1975,52 @@ export function makeAdminController(prisma) {
   };
 
   const COMPANY_CASH_CATEGORY_LABELS = {
+    OWNER_CAPITAL: "Chủ sở hữu góp vốn",
+    OWNER_LOAN_IN: "Chủ sở hữu cho công ty vay (không lãi)",
     DRIVER_TOPUP: "Tài xế nạp ví",
-    DRIVER_WITHDRAW: "Tài xế rút ví",
-    OWNER_CAPITAL: "Chủ sở hữu nạp vốn",
-  OWNER_LOAN_IN: "Ch s hu cho cng ty vay",
-  OWNER_LOAN_REPAYMENT: "Tr gc khon vay ch s hu",
-  SOFTWARE_API: "Phn mm, API v dch v s",
-  BANK_FEES: "Ph ngn hng v thanh ton",
-  TAXES_FEES: "Thu v ph cng ty",
-  INTEREST_EXPENSE: "Li vay",
+    COMMISSION_IN: "Phí môi giới",
+    OTHER_IN: "Thu khác",
     MARKETING: "Marketing",
     AWS: "AWS",
-    SERVER: "Server",
+    SERVER: "Máy chủ",
+    SOFTWARE_API: "Phần mềm, API và dịch vụ số",
+    BANK_FEES: "Phí ngân hàng và thanh toán",
+    TAXES_FEES: "Thuế và phí công ty",
+    INTEREST_EXPENSE: "Lãi vay",
     SALARY: "Lương",
     OPERATIONS: "Vận hành",
+    DRIVER_WITHDRAW: "Tài xế rút ví",
     OWNER_WITHDRAW: "Chủ sở hữu rút tiền",
-    REFUND: "Hoàn tiền",
-    OTHER_IN: "Thu khác",
+    OWNER_LOAN_REPAYMENT: "Công ty trả gốc vay chủ sở hữu (không lãi)",
+    REFUND: "Chi hoàn tiền",
     OTHER_OUT: "Chi khác",
+    DRIVER_CANCEL_PENALTY: "Phạt hủy chuyến tài xế",
+  };
+
+  const COMPANY_CASH_CATEGORIES_BY_TYPE = {
+    IN: new Set([
+      "OWNER_CAPITAL",
+      "OWNER_LOAN_IN",
+      "DRIVER_TOPUP",
+      "COMMISSION_IN",
+      "OTHER_IN",
+    ]),
+    OUT: new Set([
+      "MARKETING",
+      "AWS",
+      "SERVER",
+      "SOFTWARE_API",
+      "BANK_FEES",
+      "TAXES_FEES",
+      "INTEREST_EXPENSE",
+      "SALARY",
+      "OPERATIONS",
+      "DRIVER_WITHDRAW",
+      "OWNER_WITHDRAW",
+      "OWNER_LOAN_REPAYMENT",
+      "REFUND",
+      "OTHER_OUT",
+    ]),
   };
 
   const COMPANY_CASH_SOURCE_LABELS = {
@@ -6539,25 +6567,45 @@ export function makeAdminController(prisma) {
           });
         }
 
-        const normalizedSource = String(source || "").trim();
-        const refundSource = normalizedSource.toUpperCase();
-        const marketingRefundSources = [
-          "GOOGLE_ADS_REFUND",
-          "TIKTOK_ADS_REFUND",
-        ];
-        const isMarketingRefund = marketingRefundSources.includes(refundSource);
-        if (isMarketingRefund && (type !== "IN" || category !== "OTHER_IN")) {
+        const validCategories = Object.hasOwn(COMPANY_CASH_CATEGORIES_BY_TYPE, type)
+          ? COMPANY_CASH_CATEGORIES_BY_TYPE[type]
+          : undefined;
+        if (!validCategories?.has(category)) {
           return res.status(400).json({
             success: false,
-            message:
-              "Hoàn phí Google Ads/TikTok Ads phải nhập Loại Thu, Nhóm Thu khác.",
+            message: "Nhóm giao dịch không phù hợp với loại thu hoặc chi.",
           });
         }
-        if (isMarketingRefund && !String(note || "").trim()) {
+
+        const cashAmount = typeof amount === "number" || typeof amount === "string"
+          ? Number(amount)
+          : NaN;
+        const cashDate = accountingDateBound(txnDate);
+        if (!Number.isInteger(cashAmount) || cashAmount <= 0 || cashAmount > 2147483647 ||
+            Number.isNaN(cashDate.getTime())) {
           return res.status(400).json({
             success: false,
-            message:
-              "Vui lòng ghi mã giao dịch hoàn/Credit Memo và ngày hoặc mã tham chiếu khoản quảng cáo gốc.",
+            message: "Ngày hoặc số tiền giao dịch không hợp lệ. Số tiền phải là số nguyên VND dương.",
+          });
+        }
+
+        const normalizedSource = String(source || "").trim();
+        const refundSource = normalizedSource.toUpperCase();
+        const isExpenseRefund = [
+          "AWS_REFUND",
+          "GOOGLE_ADS_REFUND",
+          "TIKTOK_ADS_REFUND",
+        ].includes(refundSource);
+        if (isExpenseRefund && (type !== "IN" || category !== "OTHER_IN")) {
+          return res.status(400).json({
+            success: false,
+            message: "Hoàn phí AWS hoặc quảng cáo phải nhập Loại Thu, Nhóm Thu khác.",
+          });
+        }
+        if (isExpenseRefund && !String(note || "").trim()) {
+          return res.status(400).json({
+            success: false,
+            message: "Vui lòng ghi mã giao dịch hoàn tiền và ngày hoặc mã tham chiếu khoản chi gốc.",
           });
         }
 
@@ -6565,14 +6613,12 @@ export function makeAdminController(prisma) {
 
         const item = await prisma.companyCashTransaction.create({
           data: {
-            txnDate: new Date(txnDate),
+            txnDate: cashDate,
             type,
             category,
-            amount: Number(amount),
+            amount: cashAmount,
             note: note || null,
-            source: marketingRefundSources.includes(refundSource)
-              ? refundSource
-              : normalizedSource || null,
+            source: isExpenseRefund ? refundSource : normalizedSource || null,
             referenceCode: referenceCode || null,
             createdByAdminId: admin.id || null,
             createdByUsername: admin.username || null,
