@@ -244,15 +244,20 @@ export default function WalletsScreen() {
   const [refundQuoteError, setRefundQuoteError] = useState("");
   const mainScrollRef = useRef<ScrollView | null>(null);
 
-  function scrollFocusedInputIntoView(event: any) {
-    requestAnimationFrame(() => {
-      mainScrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(
-        event.nativeEvent.target,
-        140,
-        true,
-      );
-    });
-  }
+  function scrollFocusedInputIntoView(
+  event: Parameters<NonNullable<React.ComponentProps<typeof TextInput>["onFocus"]>>[0],
+) {
+  const target = event.nativeEvent.target;
+  if (typeof target !== "number") return;
+
+  requestAnimationFrame(() => {
+    mainScrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(
+      target,
+      140,
+      true,
+    );
+  });
+}
 
   useEffect(() => {
     if (actionMode !== "REFUND_PENALTY" || !actionDriver?.id || !actionExpandedId) return;
