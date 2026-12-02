@@ -37,15 +37,22 @@ const TYPE_OPTIONS = [
 
 const CATEGORY_OPTIONS = [
   { value: "OWNER_CAPITAL", label: "Vốn cá nhân" },
+  { value: "OWNER_LOAN_IN", label: "Ch s hu cho cng ty vay" },
   { value: "DRIVER_TOPUP", label: "Tài xế nạp ví" },
   { value: "COMMISSION_IN", label: "Hoa hồng" },
   { value: "OTHER_IN", label: "Thu khác" },
   { value: "MARKETING", label: "Marketing" },
   { value: "AWS", label: "AWS" },
   { value: "SERVER", label: "Server" },
+    { value: "SOFTWARE_API", label: "Phn mm, API & dch v s" },
+    { value: "BANK_FEES", label: "Ph ngn hng/thanh ton" },
+    { value: "TAXES_FEES", label: "Thu & ph ca cng ty" },
+    { value: "INTEREST_EXPENSE", label: "Li vay" },
   { value: "SALARY", label: "Lương" },
   { value: "OPERATIONS", label: "Vận hành" },
   { value: "DRIVER_WITHDRAW", label: "Rút tiền tài xế" },
+  { value: "OWNER_WITHDRAW", label: "Ch s hu rt tin" },
+  { value: "OWNER_LOAN_REPAYMENT", label: "Tr gc khon vay ch s hu" },
   { value: "REFUND", label: "Hoàn tiền" },
   { value: "OTHER_OUT", label: "Chi khác" },
 ];
@@ -62,7 +69,7 @@ export default function AdminCashTransactions() {
   const [form, setForm] = useState({
     txnDate: "",
     type: "IN",
-    category: "OWNER_CAPITAL",
+    category: "OTHER_IN",
     amount: "",
     note: "",
     source: "",
@@ -113,7 +120,7 @@ export default function AdminCashTransactions() {
       setForm({
         txnDate: "",
         type: "IN",
-        category: "OWNER_CAPITAL",
+        category: "OTHER_IN",
         amount: "",
         note: "",
         source: "",

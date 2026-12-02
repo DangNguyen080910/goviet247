@@ -85,21 +85,27 @@ const CATEGORY_OPTIONS = [
 
 const CASH_FORM_CATEGORY_OPTIONS_BY_TYPE = {
   IN: [
-    { value: "OWNER_CAPITAL", label: "Vốn chủ sở hữu" },
-    { value: "DRIVER_TOPUP", label: "Tài xế nạp ví" },
-    { value: "COMMISSION_IN", label: "Hoa hồng" },
-    { value: "OTHER_IN", label: "Thu khác" },
+    { value: "OWNER_CAPITAL", label: "Ch s hu np vn" },
+    { value: "OWNER_LOAN_IN", label: "Ch s hu cho cng ty vay" },
+    { value: "DRIVER_TOPUP", label: "Ti x np v" },
+    { value: "COMMISSION_IN", label: "Hoa hng" },
+    { value: "OTHER_IN", label: "Thu khc" },
   ],
   OUT: [
     { value: "MARKETING", label: "Marketing" },
     { value: "AWS", label: "AWS" },
     { value: "SERVER", label: "Server" },
-    { value: "SALARY", label: "Lương" },
-    { value: "OPERATIONS", label: "Vận hành" },
-    { value: "DRIVER_WITHDRAW", label: "Tài xế rút ví" },
-    { value: "OWNER_WITHDRAW", label: "Chủ sở hữu rút tiền" },
-    { value: "REFUND", label: "Hoàn tiền" },
-    { value: "OTHER_OUT", label: "Chi khác" },
+    { value: "SOFTWARE_API", label: "Phn mm, API & dch v s" },
+    { value: "BANK_FEES", label: "Ph ngn hng/thanh ton" },
+    { value: "TAXES_FEES", label: "Thu & ph ca cng ty" },
+    { value: "INTEREST_EXPENSE", label: "Li vay" },
+    { value: "SALARY", label: "Lng" },
+    { value: "OPERATIONS", label: "Vn hnh" },
+    { value: "DRIVER_WITHDRAW", label: "Ti x rt v" },
+    { value: "OWNER_WITHDRAW", label: "Ch s hu rt tin c nhn" },
+    { value: "OWNER_LOAN_REPAYMENT", label: "Cng ty tr gc vay ch s hu" },
+    { value: "REFUND", label: "Hon tin" },
+    { value: "OTHER_OUT", label: "Chi khc" },
   ],
 };
 

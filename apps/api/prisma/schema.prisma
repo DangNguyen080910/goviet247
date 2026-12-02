@@ -154,7 +154,13 @@ enum CompanyCashTxnType {
 
 // Việt: Nhóm thu/chi thực tế để admin và kế toán dễ lọc / export
 enum CompanyCashTxnCategory {
+  INTEREST_EXPENSE
+  TAXES_FEES
+  BANK_FEES
+  SOFTWARE_API
+  OWNER_LOAN_REPAYMENT
   OWNER_CAPITAL
+  OWNER_LOAN_IN
   DRIVER_TOPUP
   COMMISSION_IN
   OTHER_IN
