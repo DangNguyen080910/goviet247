@@ -1,6 +1,7 @@
 import OperatingProvincePicker from "../../components/OperatingProvincePicker";
 // Path: goviet247/apps/driver-mobile/app/driver-profile/create.tsx
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import {
@@ -63,6 +64,18 @@ const DOCUMENT_ITEMS: DocumentItem[] = [
   { type: "DRIVER_LICENSE", label: "Bằng lái xe — mặt trước", hint: "Chỉ chụp mặt trước bằng lái, rõ ảnh và thông tin tài xế." },
 ];
 
+const PENDING_DOCUMENT_KEY = "driver.pendingDocumentPicker";
+
+function getPickerSession(token: string) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(payload));
+    return claims.uid && claims.sid ? JSON.stringify([claims.uid, claims.sid]) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function DriverProfileCreateScreen() {
   const insets = useSafeAreaInsets();
   const [operatingProvinceCode, setOperatingProvinceCode] = useState("");
@@ -83,6 +96,10 @@ export default function DriverProfileCreateScreen() {
   const [uploadingType, setUploadingType] = useState<DriverDocumentType | null>(
     null,
   );
+
+  const [recoveringPicker, setRecoveringPicker] = useState(Platform.OS === "android");
+  const pickerBusy = useRef(Platform.OS === "android");
+  const recoveryStarted = useRef(false);
 
   const [uploadedDocs, setUploadedDocs] = useState<
     Partial<Record<DriverDocumentType, UploadedDocState>>
@@ -163,8 +180,8 @@ export default function DriverProfileCreateScreen() {
   ]);
 
   const canSubmit = useMemo(() => {
-    return isFormValid && hasAcceptedContract && !submitting && !uploadingType;
-  }, [isFormValid, hasAcceptedContract, submitting, uploadingType]);
+    return isFormValid && hasAcceptedContract && !submitting && !uploadingType && !recoveringPicker;
+  }, [isFormValid, hasAcceptedContract, submitting, uploadingType, recoveringPicker]);
 
   const chooseDocumentSource = (docType: DriverDocumentType) => {
     if (Platform.OS === "web") {
@@ -189,87 +206,135 @@ export default function DriverProfileCreateScreen() {
     ]);
   };
 
-  const pickFromCamera = async (docType: DriverDocumentType) => {
-    try {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
+  const showDocumentError = useCallback((message: string) => {
+    setErrorText(message);
+    Alert.alert("Ảnh giấy tờ", message);
+  }, []);
 
-      if (!permission.granted) {
-        setErrorText("Bạn chưa cấp quyền camera.");
-        return;
-      }
-
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ["images"],
-        quality: 0.8,
-        allowsEditing: true,
-      });
-
-      if (result.canceled || !result.assets?.[0]) {
-        return;
-      }
-
-      await handleUploadDocument(docType, result.assets[0]);
-    } catch (error: any) {
-      setErrorText(error?.message || "Không mở được camera.");
-    }
-  };
-
-  const pickFromLibrary = async (docType: DriverDocumentType) => {
-    try {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (!permission.granted) {
-        setErrorText("Bạn chưa cấp quyền thư viện ảnh.");
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        quality: 0.8,
-        allowsEditing: true,
-        selectionLimit: 1,
-      });
-
-      if (result.canceled || !result.assets?.[0]) {
-        return;
-      }
-
-      await handleUploadDocument(docType, result.assets[0]);
-    } catch (error: any) {
-      setErrorText(error?.message || "Không chọn được ảnh từ thư viện.");
-    }
-  };
-
-  const handleUploadDocument = async (
+  const handleUploadDocument = useCallback(async (
     docType: DriverDocumentType,
     asset: ImagePicker.ImagePickerAsset,
+    token: string,
   ) => {
+    const data = await uploadDriverDocument(token, docType, asset);
+    if (!data?.document?.fileUrl) {
+      throw new Error("Chưa nhận được ảnh đã tải lên. Vui lòng thử lại.");
+    }
+
+    setUploadedDocs((prev) => ({
+      ...prev,
+      [docType]: {
+        localUri: asset.uri,
+        fileUrl: data.document.fileUrl,
+      },
+    }));
+  }, []);
+
+  const handlePickerResult = useCallback(async (
+    docType: DriverDocumentType,
+    result: ImagePicker.ImagePickerResult | ImagePicker.ImagePickerErrorResult,
+    token: string,
+  ) => {
+    if ("code" in result) {
+      throw new Error(result.message || "Không thể lấy ảnh đã chọn.");
+    }
+    if (result.canceled || !result.assets?.[0]?.uri) {
+      if (Platform.OS === "android" || !result.canceled) {
+        showDocumentError("Chưa nhận được ảnh. Vui lòng chụp hoặc chọn ảnh lại.");
+      }
+      return;
+    }
+    await handleUploadDocument(docType, result.assets[0], token);
+  }, [handleUploadDocument, showDocumentError]);
+
+  // Android có thể tạo lại Activity khi camera hoặc thư viện ảnh đang mở.
+  useEffect(() => {
+    if (Platform.OS !== "android" || recoveryStarted.current) return;
+    recoveryStarted.current = true;
+
+    async function recoverDocument() {
+      try {
+        const result = await ImagePicker.getPendingResultAsync();
+        const saved = await AsyncStorage.getItem(PENDING_DOCUMENT_KEY);
+        if (!result) return;
+
+        const pending = saved ? JSON.parse(saved) : null;
+        const docType = DOCUMENT_ITEMS.find((item) => item.type === pending?.type)?.type;
+        const token = await getDriverToken();
+        if (!docType || !token || !pending.session || pending.session !== getPickerSession(token)) {
+          showDocumentError("Không xác định được giấy tờ đã chọn. Vui lòng chọn lại ảnh.");
+          return;
+        }
+
+        setUploadingType(docType);
+        setErrorText("");
+        await handlePickerResult(docType, result, token);
+      } catch (error: any) {
+        showDocumentError(error?.message || "Không thể khôi phục ảnh. Vui lòng chọn lại.");
+      } finally {
+        await AsyncStorage.removeItem(PENDING_DOCUMENT_KEY).catch(() => {});
+        pickerBusy.current = false;
+        setUploadingType(null);
+        setRecoveringPicker(false);
+      }
+    }
+
+    void recoverDocument();
+  }, [handlePickerResult, showDocumentError]);
+
+  const pickDocument = async (docType: DriverDocumentType, source: "camera" | "library") => {
+    if (pickerBusy.current || submitting) return;
+    pickerBusy.current = true;
+    setUploadingType(docType);
+    setErrorText("");
+
     try {
-      setUploadingType(docType);
-      setErrorText("");
-
-      const token = await getDriverToken();
-
-      if (!token) {
-        throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+      const permission = source === "camera"
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        showDocumentError(source === "camera"
+          ? "Bạn chưa cấp quyền camera."
+          : "Bạn chưa cấp quyền thư viện ảnh.");
+        return;
       }
 
-      const data = await uploadDriverDocument(token, docType, asset);
+      const token = await getDriverToken();
+      if (!token) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
 
-      setUploadedDocs((prev) => ({
-        ...prev,
-        [docType]: {
-          localUri: asset.uri,
-          fileUrl: data.document.fileUrl,
-        },
-      }));
+      if (Platform.OS === "android") {
+        const session = getPickerSession(token);
+        await AsyncStorage.setItem(PENDING_DOCUMENT_KEY, JSON.stringify({ type: docType, session }));
+      }
+
+      const options: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ["images"],
+        quality: 0.8,
+        allowsEditing: Platform.OS !== "android",
+      };
+      const result = source === "camera"
+        ? await ImagePicker.launchCameraAsync(options)
+        : await ImagePicker.launchImageLibraryAsync({ ...options, selectionLimit: 1 });
+
+      const currentToken = await getDriverToken();
+      if (!currentToken || (currentToken !== token &&
+        (!getPickerSession(token) || getPickerSession(currentToken) !== getPickerSession(token)))) {
+        throw new Error("Phiên đăng nhập đã thay đổi. Vui lòng chọn lại ảnh.");
+      }
+      await handlePickerResult(docType, result, currentToken);
     } catch (error: any) {
-      setErrorText(error?.message || "Upload ảnh thất bại.");
+      showDocumentError(error?.message || "Không thể chọn hoặc tải ảnh giấy tờ lên. Vui lòng thử lại.");
     } finally {
+      if (Platform.OS === "android") {
+        await AsyncStorage.removeItem(PENDING_DOCUMENT_KEY).catch(() => {});
+      }
+      pickerBusy.current = false;
       setUploadingType(null);
     }
   };
+
+  const pickFromCamera = (docType: DriverDocumentType) => pickDocument(docType, "camera");
+  const pickFromLibrary = (docType: DriverDocumentType) => pickDocument(docType, "library");
 
   const openContractModal = async () => {
     setHasAcceptedContract(false); setContractCheckedInModal(false); setContractDocument(null);
@@ -597,6 +662,8 @@ export default function DriverProfileCreateScreen() {
                 Hỗ trợ ảnh JPG, JPEG, PNG, WEBP. Dung lượng tối đa 5MB/ảnh.
               </Text>
 
+              {!!errorText && <Text accessibilityLiveRegion="polite" style={styles.errorText}>{errorText}</Text>}
+
               {DOCUMENT_ITEMS.map((item, index) => {
                 const uploaded = uploadedDocs[item.type];
                 const isUploading = uploadingType === item.type;
@@ -626,7 +693,7 @@ export default function DriverProfileCreateScreen() {
                         isUploading && styles.docButtonDisabled,
                       ]}
                       onPress={() => chooseDocumentSource(item.type)}
-                      disabled={isUploading || submitting}
+                      disabled={!!uploadingType || recoveringPicker || submitting}
                       activeOpacity={0.85}
                     >
                       {isUploading ? (
