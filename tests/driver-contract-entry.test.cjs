@@ -31,10 +31,19 @@ test('normal app/deep links require checking; signing, support and registration 
   for (const route of ['/dashboard', '/dashboard/', '/trip-chat', '/wallet', '/trip-history', '/driver-profile', '/rules']) {
     assert.equal(requiresContractEntryCheck(route), true, route);
   }
-  for (const route of ['/', '/otp', '/bootstrap', '/driver-contract', '/support', '/driver-profile/create',
+  for (const route of ['/', '/otp', '/forgot-password', '/forgot-password/', '/bootstrap', '/driver-contract', '/support', '/driver-profile/create',
     '/driver-profile/pending', '/driver-profile/rejected', '/driver-profile/suspended']) {
     assert.equal(requiresContractEntryCheck(route), false, route);
   }
+});
+
+test('logged-out driver can open password recovery without a contract or token check', async () => {
+  const { checker, states } = harness({
+    getToken: async () => { assert.fail('recovery must not require an existing session'); },
+    loadAgreement: async () => { assert.fail('recovery must not require a contract'); },
+  });
+  await checker.check('/forgot-password');
+  assert.deepEqual(states, []);
 });
 
 test('missing consent opens signing directly before allowing the trip screen', async () => {
@@ -211,7 +220,7 @@ test('direct chat notification entry cannot bypass signing; signing/support them
   await flush();
   assert.deepEqual(chat.destinations, ['/driver-contract?required=1']);
   chat.unmount();
-  for (const route of ['/driver-contract', '/support']) {
+  for (const route of ['/driver-contract', '/support', '/forgot-password']) {
     const mounted = mountGate(async () => { assert.fail('must not block the signing/support screen'); }, route);
     assert.equal(mounted.initialTree.props.children[0].props.pointerEvents, 'auto');
     assert.deepEqual(mounted.destinations, []);

@@ -6,7 +6,7 @@ export type ContractEntryState = {
 };
 
 const entryRoutes = new Set([
-  "/", "/otp", "/bootstrap", "/driver-contract", "/support",
+  "/", "/otp", "/forgot-password", "/bootstrap", "/driver-contract", "/support",
   "/driver-profile/create", "/driver-profile/pending",
   "/driver-profile/rejected", "/driver-profile/suspended",
 ]);
