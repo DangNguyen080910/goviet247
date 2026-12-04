@@ -54,7 +54,7 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       let driverIds = [];
       if (decision.ok) {
         const region = approvalRegion(decision.provinceCode);
-        const drivers = await tx.driverProfile.findMany({where:{status:'VERIFIED',tripAcceptBlocked:false,
+        const drivers = await tx.driverProfile.findMany({where:{status:'VERIFIED',
           operatingProvinceConfirmedAt:{not:null},operatingProvinceCode:{in:region.provinceCodes}},select:{userId:true,vehicleType:true,vehicleFuelType:true}});
         driverIds = [...new Set(drivers.filter(driver=>canVehicleServeTrip(current,driver)).map(driver=>driver.userId))];
         // [] means PUBLIC in the existing visibility policy. Never approve an

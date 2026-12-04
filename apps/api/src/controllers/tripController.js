@@ -3194,7 +3194,7 @@ export async function adminVerifyTrip(req, res) {
         return res.status(409).json({ success: false, message: "Loại xe này đang tạm tắt nhận đặt. Vui lòng tải lại danh sách." });
       }
       const drivers = await prisma.driverProfile.findMany({
-        where: { status: "VERIFIED", tripAcceptBlocked: false },
+        where: { status: "VERIFIED" },
         select: { userId: true, vehicleType: true },
       });
       audienceDriverIds = drivers
@@ -3227,10 +3227,10 @@ export async function adminVerifyTrip(req, res) {
 
     if (!quickCarType && audienceDriverIds.length > 0) {
       const drivers = await prisma.driverProfile.findMany({
-        where: { userId: { in: audienceDriverIds }, status: 'VERIFIED', tripAcceptBlocked: false },
+        where: { userId: { in: audienceDriverIds }, status: 'VERIFIED' },
         select: { userId: true, vehicleType: true, vehicleFuelType: true, operatingProvinceCode: true, operatingProvinceConfirmedAt: true },
       });
-      if (drivers.length !== audienceDriverIds.length) return res.status(400).json({ success: false, message: 'Có tài xế chưa được duyệt hoặc bị chặn nhận chuyến. Vui lòng tải lại danh sách.' });
+      if (drivers.length !== audienceDriverIds.length) return res.status(400).json({ success: false, message: 'Có tài xế chưa được duyệt hoặc không còn hợp lệ. Vui lòng tải lại danh sách.' });
       if ((audienceMode === "FUEL_TYPE" || combinedFilter && selectedFuelType) && drivers.some(driver => driver.vehicleFuelType !== selectedFuelType)) {
         return res.status(409).json({success:false,message:"Có tài xế sai loại nhiên liệu hoặc chưa cập nhật nhiên liệu. Vui lòng tải lại danh sách."});
       }

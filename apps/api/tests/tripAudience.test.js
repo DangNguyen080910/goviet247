@@ -31,7 +31,7 @@ test('audience validation rejects empty/malformed and deduplicates', () => {
 });
 test('approval persists audience in guarded write and refuses invalid driver', async () => {
  let write;
- const prisma = {trip: {findUnique: async()=>({status:'PENDING',audienceDriverIds:[]}), update: async(args)=>{write=args;return {id:'trip',...args.data};}},driverProfile:{findMany:async()=>[{userId:"a"},{userId:"b"}]}};
+ const prisma = {trip: {findUnique: async()=>({status:'PENDING',audienceDriverIds:[]}), update: async(args)=>{write=args;return {id:'trip',...args.data};}},driverProfile:{findMany:async({where})=>{assert.equal(where.tripAcceptBlocked,undefined);return [{userId:"a",tripAcceptBlocked:true},{userId:"b",tripAcceptBlocked:false}];}}};
  const deps = {prisma,...policy,buildDriverAcceptOpenAt:async()=>new Date(), createRiderTripNotification:async()=>null,sendNewTripToDrivers:async()=>{},sendTripStatusChangedToRider:async()=>{},console:{error(){},log(){}}};
  // Use actual local buildDriverAcceptOpenAt through config stub.
  prisma.driverConfig={findFirst:async()=>({newTripAcceptDelaySeconds:0})};
@@ -70,7 +70,7 @@ test('suggestions exclude reciprocal return and missing coordinates', async () =
  const yesterday=new Date(Date.now()-86400000), later=new Date(Date.now()-3600000);
  const outbound={id:'out',driverId:'a',status:'COMPLETED',direction:'ONE_WAY',pickupTime:yesterday,pickupLat:10,pickupLng:106,dropoffLat:11,dropoffLng:107};
  let history=[outbound];
- const prisma={trip:{findUnique:async()=>({pickupLat:11,pickupLng:107}),findMany:async()=>history},tripConfig:{findFirst:async()=>({returnSuggestionDays:2,returnSuggestionRadiusKm:20})},driverProfile:{findMany:async()=>[{userId:'a',fullName:'A',user:{phones:[]}}]}};
+ const prisma={trip:{findUnique:async()=>({pickupLat:11,pickupLng:107}),findMany:async()=>history},tripConfig:{findFirst:async()=>({returnSuggestionDays:2,returnSuggestionRadiusKm:20})},driverProfile:{findMany:async({where})=>{assert.equal(where.tripAcceptBlocked,undefined);return [{userId:'a',fullName:'A',tripAcceptBlocked:true,user:{phones:[]}}];}}};
  const {listTripAudienceCandidates}=load('../src/controllers/tripAudienceController.js','listTripAudienceCandidates',{prisma,...policy,...audienceFilters,console});
  let result=await call(listTripAudienceCandidates,{}, {query:{}});assert.equal(result.body.items[0].suggestion.tripId,'out');
  history.push({...outbound,id:'back',status:'ACCEPTED',pickupTime:later,pickupLat:11,pickupLng:107,dropoffLat:10,dropoffLng:106});

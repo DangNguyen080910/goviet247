@@ -55,7 +55,7 @@ function fixture(options={}) {
    const tx={
     $queryRawUnsafe:async()=>[],trip:{findUnique:async()=>structuredClone(draft),update:async({data})=>{Object.assign(draft,data,{updatedAt:new Date(new Date(draft.updatedAt).getTime()+1)});return structuredClone(draft);}},
     tripConfig:db.tripConfig,driverConfig:{findFirst:async()=>({newTripAcceptDelaySeconds:10})},
-    driverProfile:{findMany:async({where})=>(options.noDrivers?[]:profiles).filter(p=>p.status===where.status && p.tripAcceptBlocked===where.tripAcceptBlocked && p.operatingProvinceConfirmedAt && where.operatingProvinceCode.in.includes(p.operatingProvinceCode))},
+    driverProfile:{findMany:async({where})=>(options.noDrivers?[]:profiles).filter(p=>p.status===where.status && (where.tripAcceptBlocked===undefined || p.tripAcceptBlocked===where.tripAcceptBlocked) && p.operatingProvinceConfirmedAt && where.operatingProvinceCode.in.includes(p.operatingProvinceCode))},
     adminTripActionLog:{create:async({data})=>{history.push(data);return data;}},systemNotification:{create:async({data})=>{notifications.push(data);return data;}},
     notificationJob:{create:async({data})=>{if(options.failQueue)throw Error('queue insert failed');out.push(data);return data;}},
    };
@@ -79,7 +79,7 @@ for(const source of ['NEW','REQUEUE'])test(source+': independent toggle queues o
 for(const carType of ['CAR_5','CAR_7','CAR_16'])test(carType+': auto approval broadcasts compatible vehicles in the confirmed pickup region and preserves price',async()=>{
  const f=fixture({trip:{carType}});const result=await f.processor(f.job);
  assert.equal(result.approved,true);assert.equal(f.trip.totalPrice,500000);assert.equal(f.trip.carType,carType);
- assert.deepEqual(f.trip.audienceDriverIds,carType==='CAR_5'?['south-5','south-7','south-16']:carType==='CAR_7'?['south-7','south-16']:['south-16']);assert.deepEqual(f.trip.audienceRegions,['SOUTH']);
+ assert.deepEqual(f.trip.audienceDriverIds,carType==='CAR_5'?['south-5','south-7','south-16','blocked']:carType==='CAR_7'?['south-7','south-16','blocked']:['south-16','blocked']);assert.deepEqual(f.trip.audienceRegions,['SOUTH']);
  assert.equal(new Date(f.trip.driverAcceptOpenAt)-now,10000);assert.equal(f.trip.verifiedById,null);
  assert.equal(f.logs[0].eventData.kind,'APPROVED');assert.equal(f.logs[0].actorRole,'SYSTEM');
  const admin=f.jobs.filter(job=>job.kind==='sendAdminPushNotification');assert.equal(admin.length,1);
@@ -121,7 +121,7 @@ test('requeued approval is identified in the admin notification and a fresh shar
 test('committed audience is used for realtime and no public room or full address leaks',async()=>{
  const f=fixture();await f.processor(f.job);const events=[];const io={to:room=>({emit:(event,payload)=>events.push({room,event,payload})})};
  await publishTripAutoApproval(io,{id:f.trip.id,verifiedAt:f.trip.verifiedAt,autoApprovalSource:'NEW'},f.db);
- const driver=events.find(event=>event.event==='trip:new');assert.deepEqual(driver.room,['driver:south-5','driver:south-7','driver:south-16']);
+ const driver=events.find(event=>event.event==='trip:new');assert.deepEqual(driver.room,['driver:south-5','driver:south-7','driver:south-16','driver:blocked']);
  assert.ok(!driver.payload.pickupAddressMasked.includes('123'));assert.equal(driver.payload.driverAcceptOpenAt.getTime(),f.trip.driverAcceptOpenAt.getTime());
  assert.equal(events.find(event=>event.event==='admin:trip_status_changed').payload.source,'auto_verify_trip');
  f.mutate(trip=>{trip.isVerified=false;trip.verifiedAt=null;});events.length=0;await publishTripAutoApproval(io,{id:f.trip.id,verifiedAt:now},f.db);assert.equal(events.length,0);
@@ -149,9 +149,9 @@ for(const source of ['NEW','REQUEUE'])for(const carType of ['CAR_5','CAR_7','CAR
  // Include unknown vehicle/fuel profiles; unknown fuel is only eligible for ANY.
  f.profiles.push({userId:'unknown-fuel',vehicleType:'CAR_16',vehicleFuelType:null,operatingProvinceCode:'79',operatingProvinceConfirmedAt:now,status:'VERIFIED',tripAcceptBlocked:false});
  f.profiles.push({userId:'unknown-car',vehicleType:null,vehicleFuelType:'ELECTRIC',operatingProvinceCode:'79',operatingProvinceConfirmedAt:now,status:'VERIFIED',tripAcceptBlocked:false});
- const expected={CAR_5:{ANY:['south-5','south-7','south-16','unknown-fuel'],ELECTRIC:['south-5','south-16'],GASOLINE:['south-7']},
- CAR_7:{ANY:['south-7','south-16','unknown-fuel'],ELECTRIC:['south-16'],GASOLINE:['south-7']},
- CAR_16:{ANY:['south-16','unknown-fuel'],ELECTRIC:['south-16'],GASOLINE:[]}}[carType][fuelPreference];
+ const expected={CAR_5:{ANY:['south-5','south-7','south-16','blocked','unknown-fuel'],ELECTRIC:['south-5','south-16','blocked'],GASOLINE:['south-7']},
+ CAR_7:{ANY:['south-7','south-16','blocked','unknown-fuel'],ELECTRIC:['south-16','blocked'],GASOLINE:['south-7']},
+ CAR_16:{ANY:['south-16','blocked','unknown-fuel'],ELECTRIC:['south-16','blocked'],GASOLINE:[]}}[carType][fuelPreference];
  const result=await f.processor({...f.job,source});
  assert.equal(result.approved,expected.length>0);assert.equal(f.trip.totalPrice,500000);
  assert.equal(f.jobs.filter(j=>j.kind==='sendAdminPushNotification').length,1);
