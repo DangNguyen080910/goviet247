@@ -1,6 +1,7 @@
+import { fetchWithTimeout } from "../../mobile-chat/fetchWithTimeout.js";
 // Path: goviet247/apps/driver-mobile/services/authApi.ts
 import { Platform } from "react-native";
-import { getDriverToken, setDriverToken, setDriverSession, removeDriverToken } from "./storage";
+import { getDriverToken, setDriverToken, setDriverSession, removeDriverToken, driverSessionGeneration } from "./storage";
 import { API_BASE_URL } from "../constants/api";
 
 const driverClientHeader: Record<string, string> = Platform.OS === "web" ? { "X-Driver-Client": "web" } : {};
@@ -83,7 +84,7 @@ function buildApiError(
 }
 
 export async function requestOtp(phone: string) {
-  const res = await fetch(`${API_BASE_URL}/api/auth/request-otp`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/request-otp`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -104,7 +105,7 @@ export async function requestOtp(phone: string) {
 }
 
 export async function verifyOtp(sessionId: string, code: string) {
-  const res = await fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/verify-otp`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -131,7 +132,7 @@ export async function verifyOtp(sessionId: string, code: string) {
 }
 
 export async function loginDriver(phone: string, password: string) {
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/login`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/login`, {
     method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader }, credentials: "include",
     body: JSON.stringify({ phone, password }),
   });
@@ -141,7 +142,7 @@ export async function loginDriver(phone: string, password: string) {
   return data;
 }
 export async function requestDriverSetupOtp(phone: string) {
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/setup-otp`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/setup-otp`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }),
   });
   const data = await parseJson(res) as RequestOtpResponse | ErrorResponse;
@@ -150,7 +151,7 @@ export async function requestDriverSetupOtp(phone: string) {
 }
 export async function completeDriverPasswordSetup(sessionId: string, otp: string, password: string) {
   const existingToken = await getDriverToken();
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/setup-password`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/setup-password`, {
     method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader, ...(existingToken ? { Authorization: `Bearer ${existingToken}` } : {}) }, credentials: "include",
     body: JSON.stringify({ session_id: sessionId, otp, password }),
   });
@@ -162,7 +163,7 @@ export async function completeDriverPasswordSetup(sessionId: string, otp: string
 export async function setupDriverPasswordWithSession(password: string) {
   const existingToken = await getDriverToken();
   if (!existingToken) throw new ApiError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "SESSION_INVALID", 401);
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/setup-session`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/password/setup-session`, {
     method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader, Authorization: `Bearer ${existingToken}` }, credentials: "include",
     body: JSON.stringify({ password }),
   });
@@ -172,7 +173,7 @@ export async function setupDriverPasswordWithSession(password: string) {
   return data;
 }
 export async function recoverDriverPassword(phone: string, code: string, newPassword: string) {
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/recover`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/password/recover`, {
     method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader }, credentials: "include",
     body: JSON.stringify({ phone, code, new_password: newPassword }),
   });
@@ -182,13 +183,13 @@ export async function recoverDriverPassword(phone: string, code: string, newPass
   return data;
 }
 export async function getDriverSecurity(token: string) {
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/security`, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/security`, { headers: { Authorization: `Bearer ${token}` } });
   const data = await parseJson(res) as any;
   if (!res.ok || !data?.success) throw buildApiError(res, data, "Không tải được bảo mật tài khoản.");
   return data;
 }
 export async function changeDriverPassword(token: string, currentPassword: string, newPassword: string) {
-  const res = await fetch(`${API_BASE_URL}/api/driver-auth/password/change`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/password/change`, {
     method: "POST", headers: { "Content-Type": "application/json", ...driverClientHeader, Authorization: `Bearer ${token}` }, credentials: "include",
     body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
   });
@@ -199,7 +200,7 @@ export async function changeDriverPassword(token: string, currentPassword: strin
 }
 
 export async function getMe(token: string) {
-  const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/me`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -236,13 +237,14 @@ export async function logoutSession() {
   return mutateSession(async () => {
     const token = await getDriverToken();
     if (!token) return;
-    const res = await fetch(`${API_BASE_URL}/api/driver-auth/logout`, {
+    const generation = driverSessionGeneration();
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/driver-auth/logout`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, ...driverClientHeader }, credentials: "include",
     });
     const data = await parseJson(res);
     if (res.status !== 401 && (!res.ok || !data?.success)) {
       throw new Error("Chưa thể đăng xuất. Vui lòng kiểm tra kết nối và thử lại.");
     }
-    if (await getDriverToken() === token) await removeDriverToken();
+    await removeDriverToken(generation);
   });
 }

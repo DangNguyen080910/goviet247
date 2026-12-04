@@ -1,3 +1,4 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 // Path: goviet247/apps/admin-mobile/app/customers.tsx
 import { router, useFocusEffect } from "expo-router";
@@ -7,7 +8,6 @@ import {
   Alert,
   BackHandler,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -56,7 +56,9 @@ function formatDateTime(value?: string | null) {
   return date.toLocaleString("vi-VN", {
     hour12: false,
     timeZone: "Asia/Ho_Chi_Minh",
-   day: "2-digit", month: "2-digit", year: "numeric" });
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 function getStatusLabel(status?: string | null) {
@@ -707,7 +709,7 @@ export default function CustomersScreen() {
         presentationStyle="fullScreen"
         onRequestClose={closeDetail}
       >
-        <SafeAreaView style={styles.modalContainer} edges={["top", "bottom"]}>
+        <SafeAreaView style={styles.modalContainer} edges={["top", "bottom", "left", "right"]}>
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View style={styles.modalHeader}>
             <Pressable style={styles.modalBackButton} onPress={closeDetail}>

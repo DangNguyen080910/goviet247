@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, ActivityIndicator, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import { getDriverToken, removeDriverToken } from "../services/storage";
+import { logoutSession } from "../services/authApi";
+import { getDriverToken } from "../services/storage";
 import { getDriverContract, acceptDriverContract, type DriverContractResponse } from "../services/driverProfileApi";
 export default function DriverContractScreen() {
   return <ActiveContractScreen />;
@@ -33,7 +34,7 @@ function ActiveContractScreen() {
       <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/support")}>
         <Text style={[p,{color:"#1676D2"}]}>Liên hệ hỗ trợ</Text>
       </TouchableOpacity>
-      <TouchableOpacity onPress={async () => { await removeDriverToken(); router.replace("/"); }}>
+      <TouchableOpacity onPress={async () => { try { await logoutSession(); router.replace("/"); } catch(e:any) {setError(e.message || "Chưa thể đăng xuất.");} }}>
         <Text style={p}>Đăng xuất</Text>
       </TouchableOpacity>
     </> : <TouchableOpacity onPress={()=>router.back()}><Text style={p}>‹ Quay lại</Text></TouchableOpacity>}

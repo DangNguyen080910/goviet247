@@ -1,3 +1,4 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripHistoryButton from "../components/TripHistoryButton";
 import { tripRoutePoints } from '../../api/src/shared/tripRoute.js';
@@ -10,7 +11,6 @@ import {
   Alert,
   BackHandler,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -44,7 +44,9 @@ function formatDateTime(value?: string | null) {
   return date.toLocaleString("vi-VN", {
     hour12: false,
     timeZone: "Asia/Ho_Chi_Minh",
-   day: "2-digit", month: "2-digit", year: "numeric" });
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 function getActorRoleLabel(value?: string | null) {
@@ -740,15 +742,10 @@ export default function FeedbackScreen() {
       >
         <SafeAreaView
           style={styles.modalContainer}
-          edges={["left", "right", "bottom"]}
+          edges={["top", "bottom", "left", "right"]}
         >
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-          <View
-            style={[
-              styles.modalHeader,
-              Platform.OS === "ios" && styles.modalHeaderIOS,
-            ]}
-          >
+          <View style={styles.modalHeader}>
             <Pressable style={styles.modalHeaderButton} onPress={closeDetail}>
               <Text style={styles.modalHeaderButtonText}>Đóng</Text>
             </Pressable>
@@ -1357,12 +1354,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  modalHeaderIOS: {
-    paddingTop: 52,
-    minHeight: 96,
-  },
   modalHeaderButton: {
     minWidth: 56,
+    minHeight: 44,
+    justifyContent: "center",
   },
   modalHeaderButtonText: {
     fontSize: 14,

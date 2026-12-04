@@ -1,6 +1,8 @@
+import Modal from "../../../mobile-chat/SafeAreaModal";
 import OperatingProvincePicker from "../../components/OperatingProvincePicker";
 // Path: goviet247/apps/driver-mobile/app/driver-profile/create.tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -17,7 +19,6 @@ import {
   Image,
   Linking,
   Platform,
-  Modal,
   KeyboardAvoidingView,
 } from "react-native";
 import {
@@ -105,6 +106,51 @@ export default function DriverProfileCreateScreen() {
     Partial<Record<DriverDocumentType, UploadedDocState>>
   >({});
 
+  // Restore only the same authenticated session; never restore contract consent.
+  const draftKey = useRef<string | null>(null);
+  const draftReady = useRef(false);
+  const draftWrites = useRef<Promise<unknown>>(Promise.resolve());
+  const draft = {operatingProvinceCode,citizenId,residentialAddress,fullName,vehicleType,vehicleBrand,vehicleFuelType,vehicleColor,vehicleModel,vehicleYear,plateNumber,uploadedDocs};
+  const latestDraft = useRef(draft); latestDraft.current = draft;
+  const saveDraft = useCallback(async () => {
+    if (Platform.OS === "web" || !draftKey.current || !draftReady.current) return;
+    const key = draftKey.current, value = JSON.stringify(latestDraft.current);
+    const next = draftWrites.current.then(()=>SecureStore.setItemAsync(key,value));
+    draftWrites.current = next.catch(()=>undefined);
+    await next;
+  },[]);
+  const clearDraft = async () => {
+    const key = draftKey.current; draftReady.current=false;
+    await draftWrites.current;
+    if (key) await SecureStore.deleteItemAsync(key).catch(()=>undefined);
+  };
+  useEffect(()=>{
+    if (Platform.OS === "web") return;
+    let active=true;
+    void (async()=>{
+      try {
+        const token=await getDriverToken();
+        const session=token && getPickerSession(token);
+        if (!session || !active) return;
+        const sid=JSON.parse(session)[1];
+        const key="driver_draft_"+String(sid).replace(/[^a-zA-Z0-9_.-]/g,"_");
+        draftKey.current=key;
+        const value=await SecureStore.getItemAsync(key);
+        if (!active) return;
+        if(value){
+          const d=JSON.parse(value);
+          setOperatingProvinceCode(d.operatingProvinceCode||""); setCitizenId(d.citizenId||"");
+          setResidentialAddress(d.residentialAddress||""); setFullName(d.fullName||"");
+          setVehicleType(d.vehicleType||""); setVehicleBrand(d.vehicleBrand||""); setVehicleFuelType(d.vehicleFuelType||"");
+          setVehicleColor(d.vehicleColor||""); setVehicleModel(d.vehicleModel||""); setVehicleYear(d.vehicleYear||""); setPlateNumber(d.plateNumber||"");
+          setUploadedDocs(prev=>({...d.uploadedDocs,...prev}));
+        }
+        draftReady.current=true;
+      } catch { /* Registration remains usable if no saved draft is available. */ }
+    })();
+    return()=>{active=false;};
+  },[]);
+  useEffect(()=>{ if(draftReady.current) void saveDraft().catch(()=>undefined); },[operatingProvinceCode,citizenId,residentialAddress,fullName,vehicleType,vehicleBrand,vehicleFuelType,vehicleColor,vehicleModel,vehicleYear,plateNumber,uploadedDocs,saveDraft]);
   const [contractModalVisible, setContractModalVisible] = useState(false);
   const [contractCheckedInModal, setContractCheckedInModal] = useState(false);
   const [hasAcceptedContract, setHasAcceptedContract] = useState(false);
@@ -302,6 +348,7 @@ export default function DriverProfileCreateScreen() {
       const token = await getDriverToken();
       if (!token) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
 
+      await saveDraft().catch(()=>undefined);
       if (Platform.OS === "android") {
         const session = getPickerSession(token);
         await AsyncStorage.setItem(PENDING_DOCUMENT_KEY, JSON.stringify({ type: docType, session }));
@@ -368,6 +415,7 @@ export default function DriverProfileCreateScreen() {
     try {
       setErrorText("");
       await logoutSession();
+      await clearDraft();
       router.replace("/");
     } catch (error) {
       console.warn("handleBackToLogin logout error:", error);
@@ -478,6 +526,7 @@ export default function DriverProfileCreateScreen() {
         contractAppVersion: "driver-mobile-web-dev",
       });
 
+      await clearDraft();
       router.replace("/driver-profile/pending");
     } catch (error: any) {
       setErrorText(error?.message || "Gửi hồ sơ tài xế thất bại.");
@@ -793,7 +842,7 @@ export default function DriverProfileCreateScreen() {
         onRequestClose={closeContractModal}
       >
         <View style={styles.modalOverlay}>
-          <SafeAreaView style={styles.modalCard} edges={["top", "bottom"]}>
+          <SafeAreaView style={styles.modalCard} edges={["top", "bottom", "left", "right"]}>
             <View style={styles.modalHeader}>
               <TouchableOpacity
                 style={styles.modalHeaderSide}
@@ -1167,8 +1216,8 @@ const styles = StyleSheet.create({
   },
 
   modalHeaderSide: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
   },

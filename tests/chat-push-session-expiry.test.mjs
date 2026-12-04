@@ -4,7 +4,7 @@ import { activeDriverDevices } from '../apps/api/src/services/driverPushAccess.j
 
 const past = new Date(0), future = new Date(Date.now() + 3600000);
 const device = (id, extra = {}) => ({ userId: 'rider1', role: 'RIDER', pushSessionId: id, pushExpiresAt: past, ...extra });
-const db = rows => ({ session: { findMany: async () => rows } });
+const db = rows => ({ session: { findMany: async () => rows }, driverSession:{findMany:async()=>[]} });
 
 test('Rider chat push survives a persistent upgrade with the old device JWT expiry', async () => {
   const d = device('legacy_upgraded');

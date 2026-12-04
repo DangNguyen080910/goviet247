@@ -81,7 +81,7 @@ export default function SystemNotificationsScreen() {
       {button("Làm mới", () => void load(), busy || loading)}
       {loading ? <ActivityIndicator /> : !items.length ? <Text>Chưa có thông báo.</Text> : items.map(item => <View key={item.id} style={{ padding: 16, gap: 8, backgroundColor: "white", borderRadius: 12 }}>
         <Text style={{ fontWeight: "800", fontSize: 16 }}>{item.isPinnedByDefault ? "📌 " : ""}{item.title}</Text>
-        <Text style={{ color: "#6b7280" }}>{new Date(item.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</Text>
+        <Text style={{ color: "#6b7280" }}>{new Date(item.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}</Text>
         <Text numberOfLines={expanded[item.id] ? undefined : 3} style={{ lineHeight: 23 }}>{item.message}</Text>
         {button(expanded[item.id] ? "Thu gọn" : "Xem thêm", () => setExpanded(current => ({ ...current, [item.id]: !current[item.id] })))}
         {toggle("Kích hoạt thông báo", item.isActive, value => update(item, { isActive: value }))}

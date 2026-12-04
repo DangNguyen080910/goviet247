@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 class ApiError extends Error { constructor(status) { super('API failure'); this.status = status; } }
 function load(file, mocks, globals = {}) {
-  mocks={...mocks,'../../../mobile-chat/fetchWithTimeout.js':{fetchWithTimeout:(...args)=>globals.fetch(...args)}};
+  mocks={...mocks,'../../mobile-chat/fetchWithTimeout.js':{fetchWithTimeout:(...args)=>globals.fetch(...args)},'../../../mobile-chat/fetchWithTimeout.js':{fetchWithTimeout:(...args)=>globals.fetch(...args)}};
   const source = fs.readFileSync(path.join(root, file), 'utf8')
     .replace(/import\.meta\.env\.VITE_API_BASE/g, '"https://test.invalid"');
   const js = ts.transpileModule(source, { compilerOptions: {
@@ -38,7 +38,7 @@ function mobile(app, options = {}) {
   const h = hooks(); let removed = 0, route, token = 'saved';
   const value = async v => { if (v instanceof Error) throw v; return v; };
   const opts = { me: {user: {id:'u',role:'DRIVER'}}, profile: {hasDriverProfile:true,profile:{status:'VERIFIED'}}, ...options };
-  const storage = { getRiderToken:async()=>token, getDriverToken:async()=>token,
+  const storage = {driverSessionGeneration:()=>0, getRiderToken:async()=>token, getDriverToken:async()=>token,
     removeRiderToken:async()=>{removed++;token=null;}, removeDriverToken:async()=>{removed++;token=null;} };
   const component = load(`apps/${app}-mobile/app/bootstrap.tsx`, {
     react: h.react, 'react/jsx-runtime': jsx,
@@ -49,6 +49,7 @@ function mobile(app, options = {}) {
     '../services/authApi': {ApiError, getMe:()=>value(opts.me)},
     '../services/storage': storage,
     '../services/driverProfileApi': {getDriverContract:async()=>({needsAcceptance:false}),getMyDriverProfile:()=>value(opts.profile)},
+    '../../mobile-chat/TripCalls': {supportsIncomingCalls:false,initializeIncomingCalls:async()=>{}},
     '../services/pushRegister': {refreshPushNotifications:async()=>{}},
     '../services/notify': {prepareNotificationUx:async()=>{},configureRiderAudioMode:async()=>{}},
   }).default;
@@ -137,7 +138,7 @@ test('admin startup: storage failure offers retry without routing to login',asyn
 for (const [app, role] of [['rider-mobile','Rider'],['driver-mobile','Driver']]) {
   function client() {
     let token='legacy', request;
-    const storage={};
+    const storage={driverSessionGeneration:()=>0,};
     storage[`get${role}Token`]=async()=>token;
     storage[`set${role}Token`]=async value=>{token=value;};
     storage[`remove${role}Token`]=async()=>{token=null;};

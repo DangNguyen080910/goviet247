@@ -1,7 +1,8 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import TripCode from "./TripCode";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 import { useEffect, useState } from 'react';
-import { View, Text, Pressable, Alert, Modal, FlatList, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Alert, FlatList, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { adminRequest } from '../services/adminRequest';
 import { AUDIENCE_REGIONS, matchesAudienceFilters, audienceFilterIds } from '../../api/src/shared/audienceFilters.js';

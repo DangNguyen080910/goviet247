@@ -7,22 +7,26 @@ import { getPublicSystemConfig } from "../services/systemConfigApi";
 
 export default function LoginScreen() {
   const [phone, setPhone] = useState("");
+  const [showPassword,setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [errorText, setErrorText] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingToken, setCheckingToken] = useState(true);
+  const [checkError,setCheckError] = useState(false);
+  const [checkAttempt,setCheckAttempt] = useState(0);
   const [supportPhone, setSupportPhone] = useState("");
   const [brandName, setBrandName] = useState("GoViet247");
   const [brandLogoUrl, setBrandLogoUrl] = useState<string | null>(null);
+  const busy = useRef(false);
   const phoneInputRef = useRef<TextInput | null>(null);
 
   useEffect(() => {
     let active = true;
     void getDriverToken().then((token) => { if (active && token) router.replace("/bootstrap"); })
-      .catch((error) => console.warn("Kiểm tra phiên đăng nhập thất bại:", error))
+      .catch(() => {if(active)setCheckError(true);})
       .finally(() => { if (active) setCheckingToken(false); });
     return () => { active = false; };
-  }, []);
+  }, [checkAttempt]);
   useEffect(() => {
     void getPublicSystemConfig().then((data: any) => {
       if (data?.supportPhoneDriver) setSupportPhone(String(data.supportPhoneDriver).trim());
@@ -33,20 +37,25 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!phone.trim() || !password) { setErrorText("Vui lòng nhập số điện thoại và mật khẩu."); return; }
+    if (busy.current) return;
+    busy.current = true;
     try { setLoading(true); setErrorText(""); await loginDriver(phone.trim(), password); router.replace("/bootstrap"); }
     catch (error: any) { setErrorText(error?.message || "Số điện thoại hoặc mật khẩu chưa đúng."); }
-    finally { setLoading(false); }
+    finally { busy.current = false; setLoading(false); }
   };
   const handleFirstTime = async () => {
     if (!phone.trim()) { setErrorText("Vui lòng nhập số điện thoại trước."); phoneInputRef.current?.focus(); return; }
+    if (busy.current) return;
+    busy.current = true;
     try {
       setLoading(true); setErrorText("");
       const data = await requestDriverSetupOtp(phone.trim());
       router.push({ pathname: "/otp", params: { phone: phone.trim(), session_id: data.session_id, resend_after: data.resend_after, setup: "true" } });
     } catch (error: any) { setErrorText(error?.message || "Không gửi được mã xác minh."); }
-    finally { setLoading(false); }
+    finally { busy.current = false; setLoading(false); }
   };
 
+  if (checkError) return <SafeAreaView style={styles.safe}><View style={styles.center}><Text>Chưa thể khôi phục phiên. Kiểm tra mạng và thử lại.</Text><TouchableOpacity onPress={()=>{setCheckError(false);setCheckingToken(true);setCheckAttempt(v=>v+1);}}><Text style={styles.link}>Thử lại</Text></TouchableOpacity></View></SafeAreaView>;
   if (checkingToken) return <SafeAreaView style={styles.safe}><View style={styles.center}><ActivityIndicator size="large" color="#2563EB"/><Text style={styles.muted}>Đang kiểm tra đăng nhập...</Text></View></SafeAreaView>;
   return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content"/><KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === "ios" ? "padding" : "height"}><ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}><View style={styles.container}>
     <View style={styles.brandRow}>{brandLogoUrl ? <Image source={{uri:brandLogoUrl}} style={styles.logo} resizeMode="contain"/> : <View style={styles.mark}/>}<Text style={styles.brand}>{brandName || "GoViet247"}</Text></View>
@@ -56,11 +65,12 @@ export default function LoginScreen() {
       <Text style={styles.label}>Số điện thoại</Text>
       <TextInput ref={phoneInputRef} value={phone} onChangeText={setPhone} placeholder="Ví dụ: 0901234567" keyboardType="phone-pad" autoComplete="tel" style={styles.input} editable={!loading}/>
       <Text style={styles.label}>Mật khẩu</Text>
-      <TextInput value={password} onChangeText={setPassword} placeholder="Nhập mật khẩu" secureTextEntry autoComplete="current-password" style={styles.input} editable={!loading} onSubmitEditing={handleLogin}/>
+      <TextInput value={password} onChangeText={setPassword} placeholder="Nhập mật khẩu" secureTextEntry={!showPassword} autoComplete="current-password" style={styles.input} editable={!loading} onSubmitEditing={handleLogin}/>
+    <TouchableOpacity onPress={()=>setShowPassword(v=>!v)}><Text style={{color:"#2563EB",paddingVertical:8}}>{showPassword?"Ẩn mật khẩu":"Hiện mật khẩu"}</Text></TouchableOpacity>
       {!!errorText && <Text style={styles.error}>{errorText}</Text>}
       <TouchableOpacity style={[styles.button, loading && styles.disabled]} onPress={handleLogin} disabled={loading}>{loading?<ActivityIndicator color="#fff"/>:<Text style={styles.buttonText}>Đăng nhập</Text>}</TouchableOpacity>
       <TouchableOpacity style={styles.linkButton} onPress={handleFirstTime} disabled={loading}><Text style={styles.link}>Lần đầu thiết lập mật khẩu · xác minh OTP</Text></TouchableOpacity>
-      <TouchableOpacity style={styles.linkButton} onPress={()=>router.push("/forgot-password" as Href)} disabled={loading}><Text style={styles.link}>Quên mật khẩu? Liên hệ Support để lấy mã khôi phục</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.linkButton} onPress={()=>router.push({ pathname: "/forgot-password", params: { phone: phone.trim() } })} disabled={loading}><Text style={styles.link}>Quên mật khẩu? Liên hệ Support để lấy mã khôi phục</Text></TouchableOpacity>
       <Text style={styles.hint}>Tài xế cũ đang đăng nhập vẫn tiếp tục dùng app bình thường. Khi sẵn sàng, hãy thiết lập mật khẩu để lần sau không cần OTP.</Text>
     </View>
     <View style={styles.footer}><Text style={styles.muted}>© 2023–{new Date().getFullYear()} {brandName || "GoViet247"}</Text>{supportPhone ? <Text style={styles.link}>Hotline hỗ trợ tài xế: {supportPhone}</Text> : null}</View>

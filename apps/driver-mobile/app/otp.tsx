@@ -1,5 +1,5 @@
 // Path: goviet247/apps/driver-mobile/app/otp.tsx
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   SafeAreaView,
@@ -34,6 +34,7 @@ export default function OtpScreen() {
     phone?: string;
     session_id?: string;
     setup?: string;
+    resend_after?: string;
   }>();
 
   const initialPhone = useMemo(
@@ -51,8 +52,15 @@ export default function OtpScreen() {
   const [errorText, setErrorText] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
-  const [expireSecondsLeft, setExpireSecondsLeft] = useState(180);
+  const initialResend = Date.parse(String(params.resend_after || "")) || Date.now() + 30000;
+  const [resendAt, setResendAt] = useState(initialResend);
+  const [expiresAt, setExpiresAt] = useState(initialResend + 150000);
+  const [now, setNow] = useState(Date.now());
+  const expireSecondsLeft = Math.max(0, Math.ceil((expiresAt - now) / 1000));
+  const resendSecondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const busyRef = useRef(false);
   const [supportPhone, setSupportPhone] = useState("");
+  const [showPassword,setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const isSetupFlow = String(params.setup || "") === "true";
@@ -70,17 +78,9 @@ export default function OtpScreen() {
   }, [initialSessionId]);
 
   useEffect(() => {
-    if (expireSecondsLeft <= 0) return;
-
-    const timer = setInterval(() => {
-      setExpireSecondsLeft((prev) => {
-        if (prev <= 1) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [expireSecondsLeft]);
+  }, []);
 
   useEffect(() => {
     async function loadSupport() {
@@ -158,13 +158,15 @@ export default function OtpScreen() {
       return;
     }
 
+    if (busyRef.current) return;
+    busyRef.current = true;
     try {
       setLoading(true);
       setErrorText("");
 
       if (isSetupFlow) {
-        if (Array.from(password).length < 15 || password !== confirmPassword) {
-          setErrorText(password !== confirmPassword ? "Mật khẩu nhập lại chưa khớp." : "Mật khẩu cần ít nhất 15 ký tự.");
+        if (Array.from(password).length < 6 || password !== confirmPassword) {
+          setErrorText(password !== confirmPassword ? "Mật khẩu nhập lại chưa khớp." : "Mật khẩu cần ít nhất 6 ký tự.");
           return;
         }
         await completeDriverPasswordSetup(sessionId, cleanCode, password);
@@ -218,6 +220,7 @@ export default function OtpScreen() {
 
       setErrorText(rawMessage);
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };
@@ -228,10 +231,11 @@ export default function OtpScreen() {
       return;
     }
 
-    if (resending || loading || expireSecondsLeft > 0) {
+    if (resending || loading || busyRef.current || resendSecondsLeft > 0) {
       return;
     }
 
+    busyRef.current = true;
     try {
       setResending(true);
       setErrorText("");
@@ -239,16 +243,18 @@ export default function OtpScreen() {
       const data = isSetupFlow ? await requestDriverSetupOtp(phone) : await requestOtp(phone);
       setSessionId(data.session_id);
       setCode("");
-      setExpireSecondsLeft(180);
+      const nextResend = Date.parse(data.resend_after) || Date.now() + 30000;
+      setResendAt(nextResend); setExpiresAt(nextResend + 150000); setNow(Date.now());
     } catch (error: any) {
       setErrorText(error?.message || "Không gửi lại được OTP.");
     } finally {
+      busyRef.current = false;
       setResending(false);
     }
   };
 
   const isOtpExpired = expireSecondsLeft <= 0;
-  const verifyDisabled = loading || isOtpExpired;
+  const verifyDisabled = loading || resending || isOtpExpired;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -316,13 +322,14 @@ export default function OtpScreen() {
 
                 {isSetupFlow ? (
                   <>
-                    <Text style={styles.label}>Mật khẩu mới (ít nhất 15 ký tự)</Text>
-                    <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" style={styles.input} editable={!loading} />
+                    <Text style={styles.label}>Mật khẩu mới (ít nhất 6 ký tự)</Text>
+                    <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoComplete="new-password" style={styles.input} editable={!loading} />
                     <Text style={styles.label}>Nhập lại mật khẩu</Text>
-                    <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoComplete="new-password" style={styles.input} editable={!loading} />
+                    <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} autoComplete="new-password" style={styles.input} editable={!loading} />
                   </>
                 ) : null}
 
+    <TouchableOpacity onPress={()=>setShowPassword(v=>!v)}><Text style={{color:"#2563EB",paddingVertical:8}}>{showPassword?"Ẩn mật khẩu":"Hiện mật khẩu"}</Text></TouchableOpacity>
                 {!!errorText && (
                   <Text style={styles.errorText}>{errorText}</Text>
                 )}
@@ -342,7 +349,7 @@ export default function OtpScreen() {
                   )}
                 </TouchableOpacity>
 
-                {isOtpExpired ? (
+                {resendSecondsLeft === 0 ? (
                   <TouchableOpacity
                     style={[
                       styles.secondaryButton,

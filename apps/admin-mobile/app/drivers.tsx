@@ -1,3 +1,4 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import {groupDriverProvinceSummary} from "../../api/src/shared/driverRegionSummary.js";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 import DriverOperatingControls from "../components/DriverOperatingControls";
@@ -9,7 +10,6 @@ import {
   Alert,
   BackHandler,
   Image,
-  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -900,7 +900,7 @@ export default function DriversScreen() {
       >
         <SafeAreaView
           style={styles.modalContainer}
-          edges={["left", "right", "bottom"]}
+          edges={["top", "bottom", "left", "right"]}
         >
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View style={styles.modalHeader}>
@@ -1643,9 +1643,9 @@ const styles = StyleSheet.create({
   },
   modalHeader: {
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === "ios" ? 52 : 10,
+    paddingTop: 10,
     paddingBottom: 12,
-    minHeight: Platform.OS === "ios" ? 96 : undefined,
+    minHeight: 56,
     backgroundColor: "#ffffff",
     borderBottomWidth: 1,
     borderBottomColor: "#eaecf0",
@@ -1660,7 +1660,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#f9fafb",
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    marginTop: Platform.OS === "ios" ? 2 : 0,
   },
   modalBackButtonText: {
     fontSize: 14,

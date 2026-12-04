@@ -9,7 +9,14 @@ test("Driver password uses Argon2id and accepts a long passphrase", async () => 
   assert.match(encoded, /^\$argon2id\$/);
   assert.equal(await argon2.verify(encoded, password), true);
   assert.equal(await argon2.verify(encoded, password + "!"), false);
-  assert.throws(() => validateDriverPassword("12345678"), { code: "PASSWORD_POLICY" });
+  assert.throws(() => validateDriverPassword("Ab123"), { code: "PASSWORD_POLICY" });
+  assert.throws(() => validateDriverPassword("passwordpassword"), { code: "PASSWORD_POLICY" });
+  const shortPassword = "Ab1cD2";
+  assert.equal(validateDriverPassword(shortPassword), shortPassword);
+  assert.equal(await argon2.verify(await hashDriverPassword(shortPassword), shortPassword), true);
+  assert.equal(validateDriverPassword("đá🍀xe9"), "đá🍀xe9");
+  assert.throws(() => validateDriverPassword("đá🍀xe"), { code: "PASSWORD_POLICY" });
+  assert.throws(() => validateDriverPassword("a".repeat(257)), { code: "PASSWORD_POLICY" });
 });
 
 test("Vietnamese phone normalization is stable", () => {
@@ -50,4 +57,14 @@ test("Driver refresh rotates token, rejects replay, and revokes the compromised 
   const session = [...db.rows.values()][0];
   assert.ok(session.revokedAt instanceof Date);
   await assert.rejects(verifyDriverAccess(rotated.access_token, db));
+});
+
+test("Driver refresh can recover the exact result of a lost response with both old credentials", async () => {
+  const db = memoryDb();
+  const original = await createDriverSession("driver-retry-test", {}, db);
+  const first = await refreshDriverSession(original.refresh_token, db, original.access_token);
+  const retry = await refreshDriverSession(original.refresh_token, db, original.access_token);
+  assert.deepEqual(retry, first);
+  assert.equal((await verifyDriverAccess(retry.access_token, db)).uid, "driver-retry-test");
+  await assert.rejects(refreshDriverSession(original.refresh_token, db));
 });

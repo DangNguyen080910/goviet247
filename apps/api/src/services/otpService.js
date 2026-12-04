@@ -413,7 +413,7 @@ export async function verifyOtp(sessionId, code, fallbackAppRole = "RIDER") {
 
 // Driver credential setup verifies a Driver-purpose OTP while preserving an
 // existing user's Rider primary role and profile.
-export async function verifyDriverSetupOtp(sessionId, code) {
+export async function verifyDriverSetupOtp(sessionId, code, finalize) {
   return verifyOtpAttempt(sessionId, code, "AUTH", async (tx, session, phone) => {
     const payload = safeParseJson(session.payloadJson);
     if (payload?.appRole !== "DRIVER") throw new Error("PHIEN_KHONG_DUNG_MUC_DICH");
@@ -430,7 +430,8 @@ export async function verifyDriverSetupOtp(sessionId, code) {
       roles: { orderBy: { role: "asc" } }, phones: { orderBy: { createdAt: "desc" } },
       driverProfile: true, riderProfile: true,
     }});
-    return { userId, appRole: "DRIVER", user };
+    const result = { userId, appRole: "DRIVER", user };
+    return finalize ? finalize(tx, result) : result;
   });
 }
 

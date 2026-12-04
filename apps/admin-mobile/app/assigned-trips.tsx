@@ -1,3 +1,4 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import { connectAdminSocket } from "../services/adminSocket";
 import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import { driverVehicleSummary } from "../../api/src/shared/driverVehicleSummary.js";
@@ -20,7 +21,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Alert,
-  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -979,8 +979,9 @@ export default function AssignedTripsScreen() {
         onRequestClose={closeTripDetail}
         onDismiss={onChatDetailDismiss}
       >
+        <SafeAreaView style={{ flex: 1, backgroundColor: "rgba(15, 23, 42, 0.45)" }}>
         <KeyboardAvoidingView
-          style={styles.modalOverlayCenter}
+          style={[styles.modalOverlayCenter, { backgroundColor: "transparent" }]}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
           <View style={styles.modalSheetCentered}>
@@ -1424,6 +1425,7 @@ export default function AssignedTripsScreen() {
             )}
           </View>
         </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
   );

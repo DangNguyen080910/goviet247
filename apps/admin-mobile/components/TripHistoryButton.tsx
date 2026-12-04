@@ -1,7 +1,8 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleButton from "./TripVehicleButton";
 import TripCode from "./TripCode";
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { adminRequest } from '../services/adminRequest';
 import { tripEventTitles, historyResolutions, historySources, historyTime, historyActor, historyStatus, historyValue, historyDriverScope, historyEventColor } from '../../api/src/shared/adminHistory.js';

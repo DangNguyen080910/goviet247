@@ -1,3 +1,4 @@
+import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleInfo from "../components/TripVehicleInfo";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripHistoryButton from "../components/TripHistoryButton";
@@ -19,7 +20,6 @@ import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -773,7 +773,7 @@ export default function PendingTripsScreen() {
         onRequestClose={closeDetailModal}
         onDismiss={onChatDetailDismiss}
       >
-        <SafeAreaView style={styles.modalContainer} edges={["top", "bottom"]}>
+        <SafeAreaView style={styles.modalContainer} edges={["top", "bottom", "left", "right"]}>
           <KeyboardAvoidingView
             style={styles.modalKeyboardView}
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -1564,6 +1564,8 @@ const styles = StyleSheet.create({
   },
   modalCloseButton: {
     minWidth: 56,
+    minHeight: 44,
+    justifyContent: "center",
   },
   modalCloseText: {
     fontSize: 15,

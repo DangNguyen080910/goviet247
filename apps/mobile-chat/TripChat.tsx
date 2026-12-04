@@ -1,3 +1,4 @@
+import Modal from "./SafeAreaModal";
 import CopyTripIdButton from './CopyTripIdButton';
 import {openChatMap} from '../api/src/shared/chatMap.js';
 import { formatChatTimestamp } from '../api/src/shared/chatTimestamp.js';
@@ -14,7 +15,7 @@ import DraggableFloatingAction from './DraggableFloatingAction';
 import { isRiderChatEnded, RIDER_CHAT_ENDED_NOTICE, DRIVER_CHAT_ENDED_NOTICE, COMPLETED_CHAT_NOTICE } from '../api/src/shared/tripChat.js';
 import { useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Alert, Image, Keyboard, KeyboardAvoidingView, Modal, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, Alert, Image, Keyboard, KeyboardAvoidingView, Linking, Platform, StatusBar, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Audio } from 'expo-av';
@@ -760,8 +761,17 @@ export default function TripChatScreen() {
  {tripView?.error ? <><Text accessibilityRole="alert" style={{color:'#b91c1c'}}>{tripView.error}</Text><Pressable style={button} onPress={()=>void showTrip(tripView.id)}><Text>Thử lại</Text></Pressable></> : null}
  {tripView?.trip ? chatTripDetailRows(tripView.trip).map(([label,value]:string[],index:number)=><View key={index} style={{gap:4}}><Text style={{color:'#64748b'}}>{label}</Text>{label==='Mã chuyến' && config.role==='ADMIN' && config.renderAdminTripCode ? config.renderAdminTripCode(value) : <><Text selectable style={{color:ink,fontSize:16}}>{value}</Text>{label==='Mã chuyến' && <CopyTripIdButton tripId={value}/>}</>}</View>) : null}
  </ScrollView></SafeAreaView></Modal>
- <Modal visible={Boolean(imageView)} transparent animationType="fade" onRequestClose={() => setImageView(null)}>
- <SafeAreaView style={{flex:1,backgroundColor:'rgba(0,0,0,0.96)'}}><Pressable accessibilityLabel="Đóng ảnh" onPress={() => setImageView(null)} style={{padding:18,alignSelf:'flex-end'}}><Text style={{color:'white',fontSize:18}}>Đóng ✕</Text></Pressable>{imageView && <Image source={{uri:imageView.uri}} resizeMode="contain" style={{flex:1,width:'100%'}} onError={() => {setImageView(null);setError('Không tải được ảnh. Bấm vào ảnh để thử lại.');}} />}</SafeAreaView>
+ <Modal visible={Boolean(imageView)} presentationStyle="fullScreen" animationType="fade" onRequestClose={() => setImageView(null)}>
+   <SafeAreaView style={{flex:1,backgroundColor:'#000'}} edges={['top','bottom','left','right']} onAccessibilityEscape={() => setImageView(null)}>
+     {imageView && <StatusBar barStyle="light-content" />}
+     <View style={{flexDirection:'row',justifyContent:'flex-end',paddingHorizontal:12,flexShrink:0}}>
+       <Pressable accessibilityRole="button" accessibilityLabel="Đóng ảnh" hitSlop={8}
+         onPress={() => setImageView(null)} style={{minHeight:48,minWidth:80,paddingHorizontal:12,alignItems:'center',justifyContent:'center'}}>
+         <Text style={{color:'white',fontSize:18}}>Đóng ✕</Text>
+       </Pressable>
+     </View>
+     {imageView && <Image source={{uri:imageView.uri}} resizeMode="contain" style={{flex:1,width:'100%'}} onError={() => {setImageView(null);setError('Không tải được ảnh. Bấm vào ảnh để thử lại.');}} />}
+   </SafeAreaView>
  </Modal>
  </SafeAreaView>;
 }
