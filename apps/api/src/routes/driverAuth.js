@@ -260,8 +260,8 @@ router.post("/admin/drivers/:id/recovery-code", requireAdmin, adminRecoveryLimit
     const code = rawCode.match(/.{1,4}/g).join("-");
     await prisma.$transaction([
       prisma.driverRecoveryCode.updateMany({ where: { userId: driver.userId, consumedAt: null }, data: { consumedAt: new Date() } }),
-      prisma.driverRecoveryCode.create({ data: { userId: driver.userId, codeHash: hashDriverToken(rawCode), issuedBy: req.admin.id, expiresAt: new Date(Date.now() + RECOVERY_TTL_MS) } }),
-      prisma.driverAuthAuditLog.create({ data: { userId: driver.userId, actorId: req.admin.id, actorRole: "ADMIN", action: "RECOVERY_CODE_ISSUED" } }),
+      prisma.driverRecoveryCode.create({ data: { userId: driver.userId, codeHash: hashDriverToken(rawCode), issuedBy: String(req.admin.id), expiresAt: new Date(Date.now() + RECOVERY_TTL_MS) } }),
+      prisma.driverAuthAuditLog.create({ data: { userId: driver.userId, actorId: String(req.admin.id), actorRole: "ADMIN", action: "RECOVERY_CODE_ISSUED" } }),
     ]);
     return res.json({ success: true, code, expires_at: new Date(Date.now() + RECOVERY_TTL_MS).toISOString() });
   } catch (error) { console.error("Issue driver recovery code failed:", error?.code || error?.name); return res.status(500).json({ success: false, message: "Không thể cấp mã khôi phục." }); }
@@ -273,7 +273,7 @@ router.post("/admin/drivers/:id/revoke-sessions", requireAdmin, async (req, res)
     const sessions = await prisma.driverSession.findMany({ where: { userId: driver.userId, revokedAt: null }, select: { id: true } });
     const result = await prisma.$transaction([
       prisma.driverSession.updateMany({ where: { userId: driver.userId, revokedAt: null }, data: { revokedAt: new Date() } }),
-      prisma.driverAuthAuditLog.create({ data: { userId: driver.userId, actorId: req.admin.id, actorRole: "ADMIN", action: "SESSIONS_REVOKED" } }),
+      prisma.driverAuthAuditLog.create({ data: { userId: driver.userId, actorId: String(req.admin.id), actorRole: "ADMIN", action: "SESSIONS_REVOKED" } }),
     ]);
     disconnectDriverSessions(req, sessions.map((item) => item.id));
     return res.json({ success: true, revoked: result[0].count });
