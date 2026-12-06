@@ -339,7 +339,55 @@ const VUNG_TAU_PHOTOS = [
   }
 ];
 
-function VungTauPhoto({ photo, hero = false }) {
+const DA_LAT_PHOTOS = [
+  {
+    name: "Hồ Xuân Hương",
+    alt: "Phong cảnh Hồ Xuân Hương ở trung tâm Đà Lạt",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Da_Lat_-_Xuan_Huong_Lake.jpg/960px-Da_Lat_-_Xuan_Huong_Lake.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Da_Lat_-_Xuan_Huong_Lake.jpg",
+    author: "P. Hughes",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    note: "Dạo quanh hồ, nghỉ tại khu vực trung tâm hoặc ghé chợ. Chọn đúng khách sạn và điểm gặp xe."
+  },
+  {
+    name: "Ga Đà Lạt",
+    alt: "Kiến trúc ga Đà Lạt",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Da_Lat_-_Train_Station.jpg/960px-Da_Lat_-_Train_Station.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Da_Lat_-_Train_Station.jpg",
+    author: "P. Hughes",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    note: "Tham quan công trình kiến trúc đặc trưng. Nếu muốn đi tàu tới Trại Mát, kiểm tra lịch vận hành trước."
+  },
+  {
+    name: "Thác Datanla",
+    alt: "Thác Datanla giữa rừng ở Đà Lạt",
+    src: "https://upload.wikimedia.org/wikipedia/commons/d/da/Datanla_falls.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Datanla_falls.jpg",
+    author: "Mai Trung Dung",
+    license: "Public domain",
+    licenseUrl: "https://commons.wikimedia.org/wiki/File:Datanla_falls.jpg",
+    note: "Điểm tham quan thiên nhiên. Dự phòng thời gian đi bộ và kiểm tra điều kiện tham quan phù hợp với cả nhóm."
+  }
+];
+
+const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-vung-tau": {
+    name: "Vũng Tàu",
+    photos: VUNG_TAU_PHOTOS,
+    hero: VUNG_TAU_PHOTOS[1],
+    tourismUrl: "https://vietnam.travel/things-to-do/vung-tau-mediterranean-getaway-east-sea/"
+  },
+  "thue-xe-tphcm-di-da-lat": {
+    name: "Đà Lạt",
+    photos: DA_LAT_PHOTOS,
+    hero: DA_LAT_PHOTOS[0],
+    tourismUrl: "https://vietnam.travel/place-to-go/south-central-coast-central-highlands/dalat/"
+  }
+};
+
+function DestinationPhoto({ photo, hero = false }) {
   return (
     <Box component="figure" sx={{ m: 0, overflow: "hidden", borderRadius: 3, bgcolor: "#f1f5f9" }}>
       <Box component="img"
@@ -358,14 +406,14 @@ function VungTauPhoto({ photo, hero = false }) {
   );
 }
 
-function VungTauTravelGuide() {
+function DestinationTravelGuide({ guide }) {
   return (
     <section style={styles.card}>
-      <h2 style={styles.sectionTitle}>Khám phá Vũng Tàu theo hành trình của bạn</h2>
+      <h2 style={styles.sectionTitle}>Khám phá {guide.name} theo hành trình của bạn</h2>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }, gap: 2 }}>
-        {VUNG_TAU_PHOTOS.map((photo) => (
+        {guide.photos.map((photo) => (
           <Box key={photo.name} sx={{ border: "1px solid #e2e8f0", borderRadius: 3, overflow: "hidden" }}>
-            <VungTauPhoto photo={photo} />
+            <DestinationPhoto photo={photo} />
             <Box sx={{ p: 2 }}>
               <Typography component="h3" fontWeight={800} sx={{ mb: 1 }}>{photo.name}</Typography>
               <p style={styles.text}>{photo.note}</p>
@@ -375,8 +423,8 @@ function VungTauTravelGuide() {
       </Box>
       <p style={{ ...styles.text, marginTop: 16 }}>
         Tham khảo thêm{" "}
-        <a href="https://vietnam.travel/things-to-do/vung-tau-mediterranean-getaway-east-sea/" target="_blank" rel="noopener noreferrer">
-          hướng dẫn Vũng Tàu của Cổng thông tin du lịch Việt Nam
+        <a href={guide.tourismUrl} target="_blank" rel="noopener noreferrer">
+          hướng dẫn {guide.name} của Cổng thông tin du lịch Việt Nam
         </a>.
       </p>
     </section>
@@ -398,7 +446,7 @@ export default function SeoRoutePage({ routeKey }) {
   const requestedPath = routeKey || seoPath;
   const route = remoteRoute;
   const editorial = route?.editorial;
-  const isVungTauLanding = route?.path === "thue-xe-tphcm-di-vung-tau";
+  const destinationGuide = DESTINATION_GUIDES[route?.path];
 
   useEffect(() => {
     if (!requestedPath) {
@@ -619,8 +667,8 @@ export default function SeoRoutePage({ routeKey }) {
       {/* ===================================================== */}
 
       <section style={styles.hero}>
-        {isVungTauLanding && (
-          <Box sx={{ mb: 3 }}><VungTauPhoto photo={VUNG_TAU_PHOTOS[1]} hero /></Box>
+        {destinationGuide && (
+          <Box sx={{ mb: 3 }}><DestinationPhoto photo={destinationGuide.hero} hero /></Box>
         )}
         <p style={styles.badge}>GoViet247 • Xe riêng đi tỉnh</p>
 
@@ -649,7 +697,7 @@ export default function SeoRoutePage({ routeKey }) {
 
         <Box sx={styles.routeSearchBox}>
           <Typography sx={styles.routeSearchTitle}>Bạn muốn đi đâu?</Typography>
-          {isVungTauLanding && (
+          {destinationGuide && (
             <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
               {["Xe riêng 5 chỗ", "Xe riêng 7 chỗ", "Xe riêng 16 chỗ"].map((label) => (
                 <Box key={label} sx={{ bgcolor: "#fff7ed", border: "1px solid #fed7aa", color: "#9a3412", px: 1.5, py: 0.75, borderRadius: 2, fontSize: 14, fontWeight: 700 }}>
@@ -764,7 +812,7 @@ export default function SeoRoutePage({ routeKey }) {
         </div>
       </section>
 
-      {isVungTauLanding && <VungTauTravelGuide />}
+      {destinationGuide && <DestinationTravelGuide guide={destinationGuide} />}
 
       {editorial ? (
         <>

@@ -12,6 +12,65 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-da-lat": {
+    title: "Thuê xe TP.HCM đi Đà Lạt | Xe riêng 5, 7, 16 chỗ",
+    description: "Đặt xe riêng TP.HCM đi Đà Lạt, đón tận nơi, xem giá trước khi đặt. Chọn xe 5, 7, 16 chỗ và lịch một chiều hoặc khứ hồi theo nhu cầu.",
+    h1: "Thuê xe riêng TP.HCM đi Đà Lạt",
+    intro: [
+      "Lên Đà Lạt nghỉ dưỡng, đi công tác hay đưa gia đình về thăm người thân? GoViet247 giúp bạn chọn điểm đón tại TP.HCM, điểm trả tại khách sạn, homestay hoặc nhà riêng ở Đà Lạt.",
+      "Xe riêng, không ghép khách, biết giá trước khi đặt, không đặt cọc và thanh toán sau khi hoàn thành chuyến. Bạn chủ động chọn lịch và các điểm đến cần ghé."
+    ],
+    sections: [
+      {
+        heading: "Chuẩn bị cho hành trình từ TP.HCM lên Đà Lạt",
+        paragraphs: [
+          "Đà Lạt ở cách TP.HCM khoảng 300 km theo thông tin giới thiệu của tỉnh Lâm Đồng. Quãng đường chạy xe và thời gian dự kiến được tính theo địa chỉ cụ thể bạn chọn trên bản đồ GoViet247.",
+          "Đây là hành trình đường dài lên cao nguyên. Nên dự trù phần lớn một ngày cho chiều đi, tính cả giờ đón khách, nghỉ dọc đường, giao thông và đoạn đường đèo. Nếu có giờ nhận phòng hoặc cuộc hẹn, hãy chọn giờ xuất phát đủ sớm."
+        ],
+        items: [
+          "Chuẩn bị áo khoác nhẹ, nước uống và đồ dùng cá nhân dễ lấy khi dừng nghỉ.",
+          "Nếu đi với trẻ nhỏ, người lớn tuổi hoặc người dễ say xe, trao đổi nhu cầu dừng nghỉ với tài xế.",
+          "Homestay ở sườn đồi hoặc hẻm dốc: xác nhận trước điểm gặp và khả năng xe tiếp cận."
+        ]
+      },
+      {
+        heading: "Cách xem giá xe TP.HCM đi Đà Lạt",
+        paragraphs: [
+          "Giá tính theo địa chỉ đón trả, quãng đường, loại xe, ngày giờ, các điểm ghé và lựa chọn một chiều hoặc khứ hồi. Chuyến dài ngày có thể phát sinh chi phí chờ hoặc qua đêm theo thông tin đặt chuyến.",
+          "Nếu chỉ cần xe đưa đến nơi lưu trú, hãy chọn một chiều. Nếu muốn xe phục vụ cả lịch đi và về, nhập lịch khứ hồi và trao đổi các điểm tham quan cần ghé để làm rõ phạm vi phục vụ trước khi xác nhận."
+        ]
+      },
+      {
+        heading: "Chọn xe 5, 7 hay 16 chỗ",
+        items: [
+          "Xe 5 chỗ: phù hợp cặp đôi hoặc nhóm nhỏ mang ít vali.",
+          "Xe 7 chỗ: cân nhắc khi đi gia đình hoặc cần thêm không gian cho hành lý nhiều ngày.",
+          "Xe 16 chỗ: dành cho nhóm đông, chuyến công ty hoặc đoàn du lịch. Kiểm tra số người, vali và đường vào chỗ lưu trú với hỗ trợ."
+        ]
+      },
+      {
+        heading: "Gợi ý lịch nghỉ dưỡng Đà Lạt 3 ngày 2 đêm",
+        items: [
+          "Ngày 1: xuất phát từ TP.HCM, dừng nghỉ dọc đường khi cần, nhận phòng và dạo Hồ Xuân Hương nếu còn thời gian.",
+          "Ngày 2: tham quan ga Đà Lạt, khu vực trung tâm hoặc thác Datanla tùy sở thích. Kiểm tra giờ mở cửa và dự trù thời gian di chuyển.",
+          "Ngày 3: trả phòng, chuẩn bị hành lý và khởi hành về TP.HCM đủ sớm. Chốt giờ đón chiều về trước chuyến."
+        ]
+      }
+    ],
+    faqs: [
+      { question: "Đi từ TP.HCM lên Đà Lạt mất bao lâu?", answer: "Thời gian tùy địa chỉ, lộ trình, giao thông và các lần nghỉ. Nhập điểm đón trả trên GoViet247 để xem thời gian dự kiến theo bản đồ và dự phòng thêm cho chuyến dài." },
+      { question: "Ở Đà Lạt vài ngày rồi về có nên chọn khứ hồi?", answer: "Nếu đã biết ngày giờ về, bạn có thể xem giá khứ hồi. Nếu lịch chưa chắc chắn, đặt một chiều rồi đặt chuyến về khi có kế hoạch." },
+      { question: "Có thể ghé các điểm du lịch trên đường không?", answer: "Hãy khai báo các điểm đến cần ghé trước khi xem giá hoặc trao đổi với hỗ trợ nếu lịch trình chưa rõ. Giá và thời gian phụ thuộc hành trình thực tế." },
+      { question: "Xe có vào tận homestay trên đồi không?", answer: "Chọn đúng địa chỉ hoặc ghim vị trí. Với hẻm hẹp, dốc hoặc khó quay đầu, thống nhất điểm gặp phù hợp loại xe trước chuyến." },
+      { question: "Có cần đặt cọc khi thuê xe đi Đà Lạt?", answer: "GoViet247 áp dụng không đặt cọc, thanh toán sau khi hoàn thành chuyến. Xem báo giá trước khi xác nhận." }
+    ],
+    links: [
+      { path: "/da-lat", label: "Các tuyến xe đi Đà Lạt" },
+      { path: "/da-lat-di-sai-gon", label: "Đà Lạt về Sài Gòn" },
+      { path: "/thue-xe-tu-ga-sai-gon-di-da-lat", label: "Xe từ ga Sài Gòn đi Đà Lạt" }
+    ],
+    cta: "Nhập địa chỉ đón ở TP.HCM, nơi lưu trú tại Đà Lạt và lịch đi để xem giá."
+  },
   "thue-xe-tphcm-di-vung-tau": {
     title: "Thuê xe TP.HCM đi Vũng Tàu | Xe riêng 5, 7, 16 chỗ",
     description: "Đặt xe riêng từ trung tâm TP.HCM đi Vũng Tàu cùng GoViet247. Xem giá theo địa chỉ, chọn xe 5, 7 hoặc 16 chỗ, đi một chiều hoặc khứ hồi.",
