@@ -12,6 +12,59 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-vung-tau": {
+    title: "Thuê xe TP.HCM đi Vũng Tàu | Xe riêng 5, 7, 16 chỗ",
+    description: "Đặt xe riêng từ trung tâm TP.HCM đi Vũng Tàu cùng GoViet247. Xem giá theo địa chỉ, chọn xe 5, 7 hoặc 16 chỗ, đi một chiều hoặc khứ hồi.",
+    h1: "Thuê xe riêng TP.HCM đi Vũng Tàu",
+    intro: [
+      "Đi biển cuối tuần, nghỉ dưỡng cùng gia đình hoặc công tác tại Vũng Tàu? Chọn xe riêng đón tại nhà, khách sạn hoặc văn phòng ở TP.HCM và trả tại địa chỉ bạn muốn.",
+      "Xe riêng, không ghép khách. Xem giá trước khi đặt, không đặt cọc và thanh toán sau khi hoàn thành chuyến."
+    ],
+    sections: [
+      {
+        heading: "Từ trung tâm TP.HCM đến Vũng Tàu",
+        paragraphs: [
+          "Cổng thông tin du lịch Việt Nam giới thiệu Vũng Tàu cách TP.HCM khoảng 100 km. Từ khu vực trung tâm thành phố, bạn có thể dự trù khoảng 2–3 giờ di chuyển bằng ô tô; thời gian thực tế còn tùy điểm đón, giao thông và các điểm dừng.",
+          "Vào cuối tuần hoặc dịp lễ, nên dự phòng thời gian đến khách sạn. Chọn địa chỉ đón trả cụ thể trên GoViet247 để xem quãng đường và thời gian dự kiến theo bản đồ."
+        ]
+      },
+      {
+        heading: "Giá thuê xe đi Vũng Tàu",
+        paragraphs: [
+          "Báo giá dựa trên quãng đường, loại xe, địa chỉ đón trả, ngày giờ và chiều đi. Với hành trình khứ hồi, thời gian chờ hoặc qua đêm cũng có thể ảnh hưởng đến giá.",
+          "Nhấn Xem giá chuyến đi ở đầu trang, chọn địa chỉ chính xác và loại xe để so sánh báo giá trước khi xác nhận đặt chuyến."
+        ]
+      },
+      {
+        heading: "Chọn xe theo số người và hành lý",
+        items: [
+          "Xe 5 chỗ: thích hợp cho cặp đôi hoặc gia đình nhỏ mang ít hành lý.",
+          "Xe 7 chỗ: phù hợp gia đình hoặc nhóm bạn cần thêm chỗ ngồi và không gian cho vali.",
+          "Xe 16 chỗ: lựa chọn cho đoàn đông người, chuyến công ty hoặc nhóm du lịch. Trao đổi trước về số hành khách và hành lý."
+        ]
+      },
+      {
+        heading: "Lịch trình gợi ý khi đi Vũng Tàu",
+        items: [
+          "Đi trong ngày: xuất phát buổi sáng, ghé Bãi Sau, ăn trưa và dạo Bãi Trước rồi quay về TP.HCM. Nhập giờ về dự kiến khi chọn khứ hồi.",
+          "Nghỉ dưỡng hai ngày: đặt chuyến đến khách sạn, chọn chiều về riêng nếu chưa biết giờ check-out hoặc chọn khứ hồi khi lịch đã chắc chắn.",
+          "Đi cùng trẻ nhỏ hoặc người lớn tuổi: dự phòng các lần dừng nghỉ, chốt số vali và điểm gặp xe thuận tiện."
+        ]
+      }
+    ],
+    faqs: [
+      { question: "Có đón tại nhà ở TP.HCM không?", answer: "Bạn có thể nhập địa chỉ nhà, khách sạn hoặc văn phòng. Nếu hẻm nhỏ không thuận tiện cho xe, hãy thống nhất điểm gặp với hỗ trợ." },
+      { question: "Có thể trả khách tại Bãi Sau hoặc Bãi Trước không?", answer: "Có thể chọn địa chỉ cụ thể của khách sạn, nhà hàng hoặc điểm hẹn gần bãi biển để hệ thống tính giá theo đúng điểm trả." },
+      { question: "Đi Vũng Tàu hai ngày một đêm nên đặt thế nào?", answer: "Nếu biết lịch về, chọn khứ hồi và nhập giờ quay về. Nếu chưa chốt lịch, có thể đặt một chiều rồi đặt chuyến về sau." },
+      { question: "Có cần đặt cọc không?", answer: "GoViet247 áp dụng hình thức không đặt cọc, thanh toán sau khi hoàn thành chuyến. Bạn xem thông tin giá trước khi xác nhận." }
+    ],
+    links: [
+      { path: "/vung-tau", label: "Xem thêm các tuyến xe đi Vũng Tàu" },
+      { path: "/thue-xe-tu-quan-1-di-vung-tau", label: "Đón tại khu vực Quận 1 đi Vũng Tàu" },
+      { path: "/xe-tu-nha-ga-t3-di-vung-tau", label: "Từ nhà ga T3 đi Vũng Tàu" }
+    ],
+    cta: "Chọn điểm đón, nơi trả tại Vũng Tàu và thời gian đi để xem giá cho chuyến của bạn."
+  },
   "bien-hoa-di-bu-dop": {
     title: "Biên Hòa đi Bù Đốp: đặt xe riêng, xem giá theo chuyến",
     description: "Đặt xe riêng Biên Hòa đi Bù Đốp cùng GoViet247. Chọn điểm đón trả, xe 5/7/16 chỗ và lịch một chiều hoặc khứ hồi để xem giá theo hành trình của bạn.",

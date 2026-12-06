@@ -306,6 +306,83 @@ function getSmartHubLinks(route) {
   ).slice(0, 6);
 }
 
+const VUNG_TAU_PHOTOS = [
+  {
+    name: "Bãi Sau",
+    alt: "Bãi Sau Vũng Tàu nhìn về phía Hòn Bà",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%E1%BA%A2nh_%C4%91%E1%BA%B9p_V%C5%A9ng_T%C3%A0u_-_Bi%E1%BB%83n_b%C3%A3i_sau_-_G%E1%BA%A7n_H%C3%B2n_B%C3%A0.jpg/960px-%E1%BA%A2nh_%C4%91%E1%BA%B9p_V%C5%A9ng_T%C3%A0u_-_Bi%E1%BB%83n_b%C3%A3i_sau_-_G%E1%BA%A7n_H%C3%B2n_B%C3%A0.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Ảnh_đẹp_Vũng_Tàu_-_Biển_bãi_sau_-_Gần_Hòn_Bà.jpg",
+    author: "Willyvu",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    note: "Phù hợp nghỉ biển và lưu trú gần đường Thùy Vân. Chọn địa chỉ khách sạn cụ thể khi đặt xe."
+  },
+  {
+    name: "Bãi Trước",
+    alt: "Bờ biển Bãi Trước Vũng Tàu nhìn từ Núi Lớn",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Bai_Truoc_Vung_Tau.jpg/960px-Bai_Truoc_Vung_Tau.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Bai_Truoc_Vung_Tau.jpg",
+    author: "NDTK08",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    note: "Dạo biển, ngắm hoàng hôn và ghé trung tâm. Chốt điểm gặp thuận tiện nếu hẹn xe ở khu vực đông người."
+  },
+  {
+    name: "Tượng Chúa Kitô",
+    alt: "Tượng Chúa Kitô tại Vũng Tàu",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Statue_of_Jesus_in_Vungtau.jpg/960px-Statue_of_Jesus_in_Vungtau.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Statue_of_Jesus_in_Vungtau.jpg",
+    author: "Genghiskhanviet",
+    license: "Public domain",
+    licenseUrl: "https://commons.wikimedia.org/wiki/File:Statue_of_Jesus_in_Vungtau.jpg",
+    note: "Điểm tham quan trên Núi Nhỏ. Nếu muốn ghé trong hành trình, thêm điểm đến trước khi xem giá."
+  }
+];
+
+function VungTauPhoto({ photo, hero = false }) {
+  return (
+    <Box component="figure" sx={{ m: 0, overflow: "hidden", borderRadius: 3, bgcolor: "#f1f5f9" }}>
+      <Box component="img"
+        src={photo.src}
+        alt={photo.alt}
+        loading={hero ? "eager" : "lazy"}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        sx={{ width: "100%", display: "block", aspectRatio: hero ? { xs: "4/3", md: "16/7" } : "4/3", objectFit: "cover" }}
+      />
+      <Box component="figcaption" sx={{ p: 1.5, fontSize: 12, color: "#475569" }}>
+        {hero ? photo.alt : photo.name} · <a href={photo.source}>{photo.author}</a> ·{" "}
+        <a href={photo.licenseUrl}>{photo.license}</a> · Ảnh tư liệu
+      </Box>
+    </Box>
+  );
+}
+
+function VungTauTravelGuide() {
+  return (
+    <section style={styles.card}>
+      <h2 style={styles.sectionTitle}>Khám phá Vũng Tàu theo hành trình của bạn</h2>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }, gap: 2 }}>
+        {VUNG_TAU_PHOTOS.map((photo) => (
+          <Box key={photo.name} sx={{ border: "1px solid #e2e8f0", borderRadius: 3, overflow: "hidden" }}>
+            <VungTauPhoto photo={photo} />
+            <Box sx={{ p: 2 }}>
+              <Typography component="h3" fontWeight={800} sx={{ mb: 1 }}>{photo.name}</Typography>
+              <p style={styles.text}>{photo.note}</p>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <p style={{ ...styles.text, marginTop: 16 }}>
+        Tham khảo thêm{" "}
+        <a href="https://vietnam.travel/things-to-do/vung-tau-mediterranean-getaway-east-sea/" target="_blank" rel="noopener noreferrer">
+          hướng dẫn Vũng Tàu của Cổng thông tin du lịch Việt Nam
+        </a>.
+      </p>
+    </section>
+  );
+}
+
 export default function SeoRoutePage({ routeKey }) {
   const navigate = useNavigate();
   const { seoPath } = useParams();
@@ -321,6 +398,7 @@ export default function SeoRoutePage({ routeKey }) {
   const requestedPath = routeKey || seoPath;
   const route = remoteRoute;
   const editorial = route?.editorial;
+  const isVungTauLanding = route?.path === "thue-xe-tphcm-di-vung-tau";
 
   useEffect(() => {
     if (!requestedPath) {
@@ -541,6 +619,9 @@ export default function SeoRoutePage({ routeKey }) {
       {/* ===================================================== */}
 
       <section style={styles.hero}>
+        {isVungTauLanding && (
+          <Box sx={{ mb: 3 }}><VungTauPhoto photo={VUNG_TAU_PHOTOS[1]} hero /></Box>
+        )}
         <p style={styles.badge}>GoViet247 • Xe riêng đi tỉnh</p>
 
         <h1 style={styles.title}>{editorial?.h1 || route.title}</h1>
@@ -568,6 +649,15 @@ export default function SeoRoutePage({ routeKey }) {
 
         <Box sx={styles.routeSearchBox}>
           <Typography sx={styles.routeSearchTitle}>Bạn muốn đi đâu?</Typography>
+          {isVungTauLanding && (
+            <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
+              {["Xe riêng 5 chỗ", "Xe riêng 7 chỗ", "Xe riêng 16 chỗ"].map((label) => (
+                <Box key={label} sx={{ bgcolor: "#fff7ed", border: "1px solid #fed7aa", color: "#9a3412", px: 1.5, py: 0.75, borderRadius: 2, fontSize: 14, fontWeight: 700 }}>
+                  {label}
+                </Box>
+              ))}
+            </Stack>
+          )}
 
           <Stack
             direction={{
@@ -673,6 +763,8 @@ export default function SeoRoutePage({ routeKey }) {
           </div>
         </div>
       </section>
+
+      {isVungTauLanding && <VungTauTravelGuide />}
 
       {editorial ? (
         <>
