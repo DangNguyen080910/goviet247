@@ -1,4 +1,4 @@
-import {chatMessageAlertsAdmin} from '../shared/chatAlerts.js';
+import {chatMessageAlertsAdmin, AUTO_ADMIN_ACCEPTANCE_SENDER, isAutoAdminAcceptanceMessage} from '../shared/chatAlerts.js';
 import { chatMessageInCurrentHistory } from '../shared/chatAssignmentHistory.js';
 import { CHAT_ACTIVE_STATUSES, isRiderChatEnded } from '../shared/tripChat.js';
 import { chatAudienceVisible } from '../shared/tripChatVisibility.js';
@@ -16,6 +16,7 @@ function driverAcceptanceText(contact) {
 }
 
 export const ACCEPTANCE_CHAT_TEXT = {
+  ADMIN_REMINDER: 'Anh liên hệ khách nha anh với nhớ gửi định vị và hình ảnh khi đón trả khách ở đây luôn nha anh',
   RIDER: 'Tài xế đã nhận chuyến và sẽ sớm liên hệ với bạn. Bạn cũng có thể liên hệ tài xế tại đây.',
   PARTNER: 'Tài xế đã nhận chuyến của công ty và sẽ sớm liên hệ điều phối viên phụ trách. Điều phối viên cũng có thể liên hệ tài xế tại đây.',
   DRIVER_RIDER: driverAcceptanceText('Gọi khách ngay sau khi nhận chuyến, chậm nhất trong 15 phút. Giới thiệu là tài xế GoViet247, xác nhận giờ và điểm đón, trao đổi lịch sự.'),
@@ -23,7 +24,7 @@ export const ACCEPTANCE_CHAT_TEXT = {
 };
 
 // Called only inside the successful acceptance transaction, while the trip row is locked.
-// Stable keys make retries idempotent; a subsequent acceptance gets its own pair of notices.
+// Stable keys make retries idempotent; a subsequent acceptance gets its own notices.
 export async function createAcceptanceChatNotices(tx, trip) {
   if (!trip.driverId || !trip.acceptedAt || trip.status !== 'ACCEPTED') throw new Error('Chuyến chưa được nhận thành công.');
   const acceptedAt = new Date(trip.acceptedAt);
@@ -36,11 +37,25 @@ export async function createAcceptanceChatNotices(tx, trip) {
     { ...common, clientId: `${key}_${audience}`, audience, text: ACCEPTANCE_CHAT_TEXT[audience] },
     { ...common, clientId: `${key}_DRIVER`, audience: 'DRIVER', recipientId: trip.driverId,
       text: ACCEPTANCE_CHAT_TEXT[trip.partnerCompanyId ? 'DRIVER_PARTNER' : 'DRIVER_RIDER'] },
+    // Direct customer trips only. Partner drivers must contact dispatch instead.
+    ...(!trip.partnerCompanyId ? [{
+      ...common, senderId: AUTO_ADMIN_ACCEPTANCE_SENDER, senderRole: 'ADMIN',
+      senderLabel: 'Hỗ trợ GoViet247 · Admin', clientId: `${key}_ADMIN_REMINDER`,
+      audience: 'ALL', text: ACCEPTANCE_CHAT_TEXT.ADMIN_REMINDER,
+      historyAt: acceptedAt, createdAt: new Date(acceptedAt.getTime() + 1),
+    }] : []),
   ], skipDuplicates: true });
 }
 
 // Resolve recipients before looking up devices: private notices never notify the opposite side.
 export async function chatPushRecipientIds(db, trip, message) {
+  if (isAutoAdminAcceptanceMessage(message)) {
+    // Never notify a replacement driver or a closed/returned trip from a stale reminder.
+    if (trip.partnerCompanyId || !trip.driverId || !CHAT_ACTIVE_STATUSES.includes(trip.status) ||
+      !trip.acceptedAt || new Date(message.historyAt ?? message.createdAt).getTime() !== new Date(trip.acceptedAt).getTime()) return [];
+    const riders = await getTripRiderRecipientUserIds(db, trip);
+    return [...new Set([...riders, trip.driverId])];
+  }
   if (message.senderRole === 'SYSTEM' && message.clientId?.startsWith('accept_') &&
     (!trip.driverId || !CHAT_ACTIVE_STATUSES.includes(trip.status) || !trip.acceptedAt ||
       new Date(message.createdAt).getTime() !== new Date(trip.acceptedAt).getTime())) return [];

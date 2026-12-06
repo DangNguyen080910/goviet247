@@ -1,4 +1,6 @@
 import {test} from 'node:test';
+import {chatMessageAlertsAdmin,chatAlertMessageWhere} from '../apps/api/src/shared/chatAlerts.js';
+import {chatMessageInCurrentHistory} from '../apps/api/src/shared/chatAssignmentHistory.js';
 import assert from 'node:assert/strict';
 import {createAcceptanceChatNotices,chatPushRecipientIds,ACCEPTANCE_CHAT_TEXT} from '../apps/api/src/services/tripAcceptanceChat.js';
 import {chatAudienceVisible,chatAudienceWhere,chatAudienceLabel} from '../apps/api/src/shared/tripChatVisibility.js';
@@ -12,9 +14,9 @@ function storage(){
   for(const m of data){const key=[m.tripId,m.senderId,m.clientId].join('/');if(!rows.has(key)){rows.set(key,m);count++;}}return {count};
  }}}};
 }
-test('acceptance creates one private rider notice and one notice bound to the accepting driver',async()=>{
+test('acceptance creates private notices and a shared Admin reminder',async()=>{
  const {rows,tx}=storage();await createAcceptanceChatNotices(tx,trip);
- const messages=[...rows.values()];assert.equal(messages.length,2);
+ const messages=[...rows.values()];assert.equal(messages.length,3);
  const rider=messages.find(m=>m.audience==='RIDER'),driver=messages.find(m=>m.audience==='DRIVER');
  assert.equal(rider.text,ACCEPTANCE_CHAT_TEXT.RIDER);assert.equal(driver.text,ACCEPTANCE_CHAT_TEXT.DRIVER_RIDER);
  assert.equal(driver.recipientId,'driver1');assert.equal(rider.kind,'TEXT');assert.equal(rider.senderRole,'SYSTEM');
@@ -24,12 +26,12 @@ test('partner acceptance addresses dispatchers and tells the driver to contact d
  const {rows,tx}=storage();await createAcceptanceChatNotices(tx,{...trip,partnerCompanyId:'company1'});
  const messages=[...rows.values()];assert.equal(messages.find(m=>m.audience==='PARTNER').text,ACCEPTANCE_CHAT_TEXT.PARTNER);
  assert.equal(messages.find(m=>m.audience==='DRIVER').text,ACCEPTANCE_CHAT_TEXT.DRIVER_PARTNER);
- assert.equal(messages.some(m=>m.audience==='RIDER'),false);
+ assert.equal(messages.some(m=>m.audience==='RIDER' || m.senderRole==='ADMIN'),false);
 });
-test('acceptance retry is idempotent; a later acceptance creates a fresh pair',async()=>{
- const {rows,tx}=storage();await createAcceptanceChatNotices(tx,trip);await createAcceptanceChatNotices(tx,trip);assert.equal(rows.size,2);
+test('acceptance retry is idempotent; a later acceptance creates fresh notices',async()=>{
+ const {rows,tx}=storage();await createAcceptanceChatNotices(tx,trip);await createAcceptanceChatNotices(tx,trip);assert.equal(rows.size,3);
  await createAcceptanceChatNotices(tx,{...trip,version:4,acceptedAt:new Date(acceptedAt.getTime()+1000),driverId:'driver2'});
- assert.equal(rows.size,4);assert.equal([...rows.values()].filter(m=>m.recipientId==='driver2').length,1);
+ assert.equal(rows.size,6);assert.equal([...rows.values()].filter(m=>m.recipientId==='driver2').length,1);
 });
 test('failed or unassigned acceptance cannot generate notices',async()=>{
  const {rows,tx}=storage();
@@ -120,4 +122,25 @@ test('system guidance stays visible to Admin but does not push to Admin or Staff
 test('recording-ready notices keep Admin alerts',async()=>{
  const message={senderId:'system-call',senderRole:'SYSTEM',clientId:'record_call1',recordingCallId:'call1',audience:'ADMIN',createdAt:acceptedAt};
  assert.deepEqual(await chatPushRecipientIds(recipientDb(),trip,message),['admin-1']);
+});
+
+test('automatic Admin reminder is shared with customer and accepting driver and notifies both', async()=>{
+ const {rows,tx}=storage();await createAcceptanceChatNotices(tx,trip);
+ const message=[...rows.values()].find(m=>m.senderRole==='ADMIN');
+ assert.equal(message.senderLabel,'Hỗ trợ GoViet247 · Admin');
+ assert.equal(message.text,'Anh liên hệ khách nha anh với nhớ gửi định vị và hình ảnh khi đón trả khách ở đây luôn nha anh');
+ assert.equal(message.audience,'ALL');
+ assert.equal(+message.historyAt,+acceptedAt);
+ assert.ok(+message.createdAt>+acceptedAt);
+ assert.equal(chatMessageAlertsAdmin(message),false);
+ const filter=chatAlertMessageWhere({tripId:trip.id},{role:'ADMIN'});
+ assert.equal(filter.AND[1].NOT.senderId,message.senderId);
+ assert.equal(chatMessageInCurrentHistory({...trip,acceptedAt:new Date(+acceptedAt+10)},{role:'DRIVER'},message),false);
+ assert.equal(chatAudienceVisible(message,{role:'DRIVER',id:'driver1'}),true);
+ assert.equal(chatAudienceVisible(message,{role:'RIDER',id:'rider1'}),true);
+ const db=recipientDb();db.admin_users.findMany=async()=>assert.fail('auto admin message must not alert Admin');
+ assert.deepEqual((await chatPushRecipientIds(db,trip,message)).sort(),['driver1','rider1']);
+ for(const changed of [{...trip,acceptedAt:new Date(acceptedAt.getTime()+10),driverId:'driver2'}, {...trip,status:'CANCELLED'}, {...trip,status:'PENDING',driverId:null}, {...trip,status:'COMPLETED'}]){
+  assert.deepEqual(await chatPushRecipientIds(db,changed,message),[]);
+ }
 });

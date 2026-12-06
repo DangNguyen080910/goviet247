@@ -11,14 +11,21 @@ export function createChatAlertGate(now = Date.now) {
   };
 }
 
+// Server-only identity for automatic Admin reminders, not an actual staff account.
+export const AUTO_ADMIN_ACCEPTANCE_SENDER = 'goviet247-auto-admin';
+export function isAutoAdminAcceptanceMessage(message) {
+  return message?.senderRole === 'ADMIN' && message?.senderId === AUTO_ADMIN_ACCEPTANCE_SENDER &&
+    message?.clientId?.startsWith('accept_');
+}
+
 // Instructional system chat remains readable, but is not an Admin alert.
 // Call summaries/recordings keep their operational notifications.
 export function chatMessageAlertsAdmin(message) {
-  return message?.senderRole !== 'SYSTEM' || message?.senderId === 'system-call' || Boolean(message?.recordingCallId);
+  return !isAutoAdminAcceptanceMessage(message) && (message?.senderRole !== 'SYSTEM' || message?.senderId === 'system-call' || Boolean(message?.recordingCallId));
 }
 export function chatAlertMessageWhere(where, actor) {
   if (!['ADMIN', 'STAFF'].includes(String(actor?.role || '').toUpperCase())) return where;
-  return {AND: [where, {OR: [
+  return {AND: [where, {NOT: {senderRole:'ADMIN', senderId:AUTO_ADMIN_ACCEPTANCE_SENDER, clientId:{startsWith:'accept_'}}}, {OR: [
     {senderRole: {not: 'SYSTEM'}}, {senderId: 'system-call'}, {recordingCallId: {not: null}},
   ]}]};
 }
