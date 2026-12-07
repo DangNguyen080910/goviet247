@@ -12,6 +12,162 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-phan-thiet": {
+    "title": "Thuê xe TP.HCM đi Phan Thiết – Mũi Né | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Phan Thiết, Mũi Né. Đón tận nơi, xem giá trước khi đặt, chọn xe 5, 7, 16 chỗ, một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng TP.HCM đi Phan Thiết – Mũi Né",
+    "intro": [
+      "Đi nghỉ biển cuối tuần, đưa gia đình đến resort Mũi Né hay công tác tại trung tâm Phan Thiết? GoViet247 giúp bạn đặt xe từ nhà, khách sạn hoặc nơi làm việc ở TP.HCM đến đúng địa chỉ cần đến.",
+      "Xe riêng không ghép khách, biết giá trước khi đặt, không cần đặt cọc và thanh toán sau khi hoàn thành chuyến. Chủ động chọn giờ xuất phát và loại xe phù hợp với cả nhóm."
+    ],
+    "sections": [
+      {
+        "heading": "Chọn điểm trả: trung tâm Phan Thiết hay resort Mũi Né?",
+        "paragraphs": [
+          "Trung tâm Phan Thiết phù hợp chuyến công tác, thăm người thân và lưu trú trong phố. Nếu nghỉ biển, nhập tên khách sạn hoặc resort tại Mũi Né thay vì chỉ chọn Phan Thiết. Hai điểm trả có thể cho kết quả giá và thời gian khác nhau.",
+          "Ứng dụng tính quãng đường theo địa chỉ thực tế. Dự phòng thêm thời gian đón người, nghỉ dọc đường và giao thông cuối tuần; nếu có lịch nhận phòng, hãy chọn giờ đi phù hợp."
+        ]
+      },
+      {
+        "heading": "Xem giá xe TP.HCM đi Phan Thiết và Mũi Né",
+        "paragraphs": [
+          "Báo giá dựa trên quãng đường, loại xe, lịch đi, điểm ghé và chiều đi. Chọn chính xác địa chỉ resort để xem giá, thay vì dùng một mức giá chung cho cả khu vực.",
+          "Nếu muốn ghé làng chài hoặc Bàu Trắng trước khi nhận phòng, thêm điểm đến khi tính giá. Với chuyến nhiều ngày, kiểm tra phạm vi phục vụ, thời gian chờ hoặc chi phí qua đêm nếu có trước khi xác nhận."
+        ]
+      },
+      {
+        "heading": "Chọn xe theo số người và hành lý",
+        "items": [
+          "Xe 5 chỗ: phù hợp cặp đôi hoặc gia đình nhỏ với hành lý gọn.",
+          "Xe 7 chỗ: cân nhắc khi mang nhiều vali, đồ biển hoặc đi cùng trẻ nhỏ.",
+          "Xe 16 chỗ: dành cho nhóm đông, công ty hoặc đoàn nghỉ dưỡng; trao đổi trước về khoang hành lý và chỗ đỗ xe tại resort."
+        ]
+      },
+      {
+        "heading": "Gợi ý nghỉ biển 2 ngày 1 đêm",
+        "items": [
+          "Ngày 1: xuất phát từ TP.HCM theo lịch, đến Phan Thiết hoặc Mũi Né nhận phòng và nghỉ biển.",
+          "Ngày 2: cân nhắc làng chài buổi sớm hoặc Bàu Trắng nếu đủ thời gian, sau đó trả phòng và lên xe về.",
+          "Nếu muốn đi nhiều điểm xa nhau, chốt trước cung đường và giờ đón chiều về; không mặc định xe đưa đón một chiều bao gồm xe tham quan."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Đi Mũi Né có cùng giá với trung tâm Phan Thiết không?",
+        "answer": "Không mặc định. Hãy chọn đúng địa chỉ trả để xem báo giá theo hành trình."
+      },
+      {
+        "question": "Đi resort có thể đón tại nhà ở TP.HCM không?",
+        "answer": "Có, nhập địa chỉ nhà hoặc điểm gặp có thể tiếp cận bằng loại xe đã chọn."
+      },
+      {
+        "question": "Có thể ghé Bàu Trắng trên đường đi không?",
+        "answer": "Có thể bổ sung điểm ghé vào hành trình để kiểm tra quãng đường, thời gian và giá trước khi đặt."
+      },
+      {
+        "question": "Nên đặt một chiều hay khứ hồi khi nghỉ biển?",
+        "answer": "Nếu đã chốt ngày giờ về, xem giá khứ hồi và phạm vi phục vụ. Nếu chưa có lịch về, đặt một chiều trước."
+      },
+      {
+        "question": "Có cần đặt cọc không?",
+        "answer": "Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến; xem giá trước khi xác nhận."
+      }
+    ],
+    "links": [
+      {
+        "path": "/phan-thiet-di-san-bay-tan-son-nhat",
+        "label": "Xe Phan Thiết về sân bay Tân Sơn Nhất"
+      },
+      {
+        "path": "/mui-ne-di-san-bay-tan-son-nhat",
+        "label": "Xe Mũi Né về sân bay Tân Sơn Nhất"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-ho-tram",
+        "label": "Xe TP.HCM đi Hồ Tràm"
+      }
+    ],
+    "cta": "Nhập điểm đón tại TP.HCM, địa chỉ khách sạn hoặc resort Phan Thiết – Mũi Né và lịch đi để xem giá."
+  },
+  "thue-xe-tphcm-di-ho-tram": {
+    "title": "Thuê xe TP.HCM đi Hồ Tràm | Xe riêng đưa đón resort 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Hồ Tràm, Hồ Cốc, đưa đón tận resort hoặc villa. Xem giá trước, không ghép khách, không đặt cọc.",
+    "h1": "Thuê xe riêng TP.HCM đi Hồ Tràm",
+    "intro": [
+      "Cuối tuần muốn đưa gia đình đi nghỉ dưỡng ở Hồ Tràm, nghỉ villa cùng bạn bè hay dự sự kiện tại resort? Chọn xe riêng GoViet247 từ địa chỉ ở TP.HCM đến đúng nơi lưu trú, không cần đổi xe dọc đường.",
+      "Chủ động xem giá trước khi đặt, không ghép khách, không đặt cọc và thanh toán sau khi hoàn thành chuyến."
+    ],
+    "sections": [
+      {
+        "heading": "Đưa đón đúng resort, villa tại Hồ Tràm",
+        "paragraphs": [
+          "Khu vực Hồ Tràm thuộc TP.HCM hiện nay (trước đây thuộc Bà Rịa – Vũng Tàu). Khi tìm địa chỉ trên bản đồ, có thể gặp cả tên hành chính cũ và mới; hãy kiểm tra ghim vị trí của resort hoặc villa.",
+          "Nếu ở khu biệt thự có cổng riêng, gửi tên khu, số căn và điểm gặp được phép cho xe vào. Nếu đi họp nhóm hoặc sự kiện, xác nhận sảnh đón và giờ bắt đầu để dự trù thời gian di chuyển."
+        ]
+      },
+      {
+        "heading": "Giá xe đi Hồ Tràm tính như thế nào?",
+        "paragraphs": [
+          "Giá phụ thuộc địa chỉ đón tại TP.HCM, địa chỉ resort, loại xe, lịch đi và các điểm ghé. Hệ thống hiển thị thông tin hành trình để bạn kiểm tra trước khi đặt.",
+          "Nếu lưu trú một đêm, so sánh chuyến một chiều rồi đặt chiều về với chuyến khứ hồi đã chốt giờ. Không mặc định rằng xe chờ tại resort suốt thời gian nghỉ; cần xác nhận thời gian chờ và phạm vi phục vụ khi đặt."
+        ]
+      },
+      {
+        "heading": "Chọn xe cho chuyến nghỉ dưỡng",
+        "items": [
+          "Xe 5 chỗ: phù hợp cặp đôi và gia đình nhỏ ít đồ.",
+          "Xe 7 chỗ: cân nhắc khi mang xe đẩy trẻ em, nhiều túi hành lý hoặc đồ đi biển.",
+          "Xe 16 chỗ: phù hợp nhóm công ty, đoàn bạn bè thuê villa; kiểm tra khả năng xe vào khu lưu trú và số lượng vali."
+        ]
+      },
+      {
+        "heading": "Gợi ý lịch Hồ Tràm – Hồ Cốc cuối tuần",
+        "items": [
+          "Ngày 1: xuất phát theo giờ nhận phòng, nghỉ tại resort và dành thời gian dạo biển.",
+          "Ngày 2: nếu phù hợp, ghé Hồ Cốc hoặc khu vực Bình Châu rồi trở về TP.HCM. Nhập các điểm ghé trước để tính hành trình.",
+          "Nếu chỉ đi trong ngày, chốt giờ về và điểm hẹn xe phù hợp với kế hoạch; kiểm tra điều kiện thời tiết, giờ tham quan trước khi đi."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Có đưa đón tận resort hoặc villa không?",
+        "answer": "Có thể đặt điểm trả tại đúng địa chỉ; nếu đường vào hoặc cổng hạn chế xe, thống nhất điểm gặp phù hợp."
+      },
+      {
+        "question": "Đi Hồ Cốc có cùng giá với Hồ Tràm không?",
+        "answer": "Không mặc định. Chọn đúng địa chỉ cuối để xem quãng đường và báo giá."
+      },
+      {
+        "question": "Xe có chờ ở resort qua đêm không?",
+        "answer": "Không mặc định. Xem lựa chọn khứ hồi và thống nhất phạm vi phục vụ, thời gian chờ trước khi đặt."
+      },
+      {
+        "question": "Có thể ghé Bình Châu rồi về TP.HCM không?",
+        "answer": "Thêm điểm ghé và lịch về vào hành trình để kiểm tra giá theo chuyến."
+      },
+      {
+        "question": "Có phải thanh toán trước khi đi không?",
+        "answer": "Không cần đặt cọc; thanh toán sau khi hoàn thành chuyến và xem giá trước khi xác nhận."
+      }
+    ],
+    "links": [
+      {
+        "path": "/ho-tram-di-sai-gon",
+        "label": "Xe Hồ Tràm về Sài Gòn"
+      },
+      {
+        "path": "/dat-xe-di-carmelina-beach-resort",
+        "label": "Xe đi Carmelina Beach Resort"
+      },
+      {
+        "path": "/xe-dua-don-resort-long-hai",
+        "label": "Xe đưa đón resort Long Hải"
+      }
+    ],
+    "cta": "Chọn địa chỉ đón tại TP.HCM, tên resort hoặc villa Hồ Tràm và lịch nhận/trả phòng để xem giá."
+  },
   "thue-xe-tphcm-di-da-lat": {
     title: "Thuê xe TP.HCM đi Đà Lạt | Xe riêng 5, 7, 16 chỗ",
     description: "Đặt xe riêng TP.HCM đi Đà Lạt, đón tận nơi, xem giá trước khi đặt. Chọn xe 5, 7, 16 chỗ và lịch một chiều hoặc khứ hồi theo nhu cầu.",
