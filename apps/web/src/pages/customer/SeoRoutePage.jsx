@@ -372,7 +372,87 @@ const DA_LAT_PHOTOS = [
   }
 ];
 
+const PHAN_THIET_PHOTOS = [
+  {
+    "name": "Làng chài Mũi Né",
+    "alt": "Toàn cảnh làng chài Mũi Né lúc bình minh",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/M%C5%A9i_N%C3%A9_Fishing_Village.jpg/960px-M%C5%A9i_N%C3%A9_Fishing_Village.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:M%C5%A9i_N%C3%A9_Fishing_Village.jpg",
+    "author": "Woong Deewaa",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Nếu muốn ngắm thuyền cá buổi sớm, đặt giờ đón phù hợp và thống nhất điểm gặp xe."
+  },
+  {
+    "name": "Bàu Trắng",
+    "alt": "Đồi cát trắng ở khu vực Mũi Né",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mui_Ne_-_White_sanddunes.JPG/960px-Mui_Ne_-_White_sanddunes.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Mui_Ne_-_White_sanddunes.JPG",
+    "author": "Chris Blackhead",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Bàu Trắng nằm ngoài khu lưu trú ven biển; thêm điểm này vào hành trình nếu muốn ghé."
+  },
+  {
+    "name": "Biển Mũi Né",
+    "alt": "Bãi biển Mũi Né",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Mui_Ne_beach.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mui_Ne_beach.jpg",
+    "author": "Remi Duvergey",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mui_Ne_beach.jpg",
+    "note": "Chọn đúng tên và địa chỉ khách sạn hoặc resort; các khu lưu trú trải dài ven biển."
+  }
+];
+
+const HO_TRAM_PHOTOS = [
+  {
+    "name": "Biển Hồ Tràm",
+    "alt": "Quang cảnh biển Hồ Tràm tháng 12 năm 2024",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Quang_c%E1%BA%A3nh_bi%E1%BB%83n_H%E1%BB%93_Tr%C3%A0m_211224.jpg/960px-Quang_c%E1%BA%A3nh_bi%E1%BB%83n_H%E1%BB%93_Tr%C3%A0m_211224.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Quang_c%E1%BA%A3nh_bi%E1%BB%83n_H%E1%BB%93_Tr%C3%A0m_211224.jpg",
+    "author": "Xuanphuocle",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": "Phù hợp chuyến nghỉ ngắn ngày. Chọn đúng địa chỉ lưu trú để xe đưa đến nơi."
+  },
+  {
+    "name": "Cầu ngắm biển Hồ Tràm",
+    "alt": "Cầu ngắm biển Hamptons Pier tại Hồ Tràm",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/C%E1%BA%A7u_ng%E1%BA%AFm_bi%E1%BB%83n_H%E1%BB%93_Tr%C3%A0m%2C_Th%C3%A1ng_6-2025.png/960px-C%E1%BA%A7u_ng%E1%BA%AFm_bi%E1%BB%83n_H%E1%BB%93_Tr%C3%A0m%2C_Th%C3%A1ng_6-2025.png",
+    "source": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_ng%E1%BA%AFm_bi%E1%BB%83n_H%E1%BB%93_Tr%C3%A0m%2C_Th%C3%A1ng_6-2025.png",
+    "author": "Hoang1708",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Nếu muốn ghé chụp ảnh, kiểm tra giờ hoạt động và thêm điểm dừng vào hành trình."
+  },
+  {
+    "name": "Biển Hồ Cốc",
+    "alt": "Doi cát và đầm nước ven biển Hồ Cốc",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Doi_c%C3%A1t_ven_bi%E1%BB%83n_H%E1%BB%93_C%E1%BB%91c%2C_th%C3%A1ng_11-2024.png/960px-Doi_c%C3%A1t_ven_bi%E1%BB%83n_H%E1%BB%93_C%E1%BB%91c%2C_th%C3%A1ng_11-2024.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Doi_c%C3%A1t_ven_bi%E1%BB%83n_H%E1%BB%93_C%E1%BB%91c%2C_th%C3%A1ng_11-2024.png",
+    "author": "Hoang1708",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Hồ Cốc là điểm đi chơi lân cận; thống nhất điểm gặp xe và điều kiện tham quan trước khi đi."
+  }
+];
+
 const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-phan-thiet": {
+    name: "Phan Thiết – Mũi Né",
+    photos: PHAN_THIET_PHOTOS,
+    hero: PHAN_THIET_PHOTOS[0],
+    tourismUrl: "https://vietnam.travel/things-to-do/mui-ne-land-sand-dunes-and-water-sports/",
+    tourismLabel: "Cổng thông tin Du lịch Việt Nam"
+  },
+  "thue-xe-tphcm-di-ho-tram": {
+    name: "Hồ Tràm",
+    photos: HO_TRAM_PHOTOS,
+    hero: HO_TRAM_PHOTOS[0],
+    tourismUrl: "https://hello.hochiminhcity.gov.vn/vi/discover/bien-ho-tram-ho-coc",
+    tourismLabel: "Cổng thông tin Du lịch TP.HCM"
+  },
   "thue-xe-tphcm-di-vung-tau": {
     name: "Vũng Tàu",
     photos: VUNG_TAU_PHOTOS,
@@ -424,7 +504,7 @@ function DestinationTravelGuide({ guide }) {
       <p style={{ ...styles.text, marginTop: 16 }}>
         Tham khảo thêm{" "}
         <a href={guide.tourismUrl} target="_blank" rel="noopener noreferrer">
-          hướng dẫn {guide.name} của Cổng thông tin du lịch Việt Nam
+          hướng dẫn {guide.name} của {guide.tourismLabel || "Cổng thông tin du lịch Việt Nam"}
         </a>.
       </p>
     </section>
