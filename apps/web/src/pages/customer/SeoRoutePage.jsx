@@ -438,7 +438,46 @@ const HO_TRAM_PHOTOS = [
   }
 ];
 
+const CAN_THO_PHOTOS = [
+  {
+    "name": "Bến Ninh Kiều",
+    "alt": "Bến Ninh Kiều bên sông Cần Thơ",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Ninh_Kieu_Quay.jpg/960px-Ninh_Kieu_Quay.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ninh_Kieu_Quay.jpg",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Chọn khách sạn hoặc điểm hẹn cụ thể gần bến để xe tiếp cận thuận tiện."
+  },
+  {
+    "name": "Chợ nổi Cái Răng",
+    "alt": "Ghe thuyền ở chợ nổi Cái Răng năm 2018",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Cai_Rang_Floating_Market_1.jpg/960px-Cai_Rang_Floating_Market_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cai_Rang_Floating_Market_1.jpg",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Chọn bến tàu và giờ khởi hành; xe đưa đến bến, không bao gồm dịch vụ thuyền."
+  },
+  {
+    "name": "Cầu đi bộ Ninh Kiều",
+    "alt": "Cầu đi bộ Ninh Kiều tại Cần Thơ",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Ninh_Ki%E1%BB%81u_walking_bridge.jpg/960px-Ninh_Ki%E1%BB%81u_walking_bridge.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ninh_Ki%E1%BB%81u_walking_bridge.jpg",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Dạo bộ ven sông; hẹn tài xế tại vị trí xe được phép dừng."
+  }
+];
+
 const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-can-tho": {
+    name: "Cần Thơ",
+    photos: CAN_THO_PHOTOS,
+    hero: CAN_THO_PHOTOS[0],
+    tourismUrl: "https://vietnam.travel/place-to-go/mekong-delta/can-tho/"
+  },
   "thue-xe-tphcm-di-phan-thiet": {
     name: "Phan Thiết – Mũi Né",
     photos: PHAN_THIET_PHOTOS,

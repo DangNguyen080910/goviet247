@@ -356,15 +356,15 @@ const HUB_CONFIGS = {
 
     badge: "GoViet247 • Xe đưa đón sân bay",
 
-    title: "Xe đưa đón sân bay, đón trả tận nơi 24/7",
+    title: "Xe đưa đón sân bay Tân Sơn Nhất đi tỉnh | Xe riêng 5, 7, 16 chỗ",
 
     description:
-      "Tổng hợp các tuyến xe đưa đón sân bay đi tỉnh và từ các tỉnh về sân bay. Hỗ trợ hành lý, theo dõi lịch trình và đón trả tận nơi.",
+      "Đặt xe riêng đưa đón sân bay Tân Sơn Nhất đi tỉnh và từ các tỉnh về sân bay. Xem giá trước, chọn đúng nhà ga, không ghép khách, không đặt cọc.",
 
     heading: "Danh sách tuyến xe đưa đón sân bay",
 
     intro:
-      "Phù hợp khách đi sân bay Tân Sơn Nhất, Long Thành, Cam Ranh và các sân bay khác. Có xe 5 chỗ, 7 chỗ và 16 chỗ.",
+      "Chọn nhà ga Tân Sơn Nhất theo vé máy bay, địa chỉ đón trả và loại xe phù hợp. Danh sách bên dưới cũng hỗ trợ tìm các tuyến sân bay khác.",
 
     emptyText: "Hiện chưa tìm thấy tuyến xe sân bay phù hợp.",
 
@@ -504,6 +504,112 @@ function getPageNumber(search) {
   }
 
   return requestedPage;
+}
+
+const AIRPORT_PHOTOS = [
+  {
+    "name": "Nhà ga T3",
+    "alt": "Tòa nhà ga T3 Tân Sơn Nhất tháng 1 năm 2025",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Tan_Son_Nhat_Terminal_3_Jan_25%2C_2025.jpg/960px-Tan_Son_Nhat_Terminal_3_Jan_25%2C_2025.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tan_Son_Nhat_Terminal_3_Jan_25%2C_2025.jpg",
+    "author": "Biodin",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Ảnh tư liệu trước khi khai thác; kiểm tra nhà ga trên vé hoặc với hãng bay."
+  },
+  {
+    "name": "Nhà ga quốc tế T2",
+    "alt": "Nhà ga quốc tế T2 Tân Sơn Nhất tháng 8 năm 2026",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tan_Son_Nhat_International_Terminal_%2808.2026%29.jpg/960px-Tan_Son_Nhat_International_Terminal_%2808.2026%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tan_Son_Nhat_International_Terminal_%2808.2026%29.jpg",
+    "author": "Hwi.padam",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Khi đón khách quốc tế, dự phòng thời gian nhập cảnh và nhận hành lý."
+  },
+  {
+    "name": "Sảnh đi nhà ga T3",
+    "alt": "Tầng 3 nhà ga T3 Tân Sơn Nhất năm 2025",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/T%E1%BA%A7ng_3_Nh%C3%A0_Ga_T3_S%C3%A2n_Bay_T%C3%A2n_S%C6%A1n_Nh%E1%BA%A5t.jpg/960px-T%E1%BA%A7ng_3_Nh%C3%A0_Ga_T3_S%C3%A2n_Bay_T%C3%A2n_S%C6%A1n_Nh%E1%BA%A5t.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:T%E1%BA%A7ng_3_Nh%C3%A0_Ga_T3_S%C3%A2n_Bay_T%C3%A2n_S%C6%A1n_Nh%E1%BA%A5t.jpg",
+    "author": "MinhVN123",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Khi ra sân bay, chọn đúng sảnh đi; điểm đón khách đến có thể khác sảnh đi."
+  }
+];
+const AIRPORT_FAQS = [
+  [
+    "Tôi cần chọn T1, T2 hay T3?",
+    "Kiểm tra nhà ga ghi trên vé, ứng dụng hoặc thông báo của hãng bay; chọn đúng nhà ga và chiều đón hoặc trả trên bản đồ."
+  ],
+  [
+    "Máy bay đến trễ thì làm sao?",
+    "Báo hỗ trợ hoặc tài xế sớm khi biết thay đổi; thống nhất giờ đón và kiểm tra điều kiện chờ nếu có."
+  ],
+  [
+    "Đón khách quốc tế nên hẹn giờ nào?",
+    "Dự phòng thời gian làm thủ tục nhập cảnh, nhận hành lý và ra điểm gặp xe. Không mặc định giờ hạ cánh là giờ có thể lên xe."
+  ],
+  [
+    "Có thể đi thẳng từ sân bay về tỉnh không?",
+    "Chọn nhà ga và địa chỉ cuối tại tỉnh để xem tuyến và giá; không cần ghép khách."
+  ],
+  [
+    "Có cần đặt cọc không?",
+    "Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến. Xem giá theo địa chỉ, loại xe và lịch đi trước khi đặt."
+  ]
+];
+
+function AirportTravelGuide() {
+  return (
+    <Box component="section" sx={{ bgcolor: "#fff", border: "1px solid #e2e8f0", borderRadius: 3, p: { xs: 2, md: 3 }, my: 3 }}>
+      <h2 style={styles.sectionTitle}>Hướng dẫn đưa đón sân bay Tân Sơn Nhất</h2>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }, gap: 2 }}>
+        {AIRPORT_PHOTOS.map((photo) => (
+          <Box component="figure" key={photo.name} sx={{ m: 0, border: "1px solid #e2e8f0", borderRadius: 3, overflow: "hidden" }}>
+            <Box component="img" src={photo.src} alt={photo.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+              sx={{ width: "100%", display: "block", aspectRatio: "4/3", objectFit: "cover" }} />
+            <Box component="figcaption" sx={{ p: 1.5, fontSize: 12, color: "#475569" }}>
+              Ảnh tư liệu · <a href={photo.source}>{photo.author}</a> · <a href={photo.licenseUrl}>{photo.license}</a>
+            </Box>
+            <Box sx={{ px: 2, pb: 2 }}>
+              <Typography component="h3" fontWeight={800}>{photo.name}</Typography>
+              <Typography sx={{ mt: 1 }}>{photo.note}</Typography>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <h3>Đặt xe ra sân bay hoặc đón sau chuyến bay</h3>
+      <ul>
+        <li>Ra sân bay: nhập địa chỉ đón, nhà ga trên vé và giờ cần có mặt; dự phòng giao thông và thời gian làm thủ tục.</li>
+        <li>Đón tại sân bay: gửi số chuyến bay, nhà ga, số hành khách và hành lý cho tài xế hoặc hỗ trợ; hẹn điểm gặp tại khu vực xe được phép đón.</li>
+        <li>Nếu đi thẳng về tỉnh, chọn địa chỉ trả cuối cùng; nếu ghé thêm điểm, khai báo trước khi tính giá.</li>
+      </ul>
+      <h3>Xem giá và chọn loại xe</h3>
+      <p>Giá phụ thuộc địa chỉ đón trả, loại xe, lịch đi và điểm ghé. Kiểm tra thời gian chờ nếu chuyến bay thay đổi. Nhập hành trình trên GoViet247 để xem giá trước khi xác nhận.</p>
+      <ul>
+        <li>Xe 5 chỗ: nhóm nhỏ ít hành lý.</li>
+        <li>Xe 7 chỗ: gia đình hoặc khách có nhiều vali, tùy sức chứa thực tế.</li>
+        <li>Xe 16 chỗ: đoàn đông, cần trao đổi trước số người và hành lý.</li>
+      </ul>
+      <h3>Câu hỏi thường gặp</h3>
+      {AIRPORT_FAQS.map(([question, answer]) => (
+        <Box key={question} sx={{ borderTop: "1px solid #e2e8f0", py: 1.5 }}>
+          <Typography component="h4" fontWeight={800}>{question}</Typography>
+          <Typography sx={{ mt: 0.5 }}>{answer}</Typography>
+        </Box>
+      ))}
+      <p>Kiểm tra nhà ga và hướng dẫn hành khách tại <a href="https://airportsgn.com/" target="_blank" rel="noopener noreferrer">website sân bay Tân Sơn Nhất</a>.</p>
+      <h3>Tuyến sân bay đi tỉnh phổ biến</h3>
+      <ul>
+        <li><Link to="/thue-xe-tu-san-bay-tan-son-nhat-di-can-tho">Xe sân bay Tân Sơn Nhất đi Cần Thơ</Link></li>
+        <li><Link to="/xe-tu-nha-ga-t3-di-vung-tau">Xe nhà ga T3 đi Vũng Tàu</Link></li>
+        <li><Link to="/phan-thiet-di-san-bay-tan-son-nhat">Xe Phan Thiết về sân bay Tân Sơn Nhất</Link></li>
+      </ul>
+      <Button component={Link} to="/dat-xe" variant="contained">Xem giá xe sân bay</Button>
+    </Box>
+  );
 }
 
 export default function SeoHubPage({ hubType }) {
@@ -813,6 +919,8 @@ export default function SeoHubPage({ hubType }) {
           </div>
         </div>
       </section>
+
+      {hubType === "airport" && currentPage === 1 && <AirportTravelGuide />}
 
       <nav style={styles.hubNavigation} aria-label="Danh mục tuyến xe">
         <Link

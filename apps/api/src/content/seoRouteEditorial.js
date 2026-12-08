@@ -12,6 +12,84 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-can-tho": {
+    "title": "Thuê xe TP.HCM đi Cần Thơ | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Cần Thơ, đón tận nơi, xem giá trước khi đặt. Đi Ninh Kiều, Cái Răng, công tác hoặc về quê; không đặt cọc.",
+    "h1": "Thuê xe riêng TP.HCM đi Cần Thơ",
+    "intro": [
+      "Đi công tác, về thăm gia đình hay nghỉ cuối tuần ở miền Tây? GoViet247 giúp bạn chọn địa chỉ đón tại TP.HCM và điểm trả tại khách sạn, nhà riêng hoặc văn phòng ở Cần Thơ.",
+      "Xe riêng không ghép khách, xem giá trước khi đặt, không đặt cọc và thanh toán sau khi hoàn thành chuyến. Chọn xe 5, 7 hoặc 16 chỗ theo nhu cầu."
+    ],
+    "sections": [
+      {
+        "heading": "Chọn đúng điểm đến ở Cần Thơ",
+        "paragraphs": [
+          "Nếu nghỉ ở trung tâm, nhập địa chỉ khách sạn gần Bến Ninh Kiều. Nếu đi chợ nổi Cái Răng, chọn bến tàu mà đơn vị tổ chức chuyến tham quan xác nhận; không dùng vị trí giữa sông làm điểm trả xe.",
+          "Phạm vi thành phố Cần Thơ hiện bao gồm cả khu vực Hậu Giang và Sóc Trăng trước đây. Nhập đúng phường, xã hoặc ghim địa chỉ để hệ thống tính quãng đường và thời gian dự kiến."
+        ]
+      },
+      {
+        "heading": "Xem giá xe TP.HCM đi Cần Thơ",
+        "paragraphs": [
+          "Giá phụ thuộc vào điểm đón trả cụ thể, loại xe, ngày giờ, chiều đi và các điểm ghé. Nếu cần đón thêm người hoặc ghé nhà người thân dọc đường, nhập điểm ghé trước khi xem giá.",
+          "Nếu có lịch về rõ ràng, so sánh giá khứ hồi với đặt hai chuyến một chiều. Xe đưa đón không mặc định phục vụ tham quan hoặc chờ suốt thời gian lưu trú."
+        ]
+      },
+      {
+        "heading": "Chọn xe phù hợp cho hành trình miền Tây",
+        "items": [
+          "Xe 5 chỗ: phù hợp cặp đôi hoặc gia đình nhỏ ít hành lý.",
+          "Xe 7 chỗ: cân nhắc cho gia đình có trẻ nhỏ hoặc nhiều vali, tùy sức chứa thực tế.",
+          "Xe 16 chỗ: phù hợp nhóm đông; kiểm tra khả năng tiếp cận đường nhỏ và khoang hành lý trước chuyến."
+        ]
+      },
+      {
+        "heading": "Gợi ý lịch Cần Thơ 2 ngày 1 đêm",
+        "items": [
+          "Ngày 1: đi từ TP.HCM, nhận phòng, dạo Bến Ninh Kiều và cầu đi bộ nếu thuận tiện.",
+          "Ngày 2: nếu muốn đi chợ nổi, hẹn bến tàu và kiểm tra giờ khởi hành từ sớm. Sau đó trả phòng và về TP.HCM.",
+          "Dự phòng thời gian di chuyển, giao thông và dừng nghỉ; chốt giờ quay về trước khi đặt khứ hồi."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Đi Cần Thơ mất bao lâu?",
+        "answer": "Nhập địa chỉ đón trả để xem thời gian dự kiến theo bản đồ. Dự phòng giao thông, đón thêm khách và các lần dừng nghỉ."
+      },
+      {
+        "question": "Xe có đưa tới chợ nổi Cái Răng không?",
+        "answer": "Xe đưa tới bến tàu hoặc điểm gặp trên bờ đã chọn; dịch vụ thuyền được đặt riêng."
+      },
+      {
+        "question": "Có đón khách tại sân bay Tân Sơn Nhất đi Cần Thơ không?",
+        "answer": "Chọn đúng nhà ga, thời gian đón và địa chỉ trả ở Cần Thơ để xem giá."
+      },
+      {
+        "question": "Có thể về quê rồi ghé thêm nhà người thân không?",
+        "answer": "Khai báo các điểm ghé trước khi tính giá để kiểm tra hành trình."
+      },
+      {
+        "question": "Có cần đặt cọc không?",
+        "answer": "Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến; xem giá trước khi đặt."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tu-san-bay-tan-son-nhat-di-can-tho",
+        "label": "Xe sân bay Tân Sơn Nhất đi Cần Thơ"
+      },
+      {
+        "path": "/thue-xe-tu-ninh-kieu-can-tho-di-sai-gon",
+        "label": "Xe Ninh Kiều về Sài Gòn"
+      },
+      {
+        "path": "/thue-xe-tu-cai-rang-can-tho-di-tphcm",
+        "label": "Xe Cái Răng về TP.HCM"
+      }
+    ],
+    "cta": "Nhập điểm đón tại TP.HCM, địa chỉ trả ở Cần Thơ và lịch đi để xem giá."
+  },
   "thue-xe-tphcm-di-phan-thiet": {
     "title": "Thuê xe TP.HCM đi Phan Thiết – Mũi Né | Xe riêng 5, 7, 16 chỗ",
     "description": "Đặt xe riêng TP.HCM đi Phan Thiết, Mũi Né. Đón tận nơi, xem giá trước khi đặt, chọn xe 5, 7, 16 chỗ, một chiều hoặc khứ hồi.",
