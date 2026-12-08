@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Linking, Platform, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Notifications from "expo-notifications";
 import * as ImagePicker from "expo-image-picker";
@@ -20,12 +20,13 @@ const requiredPermissions: PermissionItem[] = [
 
 export default function DriverPermissionGate({ children }: { children: React.ReactNode }) {
   const [checking, setChecking] = useState(true);
+  const [hasOpened, setHasOpened] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
   const [canAskAgain, setCanAskAgain] = useState(false);
   const inFlight = useRef(false);
 
   const checkPermissions = useCallback(async (requestMissing: boolean) => {
-    if (Platform.OS === "web") { setMissing([]); setChecking(false); return; }
+    if (Platform.OS === "web") { setMissing([]); setHasOpened(true); setChecking(false); return; }
     if (inFlight.current) return;
     inFlight.current = true;
     setChecking(true);
@@ -50,6 +51,7 @@ export default function DriverPermissionGate({ children }: { children: React.Rea
     } finally {
       inFlight.current = false;
       setMissing(missingLabels);
+      if (!missingLabels.length) setHasOpened(true);
       setCanAskAgain(mayAskAgain);
       setChecking(false);
     }
@@ -63,9 +65,19 @@ export default function DriverPermissionGate({ children }: { children: React.Rea
     return () => subscription.remove();
   }, [checkPermissions]);
 
-  if (!checking && !missing.length) return <>{children}</>;
+  const blocked = checking || missing.length > 0 || !hasOpened;
+  // A camera/gallery Activity backgrounds the app. Never unmount the navigator
+  // on resume: the picker promise and the unsaved registration form live in it.
+  // Keep the permission requirement, but block interaction with a covering view.
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#f4f7fb", justifyContent: "center", padding: 24 }}>
+    <View style={{ flex: 1 }}>
+      {hasOpened && (
+        <View style={{ flex: 1 }} pointerEvents={blocked ? "none" : "auto"}
+          accessibilityElementsHidden={blocked} importantForAccessibility={blocked ? "no-hide-descendants" : "auto"}>
+          {children}
+        </View>
+      )}
+      {blocked && <SafeAreaView style={[StyleSheet.absoluteFillObject, { backgroundColor: "#f4f7fb", justifyContent: "center", padding: 24 }]}>
       <View style={{ gap: 14 }}>
         <Text style={{ fontSize: 23, fontWeight: "800", color: "#0f172a" }}>Cần cấp quyền để dùng GoViet247 Driver</Text>
         <Text style={{ color: "#334155", lineHeight: 22 }}>Driver cần các quyền dưới đây để nhận chuyến, liên lạc với khách và gửi thông tin chuyến:</Text>
@@ -76,6 +88,7 @@ export default function DriverPermissionGate({ children }: { children: React.Rea
           </Pressable>
         ) : null}
       </View>
-    </SafeAreaView>
+    </SafeAreaView>}
+    </View>
   );
 }

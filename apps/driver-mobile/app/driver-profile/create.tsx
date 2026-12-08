@@ -356,7 +356,10 @@ export default function DriverProfileCreateScreen() {
 
       const options: ImagePicker.ImagePickerOptions = {
         mediaTypes: ["images"],
-        quality: 0.8,
+        // On Android quality < 1 decodes the full bitmap in Expo's native
+        // CompressionImageExporter. Raw export at quality 1 avoids that memory-
+        // intensive step; the existing upload validator still enforces 5 MB.
+        quality: Platform.OS === "android" ? 1 : 0.8,
         allowsEditing: Platform.OS !== "android",
       };
       const result = source === "camera"
