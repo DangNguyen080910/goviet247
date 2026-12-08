@@ -16,13 +16,14 @@ function feeGroupKey(item) {
   return JSON.stringify([FEE_TYPES[item.type], assignment]);
 }
 
-export async function loadDriverWalletHistory(db, driverProfileId, limit, include) {
+export async function loadDriverWalletHistory(db, driverProfileId, limit, include, pagination = null) {
   const wallet = db.driverWalletTransaction;
   const orderBy = [{ createdAt: "desc" }, { id: "desc" }];
   const items = await wallet.findMany({
     where: { driverProfileId },
     orderBy,
-    take: limit * 3,
+    take: limit * 3 + (pagination ? 1 : 0),
+    ...(pagination?.cursor ? {cursor:{id:pagination.cursor},skip:1} : {}),
     include,
   });
 
@@ -56,14 +57,21 @@ export async function loadDriverWalletHistory(db, driverProfileId, limit, includ
   }
   const accountingIds = new Set(normalizeDriverWalletItemsForAccounting([...referenceRows.values()]).map(item => item.id));
   const visible = [];
+  let consumed=0;
   const shown = new Set();
   for (const item of items) {
+    if(pagination && consumed===limit*3)break;
+    consumed++;
     const type = FEE_TYPES[item.type];
     if (type) {
       const key = feeGroupKey(item);
       if (shown.has(key)) continue;
       shown.add(key);
       const group = groups.get(key);
+      if(pagination){
+        const representative=[...group].sort((a,b)=>+new Date(b.createdAt)-+new Date(a.createdAt)||(a.id<b.id?1:a.id>b.id?-1:0))[0];
+        if(representative.id!==item.id)continue;
+      }
       const isHold = type === "COMMISSION_HOLD";
       visible.push({
         ...item,
@@ -86,5 +94,6 @@ export async function loadDriverWalletHistory(db, driverProfileId, limit, includ
     }
     if (visible.length === limit) break;
   }
+  if(pagination)return {items:visible,nextCursor:consumed<items.length?items[consumed-1]?.id||null:null,hasMore:consumed<items.length};
   return visible;
 }

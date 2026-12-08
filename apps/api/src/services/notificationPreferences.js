@@ -1,3 +1,4 @@
+import {tripPagination,tripPage} from "./tripPagination.js";
 import { getVerifiedRiderPhoneVariants } from './riderTripAccess.js';
 import { sortNotifications } from '../shared/notificationPresentation.js';
 
@@ -22,22 +23,25 @@ export function notificationPreferences(item) {
     isPinned: isPinRequired ? true : (pref?.isPinned ?? Boolean(item.isPinnedByDefault)), isCollapsed: pref?.isCollapsed ?? true };
 }
 
-export async function notificationFeed(db, where, userId, notificationId = '') {
+export async function notificationFeed(db, where, userId, notificationId = '', query = null) {
   const include = userId ? { preferences: { where: { userId } }, reads: { where: { userId }, take: 1 } } : undefined;
   const scoped = notificationId ? { AND: [where, { id: notificationId }] } : where;
-  const latest = await db.systemNotification.findMany({ where: scoped, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 50, ...(include ? { include } : {}) });
+  const paging=query&&!notificationId?tripPagination(query):null;
+  const rows = await db.systemNotification.findMany({ where: scoped, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...(paging?.args||{take:50}), ...(include ? { include } : {}) });
+  const page=tripPage(rows,paging),latest=page.items;
   // Query pins separately: old important announcements must survive the newest-50 window.
-  const pins = notificationId ? [] : await db.systemNotification.findMany({
+  const pins = notificationId || (paging && query.cursor) ? [] : await db.systemNotification.findMany({
     where: { AND: [where, { OR: [
       { isPinRequired: true },
       { isPinnedByDefault: true, ...(userId ? { preferences: { none: { userId, isPinned: false } } } : {}) },
       ...(userId ? [{ preferences: { some: { userId, isPinned: true } } }] : []),
     ] }] }, orderBy: [{ pinOrder: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }], ...(include ? { include } : {}),
   });
-  return sortNotifications([...new Map([...pins, ...latest].map(item => {
+  const items=sortNotifications([...new Map([...pins, ...latest].map(item => {
     const { preferences, ...safe } = item;
     return [item.id, { ...safe, ...notificationPreferences(item) }];
   })).values()]);
+  return paging?{items,nextCursor:page.nextCursor,hasMore:page.hasMore}:items;
 }
 
 export function createNotificationPreferenceHandler(db) {

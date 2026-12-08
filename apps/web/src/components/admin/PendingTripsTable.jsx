@@ -1,11 +1,11 @@
+import AdminTripPagination, {useAdminTripPaging} from "./AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
-import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../common/TripCode.jsx";
 import TripHistoryButton from "./TripHistoryButton";
 import { tripDestinationPoints } from '../../../../api/src/shared/tripRoute.js';
 import TripMoney from "./TripMoney";
 // Path: goviet247/apps/web/src/components/admin/PendingTripsTable.jsx
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@mui/material";
 import CancelTripDialog from "./CancelTripDialog";
 import { getAdminToken } from "../../utils/adminAuth";
@@ -99,11 +99,7 @@ function renderStopsCell(trip) {
   );
 }
 
-function normalizeText(value) {
-  return String(value || "")
-    .toLowerCase()
-    .trim();
-}
+
 
 function getPendingTripRiderName(trip) {
   return (
@@ -128,24 +124,7 @@ function getPendingTripBookerPhone(trip) {
   return trip?.customer?.phones?.[0]?.e164 || trip?.riderPhone || "-";
 }
 
-const sortValues = {
-  id: t => t.tripId || t.id,
-  pickup: t => normalizeDisplayAddress(t.pickupAddress),
-  dropoff: t => tripDestinationPoints(t).map(point => normalizeDisplayAddress(point.address)).join(" → "),
-  car: t => formatCarType(t.carType),
-  fuel: t => formatFuelPreference(t.fuelPreference),
-  pickupTime: t => tripSortDate(t.pickupTime),
-  returnTime: t => tripSortDate(t.returnTime),
-  price: t => tripSortNumber(t.totalPrice),
-  cancelReason: t => t.cancelReason,
-  cancelledAt: t => tripSortDate(t.cancelledAt),
-  creator: t => t.creatorName || t.rider?.displayName || pickPhone(t.rider),
-  rider: getPendingTripBookerName,
-  created: t => tripSortDate(t.createdAt),
-  waiting: layPhutCho,
-  alerts: laySoLanCanhBao,
-  status: t => t.status,
-};
+
 
 /**
  * mode (tương thích 2 kiểu):
@@ -157,11 +136,15 @@ export default function PendingTripsTable({
   mode = "PENDING",
   showCustomer = false,
   searchText = "",
+  refreshKey = 0,
 }) {
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState("");
   const [trips, setTrips] = useState([]);
   const tripSort = useTripSort();
+  const paging = useAdminTripPaging(mode,searchText,tripSort.sort);
+  const requestVersion=useRef(0);
+  const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
   const [hoveredTripId, setHoveredTripId] = useState("");
 
   const [openCancel, setOpenCancel] = useState(false);
@@ -179,6 +162,7 @@ export default function PendingTripsTable({
   const showCustomerCol = isCancelledTab || showCustomer;
 
   async function taiDuLieu() {
+    const key=paging.key+"|"+paging.query;if(key!==latestQuery.current)return;const version=++requestVersion.current;
     try {
       setDangTai(true);
       setLoi("");
@@ -193,7 +177,7 @@ export default function PendingTripsTable({
         ? "/api/admin/pending-trips/cancelled"
         : "/api/admin/pending-trips";
 
-      const res = await fetch(url, {
+      const res = await fetch(`${url}?${paging.query}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -213,7 +197,8 @@ export default function PendingTripsTable({
           ? data.items
           : [];
 
-      setTrips(list);
+      if(version!==requestVersion.current||key!==latestQuery.current)return;
+      setTrips(list);paging.receive(data.meta);
 
       if (DEBUG_PENDING_TIME && list?.length && isActiveTab) {
         const first = list[0];
@@ -231,9 +216,9 @@ export default function PendingTripsTable({
         });
       }
     } catch (e) {
-      setLoi(e?.message || "Tải danh sách chuyến thất bại");
+      if(version===requestVersion.current&&key===latestQuery.current)setLoi(e?.message || "Tải danh sách chuyến thất bại");
     } finally {
-      setDangTai(false);
+      if(version===requestVersion.current&&key===latestQuery.current)setDangTai(false);
     }
   }
 
@@ -307,44 +292,17 @@ export default function PendingTripsTable({
       await taiDuLieu();
     })();
     return () => {
-      conSong = false;
+      conSong = false;requestVersion.current++;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCancelledTab]);
+  }, [isCancelledTab,paging.query,refreshKey]);
 
-  const filteredRows = useMemo(() => {
-    const baseRows = Array.isArray(trips) ? trips : [];
-    const q = normalizeText(searchText);
-
-    if (!q) return baseRows;
-
-    return baseRows.filter((t) => {
-      const tripId = normalizeText(t?.tripId || t?.id);
-      const riderName = normalizeText(getPendingTripRiderName(t));
-      const riderPhone = normalizeText(t?.riderPhone || pickPhone(t?.rider));
-
-      return (
-        tripId.includes(q) || riderName.includes(q) || riderPhone.includes(q)
-      );
-    });
-  }, [trips, searchText]);
-  const rows = sortTripRows(filteredRows, sortValues[tripSort.sort.column], tripSort.sort.direction);
-
-  if (dangTai) return <div>Đang tải danh sách chuyến…</div>;
-  if (loi) return <div style={{ color: "crimson" }}>Lỗi: {loi}</div>;
-  if (!rows.length)
-    return (
-      <div>
-        {searchText.trim()
-          ? "Không tìm thấy chuyến phù hợp."
-          : isActiveTab
-            ? "Hiện không có chuyến nào đang chờ ⏳"
-            : "Hiện không có chuyến nào đã huỷ."}
-      </div>
-    );
+  const rows = trips;
 
   return (
     <>
+      <AdminTripPagination paging={paging} loading={dangTai}/>
+      {dangTai?<div>Đang tải danh sách chuyến…</div>:loi?<div style={{color:"crimson"}}>Lỗi: {loi} <Button onClick={taiDuLieu}>Thử lại</Button></div>:!rows.length?<div>Không có chuyến phù hợp.</div>:<>
       <AdminTableScroll label="Chuyến chưa có tài xế">
         <table
           style={{ width: "100%", minWidth: 2100, borderCollapse: "separate", borderSpacing: 0, fontSize: 14 }}
@@ -557,6 +515,7 @@ export default function PendingTripsTable({
           </tbody>
         </table>
       </AdminTableScroll>
+      </>}
 
       {/* ✅ chỉ active tab mới có cancel dialog */}
       <CancelTripDialog

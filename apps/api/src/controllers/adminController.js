@@ -1,3 +1,4 @@
+import {adminTripPage, adminTripPageMeta} from "../services/adminTripPage.js";
 import { ACCOUNT_EXIT_FILTERS, matchesAccountExit, compareAccountExitDates } from "../shared/accountExitAdmin.js";
 import { getCommissionPeriod } from "../services/commissionInvoiceTracking.js";
 import { buildCommissionInvoiceExcel, invoiceIssues } from "../services/commissionInvoice.js";
@@ -3222,9 +3223,10 @@ export function makeAdminController(prisma) {
         if (verified === "1") where.isVerified = true;
         if (verified === "0") where.isVerified = false;
 
+        const page=adminTripPage(req.query,where,{createdAt:"asc"},200);
         const trips = await prisma.trip.findMany({
-          where,
-          orderBy: { createdAt: "asc" },
+          where:page.where,
+          ...page.args,
           include: {
             rider: {
               include: {
@@ -3239,7 +3241,6 @@ export function makeAdminController(prisma) {
               orderBy: { seq: "asc" },
             },
           },
-          take: 200,
         });
 
         const mapped = trips.map((t) => {
@@ -3307,13 +3308,13 @@ export function makeAdminController(prisma) {
           };
         });
 
-        return res.json({ success: true, trips: mapped });
+        return res.json({ success: true, trips: mapped, ...await adminTripPageMeta(prisma,page) });
       } catch (e) {
         console.error("[Admin] listPendingTrips error:", e);
 
         return res
-          .status(500)
-          .json({ success: false, error: "INTERNAL_ERROR" });
+          .status(e?.status || 500)
+          .json({ success: false, error: e?.status === 400 ? e.message : "INTERNAL_ERROR" });
       }
     },
 
@@ -4901,15 +4902,15 @@ export function makeAdminController(prisma) {
     async listUnverifiedCancelledTrips(req, res) {
       try {
         const moneyConfig = await prisma.tripConfig.findFirst();
+        const page=adminTripPage(req.query,{status:"CANCELLED",isVerified:false},{cancelledAt:"desc"},200);
         const trips = await prisma.trip.findMany({
-          where: { status: "CANCELLED", isVerified: false },
-          orderBy: { cancelledAt: "desc" },
+          where:page.where,
+          ...page.args,
           include: {
             stops: {
               orderBy: { seq: "asc" },
             },
           },
-          take: 200,
         });
 
         const items = trips.map((t) => ({
@@ -4933,25 +4934,25 @@ export function makeAdminController(prisma) {
           createdAt: t.createdAt,
         }));
 
-        return res.json({ success: true, items });
+        return res.json({ success: true, items, ...await adminTripPageMeta(prisma,page) });
       } catch (e) {
         console.error("[Admin] listUnverifiedCancelledTrips error:", e);
-        return res.status(500).json({ success: false, message: "Lỗi server" });
+        return res.status(e?.status || 500).json({ success: false, message: e?.status === 400 ? e.message : "Lỗi server" });
       }
     },
 
     async listPendingCancelledTrips(req, res) {
       try {
         const moneyConfig = await prisma.tripConfig.findFirst();
+        const page=adminTripPage(req.query,{status:"CANCELLED",isVerified:true},{cancelledAt:"desc"},200);
         const trips = await prisma.trip.findMany({
-          where: { status: "CANCELLED", isVerified: true },
-          orderBy: { cancelledAt: "desc" },
+          where:page.where,
+          ...page.args,
           include: {
             stops: {
               orderBy: { seq: "asc" },
             },
           },
-          take: 200,
         });
 
         const items = trips.map((t) => ({
@@ -4975,10 +4976,10 @@ export function makeAdminController(prisma) {
           createdAt: t.createdAt,
         }));
 
-        return res.json({ success: true, items });
+        return res.json({ success: true, items, ...await adminTripPageMeta(prisma,page) });
       } catch (e) {
         console.error("[Admin] listPendingCancelledTrips error:", e);
-        return res.status(500).json({ success: false, message: "Lỗi server" });
+        return res.status(e?.status || 500).json({ success: false, message: e?.status === 400 ? e.message : "Lỗi server" });
       }
     },
 

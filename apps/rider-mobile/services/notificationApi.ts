@@ -28,13 +28,16 @@ type ListSystemNotificationsResponse = {
   success?: boolean;
   items?: RiderSystemNotificationItem[];
   message?: string;
+  nextCursor?:string|null;
 };
 
 export async function getSystemNotifications(
   audience: NotificationAudience = "RIDER",
-) {
+) { return (await getNotificationPage(audience,undefined)).items; }
+export async function getNotificationPage(audience:NotificationAudience="RIDER",cursor?:string|null) {
   const url = new URL(`${API_BASE_URL}/api/public/rider-notifications`);
   url.searchParams.set("audience", audience);
+  if(cursor!==undefined){url.searchParams.set("pageSize",cursor?"20":"50");if(cursor)url.searchParams.set("cursor",cursor);}
   const token = await getRiderToken();
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -52,7 +55,7 @@ export async function getSystemNotifications(
     throw new Error(data?.message || "Không tải được danh sách thông báo.");
   }
 
-  return Array.isArray(data?.items) ? data.items : [];
+  return {items:Array.isArray(data?.items)?data.items:[],nextCursor:data.nextCursor||null};
 }
 
 export async function updateNotificationPreference(id: string, changes: { isPinned?: boolean; isCollapsed?: boolean }) {

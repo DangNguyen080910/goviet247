@@ -164,6 +164,7 @@ export default function DashboardScreen() {
     unreadCount,
     loading: loadingNotifications,
     refresh: refreshNotifications,
+    loadMore:loadOlderNotifications,hasMore:hasOlderNotifications,moreLoading:loadingOlderNotifications,
     markAllAsRead,
     updatePreference,
   } = useNotifications();
@@ -498,7 +499,13 @@ export default function DashboardScreen() {
     }
   }, [forceLogoutWithBlockedStatus]);
 
+  const availableFetchRef=useRef<{promise:Promise<void>|null;pending:boolean}>({promise:null,pending:false});
   const loadAvailableTrips = useCallback(async () => {
+    const queue=availableFetchRef.current;queue.pending=true;
+    if(queue.promise)return queue.promise;
+    queue.promise=(async()=>{
+    do{
+    queue.pending=false;
     const request = availableTripStateRef.current.beginRequest();
     try {
       setAvailableError("");
@@ -515,6 +522,9 @@ export default function DashboardScreen() {
     } finally {
       setLoadingAvailable(false);
     }
+    }while(queue.pending);
+    })();
+    try{await queue.promise;}finally{queue.promise=null;}
   }, []);
 
   const loadMyTrips = useCallback(async () => {
@@ -2106,6 +2116,7 @@ export default function DashboardScreen() {
                 showsVerticalScrollIndicator={false}
               >
                 {renderNotificationContent()}
+                {hasOlderNotifications?<TouchableOpacity disabled={loadingOlderNotifications} onPress={loadOlderNotifications}><Text style={styles.notificationModalTitle}>{loadingOlderNotifications?"Đang tải...":"Xem thêm thông báo"}</Text></TouchableOpacity>:null}
               </ScrollView>
 
               <View style={styles.singleModalActionRow}>

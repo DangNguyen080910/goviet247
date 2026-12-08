@@ -7,9 +7,10 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
-import { getMyTrips } from "../services/tripApi";
+import { getMyTrips,getRiderActivityCount } from "../services/tripApi";
 import { onRiderSocketEvent } from "../services/riderSocket";
 import {
   getRiderTripActivitySeenAt,
@@ -77,16 +78,21 @@ export function TripActivityProvider({
 
   const [items, setItems] = useState<TripItem[]>([]);
   const [seenAt, setSeenAt] = useState(0);
+  const [serverCount,setServerCount]=useState<number|null>(null);
+  const generation=useRef(0);
 
   const refresh = useCallback(
     async (_options?: { silent?: boolean }) => {
+      const version=++generation.current;
       if (!normalizedUserId) {
-        setItems([]);
+        setServerCount(0);setItems([]);
         return;
       }
 
       try {
+        const count=await getRiderActivityCount(seenAt);if(version!==generation.current)return;setServerCount(count);if(count!==null)return;
         const trips = await getMyTrips();
+        if(version!==generation.current)return;
         setItems(Array.isArray(trips) ? trips : []);
       } catch (error) {
         if (__DEV__) {
@@ -94,7 +100,7 @@ export function TripActivityProvider({
         }
       }
     },
-    [normalizedUserId],
+    [normalizedUserId,seenAt],
   );
 
   useEffect(() => {
@@ -164,6 +170,7 @@ export function TripActivityProvider({
   }, [refresh]);
 
   const unreadCount = useMemo(() => {
+    if(serverCount!==null)return serverCount;
     return items.reduce((count, item) => {
       if (!isTrackableTripActivity(item)) {
         return count;
@@ -177,7 +184,7 @@ export function TripActivityProvider({
 
       return count + 1;
     }, 0);
-  }, [items, seenAt]);
+  }, [items, seenAt,serverCount]);
 
   const markAllAsSeen = useCallback(async () => {
     if (!normalizedUserId) return;
@@ -186,7 +193,7 @@ export function TripActivityProvider({
 
     try {
       await saveRiderTripActivitySeenAt(normalizedUserId, nowIso);
-      setSeenAt(new Date(nowIso).getTime());
+      generation.current++;setServerCount(0);setSeenAt(new Date(nowIso).getTime());
     } catch (error) {
       if (__DEV__) {
         console.warn("mark trip activity seen error:", error);

@@ -1,3 +1,5 @@
+import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
+import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import { connectAdminSocket } from "../services/adminSocket";
 import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
@@ -25,6 +27,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  FlatList,
   StyleSheet,
   Text,
   TextInput,
@@ -41,7 +44,7 @@ import {
   cancelAssignedTrip,
   changeAssignedTripStatus,
   fetchAssignedTripDetail,
-  fetchAssignedTrips,
+  fetchAssignedTripsPage,
   updateAssignedTripSchedule,
 } from "../services/assignedTripsApi";
 
@@ -278,7 +281,6 @@ export default function AssignedTripsScreen() {
   const [searchText, setSearchText] = useState("");
   const [items, setItems] = useState<AssignedTripItem[]>([]);
   const [errorText, setErrorText] = useState("");
-  const loadVersion = useRef(0);
   const detailLoadVersion = useRef(0);
 
   const [detailOpen, setDetailOpen] = useState(false);
@@ -318,41 +320,9 @@ export default function AssignedTripsScreen() {
     setTimeout(() => detailScrollRef.current?.scrollToEnd({ animated: true }), 250);
   }
 
-  const loadData = useCallback(
-    async (status: AssignedTripsTabStatus, isRefresh = false) => {
-      const requestVersion = ++loadVersion.current;
-      try {
-        if (isRefresh) {
-          setRefreshing(true);
-        } else {
-          setLoading(true);
-        }
-
-        setErrorText("");
-        const data = await fetchAssignedTrips(status);
-        if (requestVersion !== loadVersion.current) return;
-        setItems(Array.isArray(data) ? data : []);
-      } catch (error) {
-        if (requestVersion !== loadVersion.current) return;
-        console.error("fetchAssignedTrips error:", error);
-        setItems([]);
-        setErrorText(
-          error instanceof Error
-            ? error.message
-            : "Không tải được danh sách chuyến.",
-        );
-      } finally {
-        if (requestVersion !== loadVersion.current) return;
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    loadData(tab);
-  }, [tab, loadData]);
+  const pager=useAdminTripPaging(tab,searchText,query=>fetchAssignedTripsPage(tab,query),{setItems,setLoading,setRefreshing,setError:setErrorText});
+  const loadData=useCallback((_status:AssignedTripsTabStatus,refresh=false)=>pager.reload(refresh),[pager.reload]);
+  useEffect(()=>{void loadData(tab);},[tab,loadData]);
 
   useEffect(() => {
     if (TABS.some((item) => item.key === requestedTab)) {
@@ -363,10 +333,12 @@ export default function AssignedTripsScreen() {
   useEffect(() => {
     let active = true;
     let refreshVersion = 0;
+    let timer:ReturnType<typeof setTimeout>|undefined;
 
-    function refresh(payload?: { tripId?: string }) {
+    function refresh(payload?: { tripId?: string; fromStatus?:string;toStatus?:string;status?:string }) {
       if (!active) return;
-      void loadData(tab, true);
+      const known=[payload?.fromStatus,payload?.toStatus,payload?.status].filter(Boolean);
+      if(!known.length||known.includes(tab)){clearTimeout(timer);timer=setTimeout(()=>void loadData(tab,true),200);}
       if (!detailOpen || !selectedTripId || (payload?.tripId && payload.tripId !== selectedTripId)) return;
 
       const request = ++refreshVersion;
@@ -386,7 +358,7 @@ export default function AssignedTripsScreen() {
     }).catch(error => console.warn("Không thể nhận trạng thái chuyến theo thời gian thực.", error));
 
     return () => {
-      active = false;
+      active = false;clearTimeout(timer);
       socket?.off("admin:trip_status_changed", refresh);
       socket?.off("admin:trip_cancelled", refresh);
       socket?.off("connect", refresh);
@@ -652,29 +624,7 @@ export default function AssignedTripsScreen() {
   }, [canRollback, rollbackTarget, detailStatus, selectedTripDetail]);
   const listActionConfig = getNextActionConfig(tab);
 
-  const filteredItems = useMemo(() => {
-    const keyword = searchText.trim().toLowerCase();
-    if (!keyword) return items;
-
-    return items.filter((item) => {
-      const haystack = [
-        item.id,
-        item.riderName,
-        item.riderPhone,
-        item.driverName,
-        item.driverPhone,
-        item.pickupAddress,
-        item.dropoffAddress,
-        ...(item.stops || []).map((stop) => stop?.address || ""),
-        item.cancelReason,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(keyword);
-    });
-  }, [items, searchText]);
+  const filteredItems=items;
 
   const {openChatFromDetail, onChatDetailDismiss} = useTripChatNavigation(closeTripDetail);
 
@@ -733,6 +683,7 @@ export default function AssignedTripsScreen() {
             placeholderTextColor="#94a3b8"
             style={styles.searchInput}
           />
+        <AdminTripDateFilter onApply={pager.setDates}/>
         </View>
 
         {loading ? (
@@ -741,29 +692,18 @@ export default function AssignedTripsScreen() {
             <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
           </View>
         ) : (
-          <ScrollView
+          <FlatList
             style={styles.list}
             contentContainerStyle={styles.listContent}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => loadData(tab, true)}
-              />
-            }
-          >
-            {errorText ? (
-              <View style={styles.messageCard}>
-                <Text style={styles.errorText}>{errorText}</Text>
-              </View>
-            ) : null}
+            data={filteredItems}
+            keyExtractor={item=>item.id}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>loadData(tab,true)}/>}
+            onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
+            onEndReachedThreshold={0.35}
+            ListEmptyComponent={<View style={styles.messageCard}><Text style={styles.emptyText}>{errorText||"Không có chuyến nào."}</Text></View>}
+            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void (items.length?pager.loadMore():pager.reload())}/>}
+            renderItem={({item})=>(
 
-            {!errorText && filteredItems.length === 0 ? (
-              <View style={styles.messageCard}>
-                <Text style={styles.emptyText}>Không có chuyến nào.</Text>
-              </View>
-            ) : null}
-
-            {filteredItems.map((item) => (
               <View key={item.id} style={styles.card}>
                 <View style={styles.cardHeader}>
 
@@ -968,8 +908,8 @@ export default function AssignedTripsScreen() {
                   ) : null}
                 </View>
               </View>
-            ))}
-          </ScrollView>
+            )}
+          />
         )}
       </View>
       <Modal

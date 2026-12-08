@@ -268,3 +268,19 @@ export async function getBookingCompanies(): Promise<BookingCompany[]> {
   if(!res.ok || !data.success || !Array.isArray(data.companies)) throw new Error(data.message || 'Không tải được quyền đặt chuyến.');
   return data.companies;
 }
+
+export async function getRiderTripPage(cursor: string | null = null, scope: "history" | "active" = "history", tripId?: string,dates?:{dateFrom:string;dateTo:string}): Promise<{items:RiderTripItem[];nextCursor:string|null}> {
+ const token=await getRiderToken(); if(!token)throw new Error("Bạn cần đăng nhập.");
+ const qs=new URLSearchParams({scope,...(scope==="history"?{pageSize:"20"}:{}),...(cursor?{cursor}:{}),...(tripId?{tripId}:{}),...(dates?.dateFrom?{dateFrom:dates.dateFrom}:{}),...(dates?.dateTo?{dateTo:dates.dateTo}:{})});
+ const res=await fetchWithTimeout(`${API_BASE_URL}/api/trips/my?${qs}`,{headers:{Authorization:`Bearer ${token}`}});
+ const data=await res.json(); if(!res.ok||!data.success)throw new Error(data.message||"Không tải được chuyến.");
+ return {items:data.items||[],nextCursor:data.nextCursor||null};
+}
+
+export async function getRiderActivityCount(seenAt:number):Promise<number|null>{
+ const token=await getRiderToken();if(!token)return 0;
+ const qs=new URLSearchParams({activitySince:new Date(seenAt).toISOString()});
+ const res=await fetchWithTimeout(`${API_BASE_URL}/api/trips/my?${qs}`,{headers:{Authorization:`Bearer ${token}`}});
+ const data=await res.json();if(!res.ok||!data.success)throw new Error(data.message||"Không tải được hoạt động.");
+ return typeof data.unreadCount==="number"?data.unreadCount:null;
+}

@@ -514,7 +514,12 @@ model Trip {
   driverPenaltyLogs DriverTripPenaltyLog[]
 
   @@index([status, createdAt], map: "idx_trip_status_createdAt")
+  @@index([status, updatedAt, id], map: "idx_trip_status_updated_id")
+  @@index([status, isVerified, cancelledAt, id], map: "idx_trip_status_verified_cancelled_id")
   @@index([driverId, status])
+  @@index([driverId, status, updatedAt, id], map: "idx_trip_driver_status_updated_id")
+  @@index([riderId, createdAt, id], map: "idx_trip_rider_created_id")
+  @@index([riderPhone, createdAt, id], map: "idx_trip_phone_created_id")
   @@index([isVerified, status, createdAt], map: "idx_trip_verified_status_createdAt")
 }
 
@@ -541,6 +546,7 @@ model DriverTripPenaltyLog {
   @@index([driverProfileId])
   @@index([status, createdAt])
   @@index([approvedByAdminId])
+  @@index([driverId, createdAt, id], map: "idx_driver_penalty_history")
 }
 
 model TripStop {
@@ -931,6 +937,7 @@ model DriverWalletTransaction {
   @@index([tripId])
   @@index([withdrawRequestId])
   @@index([createdAt])
+  @@index([driverProfileId, createdAt, id], map: "idx_driver_wallet_history")
 }
 
 model DriverBankAccount {
@@ -975,6 +982,7 @@ model DriverWithdrawRequest {
   @@index([status])
   @@index([createdAt])
   @@index([settlementWeek])
+  @@index([driverProfileId, createdAt, id], map: "idx_driver_withdraw_history")
 }
 
 model WeeklyCommissionSettlement {

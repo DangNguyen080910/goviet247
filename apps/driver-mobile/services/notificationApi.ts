@@ -23,6 +23,7 @@ export type DriverNotificationItem = {
 export type DriverNotificationResponse = {
   items: DriverNotificationItem[];
   unreadCount: number;
+  nextCursor?: string|null;
 };
 
 function buildDriverNotificationUrl(path = "") {
@@ -54,14 +55,14 @@ function normalizeItem(item: any): DriverNotificationItem {
   };
 }
 
-export async function fetchDriverNotifications(notificationId?: string): Promise<DriverNotificationResponse> {
+export async function fetchDriverNotifications(notificationId?: string, cursor?: string|null): Promise<DriverNotificationResponse> {
   const token = await getDriverToken();
 
   if (!token) {
     throw new Error("Thiếu token tài xế");
   }
 
-  const url = buildDriverNotificationUrl(notificationId ? `?notificationId=${encodeURIComponent(notificationId)}` : "");
+  const url = buildDriverNotificationUrl(notificationId ? `?notificationId=${encodeURIComponent(notificationId)}` : cursor!==undefined ? "?"+new URLSearchParams({pageSize:cursor?"20":"50",...(cursor?{cursor}:{})}).toString() : "");
   const res = await fetch(url, {
     method: "GET",
     headers: {
@@ -81,6 +82,7 @@ export async function fetchDriverNotifications(notificationId?: string): Promise
   return {
     items: items.map(normalizeItem),
     unreadCount: Number(data?.unreadCount || 0),
+    nextCursor:data.nextCursor||null,
   };
 }
 

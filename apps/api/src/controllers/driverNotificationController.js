@@ -41,7 +41,8 @@ export async function getMyDriverNotifications(req, res) {
     }
 
     const notificationId = String(req.query?.notificationId || "").trim();
-    const items = await notificationFeed(prisma, driverNotificationScope(userId), userId, notificationId);
+    const feed = await notificationFeed(prisma, driverNotificationScope(userId), userId, notificationId,req.query);
+    const items=Array.isArray(feed)?feed:feed.items;
 
     const mappedItems = items.map(mapNotificationItem);
     const unreadCount = mappedItems.filter((item) => !item.isRead).length;
@@ -50,8 +51,10 @@ export async function getMyDriverNotifications(req, res) {
       success: true,
       items: mappedItems,
       unreadCount,
+      ...(!Array.isArray(feed)?{nextCursor:feed.nextCursor,hasMore:feed.hasMore}:{}),
     });
   } catch (err) {
+    if(err.status===400)return res.status(400).json({success:false,message:err.message});
     console.error("[DriverNotifications] getMyDriverNotifications error:", err);
     return res.status(500).json({
       success: false,

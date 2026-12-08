@@ -1,3 +1,5 @@
+import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
+import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleInfo from "../components/TripVehicleInfo";
 import TripVehicleButton from "../components/TripVehicleButton";
@@ -12,7 +14,7 @@ import TripMoney from "../components/TripMoney";
 import TourServiceSummary from "../components/TourServiceSummary";
 // Path: admin-mobile/app/unassigned-trips.tsx
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useMemo, useState, useEffect, useRef } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -32,9 +34,9 @@ import * as Clipboard from "expo-clipboard";
 import TripCode from "../components/TripCode";
 import {
   cancelUnassignedTrip,
-  fetchUnassignedCancelledTrips,
+  fetchUnassignedCancelledTripsPage,
   fetchUnassignedTripDetail,
-  fetchUnassignedTrips,
+  fetchUnassignedTripsPage,
   returnUnassignedTripToReview,
   UnassignedTripDetail,
   UnassignedTripItem,
@@ -87,19 +89,6 @@ function formatDateTime(value: string | null | undefined) {
 }
 
 
-function buildSearchText(item: UnassignedTripItem) {
-  return [
-    item.id,
-    item.riderName,
-    item.riderPhone,
-    item.pickupAddress,
-    item.dropoffAddress,
-    ...(item.stops || []).map((stop) => stop?.address || ""),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
 
 function getTripTypeLabel(
   tripType: string | null | undefined,
@@ -255,51 +244,10 @@ export default function UnassignedTripsScreen() {
   >("");
   const [cancelReason, setCancelReason] = useState("");
 
-  const filteredItems = useMemo(() => {
-    const keyword = searchText.trim().toLowerCase();
-    if (!keyword) return items;
-
-    return items.filter((item) => buildSearchText(item).includes(keyword));
-  }, [items, searchText]);
-
-  const loadData = useCallback(
-    async (showRefreshSpinner = false) => {
-      try {
-        setErrorText("");
-
-        if (showRefreshSpinner) {
-          setRefreshing(true);
-        } else {
-          setLoading(true);
-        }
-
-        const data =
-          tab === "ACTIVE"
-            ? await fetchUnassignedTrips()
-            : await fetchUnassignedCancelledTrips();
-
-        setItems(data);
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Tải danh sách chuyến chưa có tài xế thất bại";
-
-        setErrorText(message);
-        setItems([]);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [tab],
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      void loadData(false);
-    }, [loadData]),
-  );
+  const filteredItems=items;
+  const pager=useAdminTripPaging(tab,searchText,query=>tab==="ACTIVE"?fetchUnassignedTripsPage(query):fetchUnassignedCancelledTripsPage(query),{setItems,setLoading,setRefreshing,setError:setErrorText});
+  const loadData=pager.reload;
+  useFocusEffect(useCallback(()=>{void loadData(false);},[loadData]));
 
   const closeDetail = useCallback(async () => {
     try{await flushDriverNoteDraft(selectedTripId);}catch(error:any){Alert.alert("Chưa lưu được ghi chú",error.message);return false;}
@@ -658,6 +606,7 @@ export default function UnassignedTripsScreen() {
           autoCapitalize="none"
           autoCorrect={false}
         />
+        <AdminTripDateFilter onApply={pager.setDates}/>
 
         {loading ? (
           <View style={styles.loadingBox}>
@@ -680,6 +629,9 @@ export default function UnassignedTripsScreen() {
         ) : (
           <FlatList
             data={filteredItems}
+            onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
+            onEndReachedThreshold={0.35}
+            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void (items.length?pager.loadMore():pager.reload())}/>}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             contentContainerStyle={styles.listContent}

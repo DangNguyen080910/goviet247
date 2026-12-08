@@ -1,3 +1,5 @@
+import HistoryDateFilter,{type HistoryDates} from "../../mobile-chat/HistoryDateFilter";
+import {mergeCursorRows} from "../../mobile-chat/useCursorList";
 import { PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { canSelfCancelTrip } from "../../api/src/shared/tripSelfService.js";
@@ -13,7 +15,7 @@ import {
   Alert,
   Platform,
   Pressable,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Text,
   View,
@@ -23,7 +25,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import AppBrandHeader from "../components/AppBrandHeader";
-import { cancelTripByRider, confirmPartnerTripCompletion, getMyTrips } from "../services/tripApi";
+import { cancelTripByRider, confirmPartnerTripCompletion, getRiderTripPage } from "../services/tripApi";
 import { onRiderSocketEvent } from "../services/riderSocket";
 import { useTripActivity } from "../context/TripActivityContext";
 
@@ -211,13 +213,29 @@ export default function RiderTripHistoryScreen() {
   const [completingTripId, setCompletingTripId] = useState("");
   const [cancellingTripId, setCancellingTripId] = useState("");
 
-  const scrollViewRef = useRef<ScrollView | null>(null);
-  const [focusCard, setFocusCard] = useState<{ tripId: string; y: number } | null>(null);
-  const [listTop, setListTop] = useState<number | null>(null);
+  const scrollViewRef = useRef<FlatList<TripItem> | null>(null);
+  const focusRetry=useRef(0);
+  const focusRef=useRef(focusTripId);focusRef.current=focusTripId;
+  const onViewable=useRef(({viewableItems}:any)=>{if(viewableItems.some((v:any)=>v.item?.id===focusRef.current))setDidAutoFocus(true);});
   const [didAutoFocus, setDidAutoFocus] = useState(false);
 
+  const [dates,setDates]=useState<HistoryDates>({dateFrom:"",dateTo:""});
+  const [cursor,setCursor]=useState<string|null>(null);
+  const [moreLoading,setMoreLoading]=useState(false);
+  const pageState=useRef({version:0,busy:false,cursor:null as string|null,loadedMore:false});
+  useEffect(()=>()=>{pageState.current.version++;},[]);
+  async function loadMore(){
+    const state=pageState.current;if(state.busy||!state.cursor)return;
+    const version=state.version;state.busy=true;setMoreLoading(true);
+    try{const page=await getRiderTripPage(state.cursor,"history",undefined,dates);if(version!==state.version)return;
+      setItems(old=>mergeCursorRows(old,page.items));state.loadedMore=true;state.cursor=page.nextCursor;setCursor(page.nextCursor);
+    }catch(e:any){if(version===state.version)Alert.alert("Không tải được chuyến",e.message);}
+    finally{if(version===state.version){state.busy=false;setMoreLoading(false);}}
+  }
   async function loadTrips(options?: { silent?: boolean }) {
     const silent = Boolean(options?.silent);
+    const state=pageState.current;const version=++state.version;state.busy=true;setMoreLoading(false);
+    if(!silent){state.cursor=null;setCursor(null);state.loadedMore=false;}
 
     try {
       setErrorText("");
@@ -228,12 +246,17 @@ export default function RiderTripHistoryScreen() {
         setLoading(true);
       }
 
-      const trips = await getMyTrips();
-      setItems(Array.isArray(trips) ? trips : []);
+      const [history,active,focused]=await Promise.all([getRiderTripPage(null,"history",undefined,dates),getRiderTripPage(null,"active"),focusTripId?getRiderTripPage(null,"history",focusTripId):Promise.resolve({items:[]})]);
+      if(version!==state.version)return;
+      const trips=mergeCursorRows(mergeCursorRows(history.items,active.items),focused.items);
+      setItems(old=>silent&&state.loadedMore?mergeCursorRows(old.filter(x=>["COMPLETED","CANCELLED"].includes(x.status)),trips):trips);
+      if(!silent||!state.loadedMore){state.loadedMore=false;state.cursor=history.nextCursor;setCursor(history.nextCursor);}
     } catch (error: any) {
+      if(version!==state.version)return;
       console.error("load rider trips error:", error);
       setErrorText(error?.message || "Không tải được hoạt động.");
     } finally {
+      if(version!==state.version)return;state.busy=false;setRefreshing(false);setLoading(false);
       if (silent) {
         setRefreshing(false);
       } else {
@@ -327,14 +350,14 @@ export default function RiderTripHistoryScreen() {
   }
 
   useEffect(() => {
-    loadTrips();
-  }, []);
+    pageState.current.loadedMore=false;loadTrips();
+  }, [dates]);
 
   useFocusEffect(
     useCallback(() => {
       void loadTrips({ silent: true });
       void markAllAsSeen();
-    }, [markAllAsSeen, focusTripId]),
+    }, [markAllAsSeen, focusTripId,dates]),
   );
 
   useEffect(() => {
@@ -345,29 +368,12 @@ export default function RiderTripHistoryScreen() {
     return () => {
       offTripChanged?.();
     };
-  }, []);
+  }, [dates,focusTripId]);
 
   useEffect(() => {
     if (!focusTripId) return;
     setDidAutoFocus(false);
   }, [focusTripId]);
-
-  useEffect(() => {
-    if (!focusTripId || !items.length || didAutoFocus || listTop === null || focusCard?.tripId !== focusTripId) return;
-
-    const hasFocusedTrip = items.some((item) => item.id === focusTripId);
-    if (!hasFocusedTrip) return;
-
-    const timer = setTimeout(() => {
-      scrollViewRef.current?.scrollTo({
-        y: Math.max(0, listTop + focusCard.y - 12),
-        animated: true,
-      });
-      setDidAutoFocus(true);
-    }, 250);
-
-    return () => clearTimeout(timer);
-  }, [focusTripId, items, focusCard, listTop, didAutoFocus]);
 
   const sortedItems = useMemo(() => {
     const next = [...items];
@@ -381,22 +387,34 @@ export default function RiderTripHistoryScreen() {
     return next;
   }, [items]);
 
-  const hasTrips = useMemo(() => sortedItems.length > 0, [sortedItems]);
+  useEffect(()=>{
+    if(!focusTripId||didAutoFocus||loading)return;
+    const index=sortedItems.findIndex(x=>x.id===focusTripId);if(index<0)return;
+    focusRetry.current=0;
+    const timer=setTimeout(()=>scrollViewRef.current?.scrollToIndex({index,animated:true,viewPosition:0.1}),100);
+    return()=>clearTimeout(timer);
+  },[focusTripId,sortedItems,didAutoFocus,loading]);
 
   return (
     <SafeAreaView edges={[]} style={styles.safeArea}>
-      <ScrollView
+      <FlatList<TripItem>
         ref={scrollViewRef}
+        data={loading||errorText?[]:sortedItems}
+        keyExtractor={item=>item.id}
         style={styles.flex}
-        contentContainerStyle={[
-          styles.contentContainer,
-          {
-            paddingTop: Math.max(insets.top, 10),
-          },
-        ]}
+        contentContainerStyle={[styles.contentContainer,{paddingTop:Math.max(insets.top,10)}]}
         showsVerticalScrollIndicator={false}
-      >
+        onEndReached={()=>void loadMore()}
+        onEndReachedThreshold={0.3}
+        onScrollToIndexFailed={info=>{
+          if(focusRetry.current++>=5)return;
+          scrollViewRef.current?.scrollToOffset({offset:info.averageItemLength*info.index,animated:false});
+          setTimeout(()=>scrollViewRef.current?.scrollToIndex({index:info.index,animated:true,viewPosition:0.1}),200);
+        }}
+        onViewableItemsChanged={onViewable.current}
+        ListHeaderComponent={<View>
         <AppBrandHeader title="Hoạt động" />
+        <HistoryDateFilter onChange={setDates}/>
 
         {justCreated ? (
           <View style={styles.successBox}>
@@ -449,7 +467,7 @@ export default function RiderTripHistoryScreen() {
               <Text style={styles.retryButtonText}>Thử lại</Text>
             </Pressable>
           </View>
-        ) : !hasTrips ? (
+        ) : sortedItems.length===0 ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Chưa có chuyến nào</Text>
             <Text style={styles.cardText}>
@@ -457,9 +475,9 @@ export default function RiderTripHistoryScreen() {
               và chuyến mới nhất sẽ nằm ở trên cùng.
             </Text>
           </View>
-        ) : (
-          <View style={styles.listWrap} onLayout={event => setListTop(event.nativeEvent.layout.y)}>
-            {sortedItems.map((item) => {
+        ) : null}
+        </View>}
+        renderItem={({item})=>{
               const statusMeta = getTripStatusMeta(item);
               const completed = String(item.status || "").trim().toUpperCase() === "COMPLETED";
               const displayPrice =
@@ -472,11 +490,6 @@ export default function RiderTripHistoryScreen() {
                     styles.tripCard,
                     item.id === focusTripId ? styles.tripCardFocused : null,
                   ]}
-                  onLayout={(event) => {
-                    if (item.id === focusTripId) {
-                      setFocusCard({ tripId: item.id, y: event.nativeEvent.layout.y });
-                    }
-                  }}
                 >
                   <View style={styles.tripCardHeader}>
                     <View
@@ -633,10 +646,10 @@ export default function RiderTripHistoryScreen() {
                   ) : null}
                 </View>
               );
-            })}
-          </View>
-        )}
-      </ScrollView>
+        }}
+        ListFooterComponent={cursor?<Pressable style={styles.secondaryButton} disabled={moreLoading} onPress={loadMore}><Text style={styles.secondaryButtonText}>{moreLoading?"Đang tải...":"Tải thêm chuyến"}</Text></Pressable>:null}
+      />
+
     </SafeAreaView>
   );
 }

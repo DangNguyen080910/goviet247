@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { getMe, logoutSession } from "../api/auth";
-import { getPublicSystemNotifications, updateNotificationPreference } from "../api/systemNotificationsPublic";
+import { getPublicNotificationPage, updateNotificationPreference } from "../api/systemNotificationsPublic";
 
 const CustomerAuthContext = createContext(null);
 
@@ -87,6 +87,20 @@ export function CustomerAuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationCursor,setNotificationCursor]=useState(null);
+  const [olderNotificationsLoading,setOlderNotificationsLoading]=useState(false);
+  const notificationPageRef=useRef({version:0,cursor:null,busy:false,loadedMore:false});
+  const loadOlderNotifications=useCallback(async()=>{
+    const p=notificationPageRef.current;if(!p.cursor||p.busy||!user?.id)return;
+    const version=p.version;p.busy=true;setOlderNotificationsLoading(true);
+    try{const data=await getPublicNotificationPage({audience:"RIDER",cursor:p.cursor});if(version!==p.version)return;
+      const ids=data.items.map(x=>x.id);saveStoredNotificationReadIds(user.id,[...readStoredNotificationReadIds(user.id),...ids]);
+      setNotifications(old=>sortNotifications([...new Map([...old,...data.items.map(x=>({...x,isRead:true}))].map(x=>[x.id,x])).values()]));
+      p.loadedMore=true;p.cursor=data.nextCursor;setNotificationCursor(p.cursor);
+    }catch(e){console.warn("load older notifications",e);}
+    finally{if(version===p.version){p.busy=false;setOlderNotificationsLoading(false);}}
+  },[user?.id]);
+
 
   const logoutInProgress = useRef(false);
   const lastNotificationIdsRef = useRef(new Set());
@@ -140,6 +154,7 @@ export function CustomerAuthProvider({ children }) {
 
   useEffect(() => {
     if (!token || !user?.id) {
+      notificationPageRef.current.version++;notificationPageRef.current.cursor=null;notificationPageRef.current.busy=false;setNotificationCursor(null);setOlderNotificationsLoading(false);
       setNotifications([]);
       setNotificationsLoading(false);
       lastNotificationIdsRef.current = new Set();
@@ -148,6 +163,7 @@ export function CustomerAuthProvider({ children }) {
     }
 
     let active = true;
+    const page=notificationPageRef.current;page.version++;page.cursor=null;page.busy=false;page.loadedMore=false;daKhoiTaoThongBaoRef.current=false;lastNotificationIdsRef.current=new Set();setNotifications([]);setNotificationCursor(null);setOlderNotificationsLoading(false);
 
     async function syncSystemNotifications(showLoading = false) {
       try {
@@ -155,11 +171,12 @@ export function CustomerAuthProvider({ children }) {
           setNotificationsLoading(true);
         }
 
-        const items = await getPublicSystemNotifications({
-          audience: "RIDER",
-        });
+        if(page.busy)return;
+        const data=await getPublicNotificationPage({audience:"RIDER",cursor:null});
+        const items=data.items;
 
         if (!active) return;
+        if(!page.loadedMore){page.cursor=data.nextCursor;setNotificationCursor(page.cursor);}
 
         const safeItems = Array.isArray(items) ? items : [];
         const prevIds = lastNotificationIdsRef.current;
@@ -185,10 +202,9 @@ export function CustomerAuthProvider({ children }) {
 
           const mergedReadIds = new Set([...storedReadIds, ...prevReadIds]);
 
-          return safeItems.map((item) => ({
-            ...item,
-            isRead: mergedReadIds.has(item.id),
-          }));
+          const fresh=safeItems.map(item=>({...item,isRead:mergedReadIds.has(item.id)}));
+          const ids=new Set(fresh.map(x=>x.id));
+          return sortNotifications([...fresh,...prev.filter(x=>!ids.has(x.id)&&!prevIds.has(x.id))]);
         });
       } catch (err) {
         console.error("sync system notifications failed", err);
@@ -202,11 +218,11 @@ export function CustomerAuthProvider({ children }) {
     syncSystemNotifications(true);
 
     const timer = window.setInterval(() => {
-      syncSystemNotifications(false);
+      if(document.visibilityState==="visible")syncSystemNotifications(false);
     }, 10000);
 
     return () => {
-      active = false;
+      active = false;page.version++;
       window.clearInterval(timer);
     };
   }, [token, user?.id]);
@@ -271,6 +287,7 @@ export function CustomerAuthProvider({ children }) {
         logout,
         notifications,
         notificationsLoading,
+        loadOlderNotifications,hasOlderNotifications:!!notificationCursor,olderNotificationsLoading,
         markAllNotificationsRead,
         updateNotificationPreferences,
       }}

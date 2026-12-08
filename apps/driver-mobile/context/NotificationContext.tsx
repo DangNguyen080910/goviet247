@@ -9,6 +9,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   useCallback,
   type ReactNode,
 } from "react";
@@ -25,6 +26,7 @@ type NotificationContextValue = {
   unreadCount: number;
   loading: boolean;
   refresh: () => Promise<void>;
+  loadMore:()=>Promise<void>;hasMore:boolean;moreLoading:boolean;
   markAllAsRead: () => Promise<void>;
   updatePreference: (id: string, changes: { isPinned?: boolean; isCollapsed?: boolean }) => Promise<void>;
 };
@@ -42,11 +44,21 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
+  const [cursor,setCursor]=useState<string|null>(null),[moreLoading,setMoreLoading]=useState(false);
+  const page=useRef({version:0,busy:false,cursor:null as string|null});
+  const loadMore=useCallback(async()=>{const p=page.current;if(p.busy||!p.cursor)return;const version=p.version;p.busy=true;setMoreLoading(true);
+    try{const data=await fetchDriverNotifications(undefined,p.cursor);if(version!==p.version)return;setItems(old=>sortNotifications([...new Map([...old,...data.items].map(x=>[x.id,x])).values()]));p.cursor=data.nextCursor||null;setCursor(p.cursor);}
+    catch(e){console.warn("load older notifications",e);}
+    finally{if(version===p.version){p.busy=false;setMoreLoading(false);}}
+  },[]);
   const load = useCallback(async () => {
+    const p=page.current;const version=++p.version;p.busy=true;setMoreLoading(false);
     try {
       setLoading(true);
 
-      const data = await fetchDriverNotifications();
+      const data = await fetchDriverNotifications(undefined,null);
+      if(version!==p.version)return;
+      p.cursor=data.nextCursor||null;setCursor(p.cursor);
 
       const nextUnread = Number(data.unreadCount || 0);
 
@@ -62,6 +74,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
         console.warn("[Notification] set badge error:", err);
       }
     } catch (err: any) {
+      if(version!==p.version)return;p.cursor=null;setCursor(null);
       const message = String(err?.message || "").toLowerCase();
 
       if (message.includes("thiếu token")) {
@@ -77,7 +90,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       setItems([]);
       setUnreadCount(0);
     } finally {
-      setLoading(false);
+      if(version===p.version){p.busy=false;setLoading(false);}
     }
   }, []);
 
@@ -138,10 +151,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       unreadCount,
       loading,
       refresh: load,
+      loadMore,hasMore:!!cursor,moreLoading,
       markAllAsRead,
       updatePreference,
     }),
-    [items, unreadCount, loading, load, markAllAsRead, updatePreference],
+    [items, unreadCount, loading, load, markAllAsRead, updatePreference,loadMore,cursor,moreLoading],
   );
 
   return (

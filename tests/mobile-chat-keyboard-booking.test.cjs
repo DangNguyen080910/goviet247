@@ -48,14 +48,12 @@ test('all mobile apps request Android resize and provide a vibrating chat channe
  }
 });
 
-test('history focus waits for layout and includes the list offset',()=>{
+test('history focus requests a bounded scoped lookup and locates the item in the virtualized list',()=>{
  const source=read('apps/rider-mobile/app/trip-history.tsx');
- const start=source.indexOf('  useEffect(() => {\n    if (!focusTripId || !items.length');
- const end=source.indexOf('\n\n  const sortedItems',start);
- const code=compile(source.slice(start,end));
- for(const [focusCard,listTop,expected] of [[null,100,null],[{tripId:'old',y:300},100,null],[{tripId:'trip-1',y:300},null,null],[{tripId:'trip-1',y:300},100,388]]){
-  const positions=[];let done=false;
-  new Function('useEffect','focusTripId','items','didAutoFocus','focusCard','listTop','scrollViewRef','setTimeout','clearTimeout','setDidAutoFocus',code)(fn=>fn(),'trip-1',[{id:'trip-1'}],false,focusCard,listTop,{current:{scrollTo:p=>positions.push(p.y)}},fn=>{fn();return 1;},()=>{},v=>done=v);
-  assert.deepEqual(positions,expected===null?[]:[expected]);assert.equal(done,expected!==null);
- }
+ assert.match(source,/getRiderTripPage\(null,"history",focusTripId\)/);
+ assert.match(source,/<FlatList<TripItem>/);
+ assert.match(source,/sortedItems\.findIndex\(x=>x\.id===focusTripId\)/);
+ assert.match(source,/scrollToIndex\(\{index,animated:true,viewPosition:0\.1\}\)/);
+ assert.match(source,/onScrollToIndexFailed/);
+ assert.match(source,/focusRetry\.current\+\+>=5/);
 });

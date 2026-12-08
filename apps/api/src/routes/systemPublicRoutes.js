@@ -44,13 +44,15 @@ router.get("/rider-notifications", verifyToken, async (req, res) => {
   try {
     const userId = String(req.user?.uid || req.user?.id || "").trim();
     if (!userId) return res.status(401).json({ success: false, message: "Bạn cần đăng nhập." });
-    const rows = await notificationFeed(prisma, await riderNotificationScope(prisma, userId), userId);
-    return res.json({ success: true, items: rows.map(item => notificationItem({
+    const feed = await notificationFeed(prisma, await riderNotificationScope(prisma, userId), userId,"",req.query);
+    const rows=Array.isArray(feed)?feed:feed.items;
+    return res.json({ success: true,...(!Array.isArray(feed)?{nextCursor:feed.nextCursor,hasMore:feed.hasMore}:{}), items: rows.map(item => notificationItem({
       id: item.id, title: item.title, message: item.message, audience: item.audience,
       createdAt: item.createdAt, updatedAt: item.updatedAt,
       isPinned: item.isPinned, isPinnedByDefault: item.isPinnedByDefault, isCollapsed: item.isCollapsed,
     })) });
   } catch (err) {
+    if(err.status===400)return res.status(400).json({success:false,message:err.message});
     console.error("rider-notifications error:", err);
     return res.status(500).json({ success: false, message: "Không lấy được thông báo" });
   }

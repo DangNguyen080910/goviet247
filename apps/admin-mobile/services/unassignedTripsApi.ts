@@ -1,3 +1,4 @@
+import type {AdminTripPageMeta} from "./adminTripPaging";
 import { mapTripVehicle, type TripVehicleBinding } from "../utils/tripVehicle";
 import { tripDirection } from '../../api/src/shared/tripRoute.js';
 // Path: admin-mobile/services/unassignedTripsApi.ts
@@ -399,6 +400,24 @@ export async function fetchUnassignedTrips() {
   return items.map(mapTripItem);
 }
 
+export async function fetchUnassignedTripsPage(query: string) {
+  const data = (await adminRequest(`/api/admin/pending-trips?${query}`, {
+    method: "GET",
+  })) as {
+    meta?: AdminTripPageMeta;
+    items?: unknown[];
+    trips?: unknown[];
+  };
+
+  const items = Array.isArray(data?.trips)
+    ? data.trips
+    : Array.isArray(data?.items)
+      ? data.items
+      : [];
+
+  return {items:items.map(mapTripItem),meta:data?.meta};
+}
+
 export async function fetchUnassignedCancelledTrips() {
   const data = (await adminRequest("/api/admin/pending-trips/cancelled", {
     method: "GET",
@@ -414,6 +433,24 @@ export async function fetchUnassignedCancelledTrips() {
       : [];
 
   return items.map(mapTripItem);
+}
+
+export async function fetchUnassignedCancelledTripsPage(query: string) {
+  const data = (await adminRequest(`/api/admin/pending-trips/cancelled?${query}`, {
+    method: "GET",
+  })) as {
+    meta?: AdminTripPageMeta;
+    items?: unknown[];
+    trips?: unknown[];
+  };
+
+  const items = Array.isArray(data?.items)
+    ? data.items
+    : Array.isArray(data?.trips)
+      ? data.trips
+      : [];
+
+  return {items:items.map(mapTripItem),meta:data?.meta};
 }
 
 export async function fetchUnassignedTripDetail(tripId: string) {

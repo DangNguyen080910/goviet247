@@ -3,13 +3,15 @@ import { fetchWithTimeout } from "../../../mobile-chat/fetchWithTimeout.js";
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5050";
 const API = `${API_BASE}/api/public/system-notifications`;
 
-export async function getPublicSystemNotifications(params = {}) {
+export async function getPublicSystemNotifications(params = {}) {return (await getPublicNotificationPage(params)).items;}
+export async function getPublicNotificationPage(params = {}) {
   const query = new URLSearchParams();
 
   if (params.audience) {
     query.set("audience", String(params.audience).trim().toUpperCase());
   }
 
+  if(params.cursor!==undefined){query.set("pageSize",params.cursor?"20":"50");if(params.cursor)query.set("cursor",params.cursor);}
   const token = localStorage.getItem("gv247_customer_token");
   const base = token && (!params.audience || params.audience === "RIDER") ? `${API_BASE}/api/public/rider-notifications` : API;
   const url = query.toString() ? `${base}?${query.toString()}` : base;
@@ -28,7 +30,7 @@ export async function getPublicSystemNotifications(params = {}) {
     throw new Error(data?.message || "Không lấy được thông báo hệ thống.");
   }
 
-  return Array.isArray(data.items) ? data.items : [];
+  return {items:Array.isArray(data.items)?data.items:[],nextCursor:data.nextCursor||null};
 }
 export async function updateNotificationPreference(id, changes) {
   const token = localStorage.getItem("gv247_customer_token");

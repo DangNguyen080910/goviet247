@@ -1,5 +1,5 @@
+import AdminTripPagination, {useAdminTripPaging} from "../../components/admin/AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
-import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "../../../../api/src/shared/partnerTripCompletion.js";
 import { driverVehicleSummary } from "../../../../api/src/shared/driverVehicleSummary.js";
 import TripCode from "../../components/common/TripCode.jsx";
@@ -9,7 +9,7 @@ import ClearableSearchField from "../../components/common/ClearableSearchField.j
 import { getAdminUser } from "../../utils/adminAuth";
 import TripMoney from "../../components/admin/TripMoney";
 // Path: goviet247/apps/web/src/pages/admin/AdminTripsAssigned.jsx
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { formatCarType } from "../../utils/formatCarType";
 import AdminTableScroll, { tripActionCellStyle } from "../../components/admin/AdminTableScroll";
 import {
@@ -85,11 +85,7 @@ function pickPhone(user) {
 }
 
 
-function normalizeText(value) {
-  return String(value || "")
-    .toLowerCase()
-    .trim();
-}
+
 
 function formatNgayGio(value) {
   if (!value) return "—";
@@ -123,20 +119,7 @@ function getAssignedTripDriverName(trip) {
   );
 }
 
-const sortValues = {
-  id: t => t.tripId || t.id,
-  car: t => formatCarType(t.carType),
-  fuel: t => formatFuelPreference(t.fuelPreference),
-  pickupTime: t => tripSortDate(t.pickupTime),
-  returnTime: t => tripSortDate(t.returnTime),
-  price: t => tripSortNumber(t.totalPrice),
-  rider: getAssignedTripRiderName,
-  driver: getAssignedTripDriverName,
-  route: t => [normalizeDisplayAddress(t.pickupAddress), ...tripDestinationPoints(t).map(point => normalizeDisplayAddress(point.address))].filter(Boolean).join(" → "),
-  updated: t => tripSortDate(t.updatedAt),
-  cancelReason: t => t.cancelReason,
-  status: t => isAwaitingPartnerCompletion(t) ? PARTNER_COMPLETION_LABEL : t.status,
-};
+
 
 export default function AdminTripsAssigned() {
   const [tab, setTab] = useState("ACCEPTED");
@@ -145,6 +128,9 @@ export default function AdminTripsAssigned() {
   const [trips, setTrips] = useState([]);
   const [searchText, setSearchText] = useState("");
   const tripSort = useTripSort();
+  const paging = useAdminTripPaging(tab,searchText,tripSort.sort);
+  const requestVersion=useRef(0);
+  const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
 
   // Dialog change-status
   const [dlgOpen, setDlgOpen] = useState(false);
@@ -179,31 +165,26 @@ export default function AdminTripsAssigned() {
             : "Không có chuyến nào ở trạng thái ĐÃ HUỶ.";
 
   async function reload() {
-    setError("");
-    setLoading(true);
+    const key=paging.key+"|"+paging.query;if(key!==latestQuery.current)return;const version=++requestVersion.current;
+    setError("");setLoading(true);
     try {
-      const items = await fetchAssignedTrips(tab);
-      setTrips(items);
-    } catch (e) {
-      setTrips([]);
-      setError(e?.message || "Lỗi khi tải dữ liệu");
-    } finally {
-      setLoading(false);
-    }
+      const data=await fetchAssignedTrips(tab,paging.query);
+      if(version!==requestVersion.current||key!==latestQuery.current)return;
+      setTrips(data.trips||[]);paging.receive(data.meta);
+    } catch(e) {
+      if(version!==requestVersion.current||key!==latestQuery.current)return;
+      setTrips([]);setError(e?.message||"Lỗi khi tải dữ liệu");
+    } finally {if(version===requestVersion.current&&key===latestQuery.current)setLoading(false);}
   }
+  useEffect(()=>{reloadRef.current=reload;reload();return()=>{requestVersion.current++;};},[tab,paging.query]);
 
   useEffect(() => {
-    reloadRef.current = reload;
-  }, [tab]);
-
-  useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
-
-  useEffect(() => {
-    const handleRealtime = () => {
-      reloadRef.current?.();
+    let timer;
+    const handleRealtime = event => {
+      const {fromStatus,toStatus,status}=event?.detail||{};
+      const known=[fromStatus,toStatus,status].filter(Boolean);
+      if(known.length&&!known.includes(tab))return;
+      clearTimeout(timer);timer=setTimeout(()=>reloadRef.current?.(),200);
     };
 
     window.addEventListener("admin:trip_accepted", handleRealtime);
@@ -212,12 +193,13 @@ export default function AdminTripsAssigned() {
     window.addEventListener("admin:trip_schedule_updated", handleRealtime);
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("admin:trip_accepted", handleRealtime);
       window.removeEventListener("admin:trip_status_changed", handleRealtime);
       window.removeEventListener("admin:trip_cancelled", handleRealtime);
       window.removeEventListener("admin:trip_schedule_updated", handleRealtime);
     };
-  }, []);
+  }, [tab]);
 
   const openConfirm = (trip, toStatus) => {
     setDlgTrip(trip);
@@ -271,29 +253,7 @@ export default function AdminTripsAssigned() {
     await reload();
   };
 
-  const filteredRows = useMemo(() => {
-    const baseRows = Array.isArray(trips) ? trips : [];
-    const q = normalizeText(searchText);
-
-    if (!q) return baseRows;
-
-    return baseRows.filter((t) => {
-      const riderName = normalizeText(getAssignedTripRiderName(t));
-      const riderPhone = normalizeText(pickPhone(t?.rider) || t?.riderPhone);
-      const driverName = normalizeText(getAssignedTripDriverName(t));
-      const driverPhone = normalizeText(pickPhone(t?.driver));
-      const tripId = normalizeText(t?.id);
-
-      return (
-        tripId.includes(q) ||
-        riderName.includes(q) ||
-        riderPhone.includes(q) ||
-        driverName.includes(q) ||
-        driverPhone.includes(q)
-      );
-    });
-  }, [trips, searchText]);
-  const rows = sortTripRows(filteredRows, sortValues[tripSort.sort.column], tripSort.sort.direction);
+  const rows = trips;
 
   return (
     <Box sx={{ p: 2 }}>
@@ -340,7 +300,8 @@ export default function AdminTripsAssigned() {
             </Alert>
           ) : null}
 
-          {loading ? (
+          <AdminTripPagination paging={paging} loading={loading}/>
+      {loading ? (
             <Paper
               variant="outlined"
               sx={{

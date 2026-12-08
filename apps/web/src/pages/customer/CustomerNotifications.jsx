@@ -140,7 +140,7 @@ function NotificationCard({ id, title, message, createdAt, unread = false, tripI
 }
 
 export default function CustomerNotifications() {
-  const { notifications, notificationsLoading, markAllNotificationsRead, updateNotificationPreferences } =
+  const { notifications, notificationsLoading, markAllNotificationsRead, updateNotificationPreferences,loadOlderNotifications,hasOlderNotifications,olderNotificationsLoading } =
     useCustomerAuth();
 
   const daDanhDauDaDocRef = useRef(false);
@@ -240,6 +240,7 @@ export default function CustomerNotifications() {
                   unread={Boolean(item.isRead === false)}
                 />
               ))}
+              {hasOlderNotifications?<Button disabled={olderNotificationsLoading} onClick={loadOlderNotifications}>{olderNotificationsLoading?"Đang tải...":"Xem thêm thông báo"}</Button>:null}
             </Stack>
           )}
         </Stack>

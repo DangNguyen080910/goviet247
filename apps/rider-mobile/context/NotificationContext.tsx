@@ -9,10 +9,11 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import {
-  getSystemNotifications,
+  getNotificationPage,
   type RiderSystemNotificationItem,
 } from "../services/notificationApi";
 import { onRiderSocketEvent } from "../services/riderSocket";
@@ -30,6 +31,7 @@ type NotificationContextValue = {
   refreshing: boolean;
   refresh: (options?: { silent?: boolean }) => Promise<void>;
   markAllAsRead: () => Promise<void>;
+  loadMore:()=>Promise<void>;hasMore:boolean;moreLoading:boolean;
   updatePreference: (id: string, changes: { isPinned?: boolean; isCollapsed?: boolean }) => Promise<void>;
 };
 
@@ -53,6 +55,13 @@ export function NotificationProvider({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const [cursor,setCursor]=useState<string|null>(null),[moreLoading,setMoreLoading]=useState(false);
+  const page=useRef({version:0,busy:false,cursor:null as string|null});
+  const loadMore=useCallback(async()=>{const p=page.current;if(p.busy||!p.cursor)return;const version=p.version;p.busy=true;setMoreLoading(true);
+    try{const data=await getNotificationPage("RIDER",p.cursor);if(version!==p.version)return;setItems(old=>sortNotifications([...new Map([...old,...data.items].map(x=>[x.id,x])).values()]));p.cursor=data.nextCursor;setCursor(p.cursor);}
+    catch(e){console.warn("load older notifications",e);}
+    finally{if(version===p.version){p.busy=false;setMoreLoading(false);}}
+  },[]);
   const loadReadState = useCallback(async () => {
     if (!normalizedUserId) {
       setReadIds([]);
@@ -71,6 +80,7 @@ export function NotificationProvider({
 
   const refresh = useCallback(async (options?: { silent?: boolean }) => {
     const silent = Boolean(options?.silent);
+    const p=page.current;const version=++p.version;p.busy=true;setMoreLoading(false);
 
     try {
       if (silent) {
@@ -79,15 +89,19 @@ export function NotificationProvider({
         setLoading(true);
       }
 
-      const nextItems = await getSystemNotifications("RIDER");
-      setItems(Array.isArray(nextItems) ? nextItems : []);
+      const data = await getNotificationPage("RIDER",null);
+      if(version!==p.version)return;
+      setItems(data.items);p.cursor=data.nextCursor;setCursor(p.cursor);
     } catch (error) {
+      if(version!==p.version)return;
+      if(!silent){p.cursor=null;setCursor(null);}
       console.error("refresh rider notifications error:", error);
 
       if (!silent) {
         setItems([]);
       }
     } finally {
+      if(version!==p.version)return;p.busy=false;setRefreshing(false);setLoading(false);
       if (silent) {
         setRefreshing(false);
       } else {
@@ -97,9 +111,10 @@ export function NotificationProvider({
   }, []);
 
   useEffect(() => {
+    page.current.version++;page.current.cursor=null;page.current.busy=false;setCursor(null);setItems([]);setReadIds([]);
     void loadReadState();
-    void refresh({ silent: false });
-  }, [loadReadState, refresh]);
+    if(normalizedUserId)void refresh({ silent: false });else setLoading(false);
+  }, [loadReadState, refresh,normalizedUserId]);
 
   useEffect(() => {
     const offNotificationChanged = onRiderSocketEvent(
@@ -129,9 +144,9 @@ export function NotificationProvider({
   const markAllAsRead = useCallback(async () => {
     if (!normalizedUserId) return;
 
-    const nextReadIds = items
+    const nextReadIds = [...new Set([...readIds,...items
       .map((item) => String(item.id || "").trim())
-      .filter(Boolean);
+      .filter(Boolean)])];
 
     try {
       await saveRiderNotificationReadIds(normalizedUserId, nextReadIds);
@@ -140,7 +155,7 @@ export function NotificationProvider({
       console.error("mark rider notifications read error:", error);
       throw error;
     }
-  }, [items, normalizedUserId]);
+  }, [items, normalizedUserId,readIds]);
 
   const unreadCount = useMemo(() => {
     const readIdSet = new Set(readIds);
@@ -164,10 +179,11 @@ export function NotificationProvider({
       loading,
       refreshing,
       refresh,
+      loadMore,hasMore:!!cursor,moreLoading,
       markAllAsRead,
       updatePreference,
     }),
-    [items, unreadCount, loading, refreshing, refresh, markAllAsRead, updatePreference],
+    [items, unreadCount, loading, refreshing, refresh, markAllAsRead, updatePreference,loadMore,cursor,moreLoading],
   );
 
   return (

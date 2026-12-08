@@ -1,3 +1,5 @@
+import {userHistoryDates} from "../services/userHistoryDates.js";
+import {adminTripPage, adminTripPageMeta} from "../services/adminTripPage.js";
 import { isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "../shared/partnerTripCompletion.js";
 import {assertVehicleServesTrip,driverTripVehicleWhere} from '../services/tripVehiclePolicy.js';
 import {enqueueTripAutoApproval} from '../services/tripAutoApproval.js';
@@ -721,8 +723,19 @@ export async function listMyCustomerTrips(req, res) {
 
     const phoneNumbers = await getVerifiedRiderPhoneVariants(prisma, riderId);
     const pagination = tripPagination(req.query);
+    const scope = req.query.scope;
+    const terminal = ["COMPLETED", "CANCELLED"];
+    if(typeof req.query.activitySince==="string"){
+      const since=new Date(req.query.activitySince);
+      if(!Number.isFinite(+since))return res.status(400).json({success:false,message:"Thời gian không hợp lệ."});
+      const unreadCount=await prisma.trip.count({where:{AND:[riderTripAccessWhere(riderId,phoneNumbers),{updatedAt:{gt:since}},{OR:[{status:{in:["ACCEPTED","CONTACTED","IN_PROGRESS","COMPLETED","CANCELLED"]}},{status:"PENDING",OR:[{isVerified:true},{verifiedAt:{not:null}}]}]}]}});
+      return res.json({success:true,unreadCount});
+    }
+    const where = { AND: [riderTripAccessWhere(riderId, phoneNumbers),
+      ...(scope === "history" ? [{status:{in:terminal}},userHistoryDates(req.query)] : scope === "active" ? [{status:{notIn:terminal}}] : []),
+      ...(typeof req.query.tripId === "string" ? [{id:req.query.tripId}] : [])] };
     const rows = await prisma.trip.findMany({
-      where: riderTripAccessWhere(riderId, phoneNumbers),
+      where,
       orderBy: [{ createdAt: "desc" }, {id:"desc"}],
       include: {
         driver: {
@@ -1720,6 +1733,7 @@ export async function listMyTrips(req, res) {
           : { in: historyStatuses };
     }
 
+    if(scope==="history")Object.assign(where,userHistoryDates(req.query));
     const pagination = tripPagination(req.query);
     const rows = await prisma.trip.findMany({
       where,
@@ -1846,12 +1860,14 @@ export async function getDriverCancelHistory(req, res) {
       });
     }
 
-    const items = await prisma.driverTripPenaltyLog.findMany({
+    const pagination = tripPagination(req.query);
+    const rows = await prisma.driverTripPenaltyLog.findMany({
       where: {
         driverId: driverUserId,
+        ...((req.query.dateFrom||req.query.dateTo)?{trip:{is:userHistoryDates(req.query)}}:{}),
       },
-      orderBy: { createdAt: "desc" },
-      take: 100,
+      orderBy: [{ createdAt: "desc" }, {id:"desc"}],
+      ...(pagination?.args || {take:100}),
       include: {
         trip: {
           select: {
@@ -1878,7 +1894,8 @@ export async function getDriverCancelHistory(req, res) {
       },
     });
 
-    const data = items.map((item) => {
+    const page = tripPage(rows,pagination);
+    const data = page.items.map((item) => {
       const trip = item.trip;
 
       return {
@@ -1918,8 +1935,10 @@ export async function getDriverCancelHistory(req, res) {
     return res.json({
       success: true,
       items: data,
+      ...(pagination ? {nextCursor:page.nextCursor,hasMore:page.hasMore} : {}),
     });
   } catch (e) {
+    if(e.status===400)return res.status(400).json({success:false,message:e.message});
     console.error("[Trip] getDriverCancelHistory error:", e);
     return res.status(500).json({
       success: false,
@@ -1943,7 +1962,8 @@ export async function getMyDriverWalletTransactions(req, res) {
       });
     }
 
-    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const paging=tripPagination(req.query);
+    const limit = paging?.size || Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
 
     const profile = await prisma.driverProfile.findUnique({
       where: { userId: driverUserId },
@@ -1957,7 +1977,7 @@ export async function getMyDriverWalletTransactions(req, res) {
       });
     }
 
-    const items = await loadDriverWalletHistory(prisma, profile.id, limit, {
+    const result = await loadDriverWalletHistory(prisma, profile.id, limit, {
       trip: {
         select: {
           id: true,
@@ -1977,13 +1997,14 @@ export async function getMyDriverWalletTransactions(req, res) {
           paidAt: true,
         },
       },
-    });
+    },paging?{cursor:req.query.cursor}:null);
 
     return res.json({
       success: true,
-      items,
+      ...(paging?result:{items:result}),
     });
   } catch (e) {
+    if(e.status===400)return res.status(400).json({success:false,message:e.message});
     console.error("[DriverWallet] getMyDriverWalletTransactions error:", e);
     return res.status(500).json({
       success: false,
@@ -2503,9 +2524,10 @@ export async function getAssignedTrips(req, res) {
         ? { status: "CANCELLED", driverId: { not: null } }
         : { status };
 
+    const page = adminTripPage(req.query, where, {updatedAt:"desc"});
     const trips = await prisma.trip.findMany({
-      where,
-      orderBy: { updatedAt: "desc" },
+      where:page.where,
+      ...page.args,
       select: {
         id: true,
         status: true,
@@ -2580,10 +2602,10 @@ export async function getAssignedTrips(req, res) {
       driverPhone: trip.driver?.phones?.[0]?.e164 || "",
     }));
 
-    return res.json({ success: true, trips: data });
+    return res.json({ success: true, trips: data, ...await adminTripPageMeta(prisma,page) });
   } catch (error) {
     console.error("getAssignedTrips error:", error);
-    return res.status(500).json({ success: false, message: "Lỗi server" });
+    return res.status(error?.status || 500).json({ success: false, message: error?.status === 400 ? error.message : "Lỗi server" });
   }
 }
 
@@ -2928,14 +2950,10 @@ export async function adminChangeTripStatus(req, res) {
 export async function adminListUnverifiedTrips(req, res) {
   try {
     const moneyConfig = await prisma.tripConfig.findFirst();
+    const page = adminTripPage(req.query,{status:"PENDING",isVerified:false,cancelledAt:null},{createdAt:"asc"},200);
     const items = await prisma.trip.findMany({
-      where: {
-        status: "PENDING",
-        isVerified: false,
-        cancelledAt: null,
-      },
-      orderBy: { createdAt: "asc" },
-      take: 200,
+      where:page.where,
+      ...page.args,
       include: {
         rider: {
           select: {
@@ -2969,12 +2987,13 @@ export async function adminListUnverifiedTrips(req, res) {
     return res.json({
       success: true,
       items: mapped,
+      ...await adminTripPageMeta(prisma,page),
     });
   } catch (e) {
     console.error("[adminListUnverifiedTrips] error:", e);
-    return res.status(500).json({
+    return res.status(e?.status || 500).json({
       success: false,
-      message: "Lỗi server",
+      message: e?.status === 400 ? e.message : "Lỗi server",
     });
   }
 }

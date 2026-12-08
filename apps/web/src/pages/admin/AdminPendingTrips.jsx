@@ -26,9 +26,10 @@ export default function AdminPendingTrips() {
   }, [location.search, location.key]);
 
   useEffect(() => {
+    let timer;
     const tangRefresh = () => {
       if (location.pathname.startsWith("/admin/pending")) {
-        setRefreshKey((k) => k + 1);
+        clearTimeout(timer);timer=setTimeout(()=>setRefreshKey(k=>k+1),200);
       }
     };
 
@@ -39,6 +40,7 @@ export default function AdminPendingTrips() {
     window.addEventListener("admin:dashboard_changed", tangRefresh);
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("admin:new_trip", tangRefresh);
       window.removeEventListener("admin:trip_accepted", tangRefresh);
       window.removeEventListener("admin:trip_status_changed", tangRefresh);
@@ -81,7 +83,7 @@ export default function AdminPendingTrips() {
       />
 
       <PendingTripsTable
-        key={`${tab}-${refreshKey}`}
+        refreshKey={refreshKey}
         showCustomer
         mode={tab === 0 ? "active" : "cancelled"}
         searchText={searchText}

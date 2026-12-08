@@ -1,3 +1,4 @@
+import {useCursorList} from "../../mobile-chat/useCursorList";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 // Path: goviet247/apps/driver-mobile/app/wallet.tsx
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -30,6 +31,7 @@ import {
   createMyDriverWithdrawRequest,
   deleteMyDriverBankAccount,
   getMyDriverWalletSummary,
+  getDriverWalletPage,
   setMyDriverDefaultBankAccount,
   type DriverBankAccountSummary,
   type DriverWalletSummaryData,
@@ -71,6 +73,10 @@ export default function WalletScreen() {
   );
   const [error, setError] = useState("");
   const [tab, setTab] = useState<WalletTab>("OVERVIEW");
+  const txnHistory=useCursorList<DriverWalletTransactionItem>(async cursor=>{const token=await getDriverToken();if(!token)throw new Error("Bạn cần đăng nhập.");return getDriverWalletPage(token,false,cursor);});
+  const withdrawalHistory=useCursorList<DriverWithdrawRequestItem>(async cursor=>{const token=await getDriverToken();if(!token)throw new Error("Bạn cần đăng nhập.");return getDriverWalletPage(token,true,cursor);});
+  useEffect(()=>{if(tab==="HISTORY"){void txnHistory.refresh();void withdrawalHistory.refresh();}},[tab,txnHistory.refresh,withdrawalHistory.refresh]);
+
 
   const [bankForm, setBankForm] = useState<BankFormState>(EMPTY_BANK_FORM);
   const [bankFormError, setBankFormError] = useState("");
@@ -334,6 +340,7 @@ export default function WalletScreen() {
   const onRefresh = async () => {
     setRefreshing(true);
     await loadWallet();
+    if(tab==="HISTORY")await Promise.all([txnHistory.refresh(),withdrawalHistory.refresh()]);
   };
 
   const handleGoBack = () => {
@@ -1375,27 +1382,33 @@ export default function WalletScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Lịch sử giao dịch ví</Text>
 
-          {transactions.length === 0 ? (
+          {txnHistory.items.length === 0 ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyText}>Chưa có giao dịch nào.</Text>
             </View>
           ) : (
-            transactions.map(renderTransactionItem)
+            txnHistory.items.filter(item=>String(item.type)!=="TRIP_CANCEL_PENALTY").map(renderTransactionItem)
           )}
+          {txnHistory.error?<Text style={styles.emptyText}>{txnHistory.error}</Text>:null}
+          {txnHistory.loading?<ActivityIndicator/>:null}
+          {txnHistory.hasMore||txnHistory.error?<TouchableOpacity onPress={txnHistory.hasMore?txnHistory.loadMore:txnHistory.refresh}><Text style={styles.emptyText}>Tải thêm / thử lại giao dịch</Text></TouchableOpacity>:null}
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Lịch sử yêu cầu rút tiền</Text>
 
-          {withdrawRequests.length === 0 ? (
+          {withdrawalHistory.items.length === 0 ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyText}>
                 Chưa có yêu cầu rút tiền nào.
               </Text>
             </View>
           ) : (
-            withdrawRequests.map(renderWithdrawItem)
+            withdrawalHistory.items.map(renderWithdrawItem)
           )}
+          {withdrawalHistory.error?<Text style={styles.emptyText}>{withdrawalHistory.error}</Text>:null}
+          {withdrawalHistory.loading?<ActivityIndicator/>:null}
+          {withdrawalHistory.hasMore||withdrawalHistory.error?<TouchableOpacity onPress={withdrawalHistory.hasMore?withdrawalHistory.loadMore:withdrawalHistory.refresh}><Text style={styles.emptyText}>Tải thêm / thử lại yêu cầu rút tiền</Text></TouchableOpacity>:null}
         </View>
       </>
     );

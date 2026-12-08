@@ -1,3 +1,5 @@
+import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
+import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleInfo from "../components/TripVehicleInfo";
 import TripVehicleButton from "../components/TripVehicleButton";
@@ -13,7 +15,7 @@ import TripMoney from "../components/TripMoney";
 import TourServiceSummary from "../components/TourServiceSummary";
 import TripAudiencePicker from '../components/TripAudiencePicker';
 // Path: goviet247/apps/admin-mobile/app/pending-trips.tsx
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
@@ -36,8 +38,8 @@ import { formatScheduleInput, scheduleInputToIso } from "../utils/tripTime";
 import {
   cancelPendingTrip,
   fetchPendingTripDetail,
-  fetchPendingVerifyCancelledTrips,
-  fetchPendingVerifyTrips,
+  fetchPendingVerifyCancelledTripsPage,
+  fetchPendingVerifyTripsPage,
   manualAdjustPendingTrip,
   PendingTripDetail,
   PendingTripItem,
@@ -59,19 +61,6 @@ function formatDateTime(value: string | null | undefined) {
   return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-function buildSearchText(item: PendingTripItem) {
-  return [
-    item.id,
-    item.riderName,
-    item.riderPhone,
-    item.pickupAddress,
-    item.dropoffAddress,
-    ...(item.stops || []).map((stop) => stop?.address || ""),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
 
 
 function getTripTypeLabel(
@@ -250,43 +239,10 @@ export default function PendingTripsScreen() {
       "Admin đã xác nhận lại địa chỉ chi tiết và giá cuối với khách.",
   });
 
-  const filteredItems = useMemo(() => {
-    const keyword = searchText.trim().toLowerCase();
-    if (!keyword) return items;
-
-    return items.filter((item) => buildSearchText(item).includes(keyword));
-  }, [items, searchText]);
-
-  const loadData = useCallback(
-    async (showRefreshSpinner = false) => {
-      try {
-        if (showRefreshSpinner) {
-          setRefreshing(true);
-        } else {
-          setLoading(true);
-        }
-
-        if (tab === "PENDING") {
-          setItems(await fetchPendingVerifyTrips());
-        } else {
-          setItems(await fetchPendingVerifyCancelledTrips());
-        }
-      } catch (error) {
-        console.error("load pending trips error:", error);
-        setItems([]);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [tab],
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      loadData(false);
-    }, [loadData]),
-  );
+  const filteredItems=items;
+  const pager=useAdminTripPaging(tab,searchText,query=>tab==="PENDING"?fetchPendingVerifyTripsPage(query):fetchPendingVerifyCancelledTripsPage(query),{setItems,setLoading,setRefreshing});
+  const loadData=pager.reload;
+  useFocusEffect(useCallback(()=>{void loadData(false);},[loadData]));
 
   const closeDetailModal = useCallback(async () => {
     try{await flushDriverNoteDraft(selectedTripId);}catch(error:any){Alert.alert("Chưa lưu được ghi chú",error.message);return false;}
@@ -735,6 +691,7 @@ export default function PendingTripsScreen() {
           placeholderTextColor="#98a2b3"
           style={styles.searchInput}
         />
+        <AdminTripDateFilter onApply={pager.setDates}/>
 
         {loading ? (
           <View style={styles.loadingWrap}>
@@ -744,6 +701,9 @@ export default function PendingTripsScreen() {
         ) : (
           <FlatList
             data={filteredItems}
+            onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
+            onEndReachedThreshold={0.35}
+            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void (items.length?pager.loadMore():pager.reload())}/>}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}

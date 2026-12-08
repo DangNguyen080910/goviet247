@@ -34,7 +34,7 @@ import FeedbackOutlinedIcon from "@mui/icons-material/FeedbackOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import { Navigate, useNavigate, useLocation } from "react-router-dom";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
-import { getMyTrips } from "../../api/trips";
+import { getRiderTripPage } from "../../api/trips";
 import { updateMe } from "../../api/auth";
 import { FOOTER_H } from "../../components/customer/CustomerLayout";
 import { io } from "socket.io-client";
@@ -320,6 +320,28 @@ export default function CustomerProfile() {
   const [tripLoading, setTripLoading] = useState(true);
   const [trips, setTrips] = useState([]);
 
+  const [dateFrom,setDateFrom]=useState("");const [dateTo,setDateTo]=useState("");
+  const [historyDates,setHistoryDates]=useState({dateFrom:"",dateTo:""});
+  const [historyCursor,setHistoryCursor]=useState(null);
+  const [historyLoading,setHistoryLoading]=useState(false);
+  const pageRef=useRef({token:null,version:0,busy:false,cursor:null,loadedMore:false});
+  async function readFirst(currentToken){
+    const [history,active,focused]=await Promise.all([getRiderTripPage(currentToken,null,"history",undefined,historyDates),getRiderTripPage(currentToken,null,"active"),focusTripId?getRiderTripPage(currentToken,null,"history",focusTripId):Promise.resolve({items:[]})]);
+    return {items:[...new Map([...history.items,...active.items,...focused.items].map(x=>[x.id,x])).values()],cursor:history.nextCursor};
+  }
+  async function loadOlderTrips(){
+    const state=pageRef.current;if(!state.cursor||state.busy||state.token!==token)return;
+    const version=state.version;state.busy=true;setHistoryLoading(true);
+    try{const page=await getRiderTripPage(token,state.cursor,"history",undefined,historyDates);if(version!==state.version)return;
+      setTrips(old=>[...new Map([...old,...page.items].map(x=>[x.id,x])).values()]);
+      state.loadedMore=true;state.cursor=page.nextCursor;setHistoryCursor(page.nextCursor);
+    }catch(e){if(version===state.version)setSnackbar({open:true,severity:"error",message:e.message});}
+    finally{if(version===state.version){state.busy=false;setHistoryLoading(false);}}
+  }
+  function mergeFirst(prev,items){
+    const ids=new Set(items.map(x=>x.id));
+    return [...items,...prev.filter(x=>["COMPLETED","CANCELLED"].includes(x.status)&&!ids.has(x.id))].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  }
   useEffect(()=>{
     if(!focusTripId||tripLoading||didFocusTrip.current===focusTripId)return;
     const node=focusedTripNodes.current.get(focusTripId);if(!node)return;
@@ -429,11 +451,15 @@ export default function CustomerProfile() {
     if (!currentToken) return;
 
     try {
-      const items = await getMyTrips(currentToken);
+      const state=pageRef.current;if(state.token!==currentToken||state.busy)return;
+      const version=state.version;state.busy=true;
+      const {items,cursor}=await readFirst(currentToken).finally(()=>{if(state.version===version)state.busy=false;});
+      if(state.version!==version||state.token!==currentToken)return;
+      if(!state.loadedMore){state.cursor=cursor;setHistoryCursor(cursor);}
 
       setTrips((prev) => {
         void notifyTripRealtimeChanges(prev, items);
-        return mergeTripsPreserveOrder(prev, items);
+        return mergeFirst(prev,items);
       });
 
       hasLoadedTripsRef.current = true;
@@ -442,8 +468,11 @@ export default function CustomerProfile() {
     }
   }
 
+  const refreshTripsRef=useRef(refreshTripsSilent);refreshTripsRef.current=refreshTripsSilent;
+
   useEffect(() => {
     let mounted = true;
+    const state=pageRef.current;state.version++;state.token=token;state.cursor=null;state.busy=false;state.loadedMore=false;setHistoryCursor(null);setHistoryLoading(false);setTrips([]);
 
     async function loadTrips({ silent = false } = {}) {
       if (!token) {
@@ -458,13 +487,16 @@ export default function CustomerProfile() {
           setTripLoading(true);
         }
 
-        const items = await getMyTrips(token);
+        if(state.busy)return;
+        const version=state.version;state.busy=true;
+        const {items,cursor}=await readFirst(token).finally(()=>{if(state.version===version)state.busy=false;});
 
         if (!mounted) return;
+        if(!state.loadedMore){state.cursor=cursor;setHistoryCursor(cursor);}
 
         setTrips((prev) => {
           void notifyTripRealtimeChanges(prev, items);
-          return mergeTripsPreserveOrder(prev, items);
+          return mergeFirst(prev,items);
         });
 
         hasLoadedTripsRef.current = true;
@@ -501,19 +533,19 @@ export default function CustomerProfile() {
     loadTrips();
 
     const timer = window.setInterval(() => {
-      loadTrips({ silent: true });
+      if(document.visibilityState==="visible")loadTrips({ silent: true });
     }, 10000);
 
     document.addEventListener("visibilitychange", handleVisibleRefresh);
     window.addEventListener("focus", handleWindowFocus);
 
     return () => {
-      mounted = false;
+      mounted = false;state.version++;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", handleVisibleRefresh);
       window.removeEventListener("focus", handleWindowFocus);
     };
-  }, [token]);
+  }, [token,focusTripId,historyDates]);
 
   useEffect(() => {
     if (!token || !user?.id) {
@@ -545,7 +577,7 @@ export default function CustomerProfile() {
 
     socket.on("rider:trip_changed", async (payload) => {
       console.log("[Rider Socket] rider:trip_changed", payload);
-      await refreshTripsSilent(token);
+      await refreshTripsRef.current(token);
     });
 
     return () => {
@@ -913,6 +945,12 @@ export default function CustomerProfile() {
               </Stack>
 
               {justCreated&&<Alert severity="success" sx={{mb:2}}>Đặt chuyến thành công. Mở Liên hệ chuyến để nhắn GoViet247 và theo dõi tài xế nhận chuyến.</Alert>}
+              <Stack direction={{xs:"column",sm:"row"}} spacing={1}>
+                <TextField size="small" type="date" label="Từ ngày đón" value={dateFrom} InputLabelProps={{shrink:true}} onChange={e=>setDateFrom(e.target.value)}/>
+                <TextField size="small" type="date" label="Đến ngày đón" value={dateTo} InputLabelProps={{shrink:true}} onChange={e=>setDateTo(e.target.value)}/>
+                <Button disabled={!!(dateFrom&&dateTo&&dateFrom>dateTo)} onClick={()=>setHistoryDates({dateFrom,dateTo})}>Lọc lịch sử</Button>
+                <Button onClick={()=>{setDateFrom("");setDateTo("");setHistoryDates({dateFrom:"",dateTo:""});}}>Xoá lọc</Button>
+              </Stack>
               {tripLoading ? (
                 <Box sx={{ py: 4, textAlign: "center" }}>
                   <CircularProgress size={28} />
@@ -1323,6 +1361,7 @@ export default function CustomerProfile() {
                       </Stack>
                     </Paper>
                   ))}
+                  {historyCursor?<Button disabled={historyLoading} onClick={loadOlderTrips}>{historyLoading?"Đang tải...":"Tải thêm chuyến"}</Button>:null}
                 </Stack>
               )}
             </CardContent>

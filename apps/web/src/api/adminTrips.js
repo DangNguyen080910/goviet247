@@ -40,11 +40,11 @@ export async function fetchAdminDashboard() {
 }
 
 // ✅ Danh sách chuyến chờ duyệt (PENDING + isVerified=false)
-export async function fetchUnverifiedTrips() {
-  const data = await request("/api/trips/admin/trips/unverified", {
+export async function fetchUnverifiedTrips(query = "") {
+  const data = await request(`/api/trips/admin/trips/unverified?${query}`, {
     method: "GET",
   });
-  return data?.items || [];
+  return query ? data : data?.items || [];
 }
 
 // ✅ Duyệt chuyến (set isVerified=true)
@@ -65,12 +65,12 @@ export async function verifyTrip(tripId, note, driverIds, carType, fuelType, reg
 }
 
 // ✅ Assigned trips (ACCEPTED / IN_PROGRESS / COMPLETED)
-export async function fetchAssignedTrips(status) {
-  const qs = new URLSearchParams({ status }).toString();
+export async function fetchAssignedTrips(status, query = "") {
+  const qs = new URLSearchParams(query); qs.set("status",status);
   const data = await request(`/api/trips/admin/trips/assigned?${qs}`, {
     method: "GET",
   });
-  return data?.trips || [];
+  return query ? data : data?.trips || [];
 }
 
 export async function changeAssignedTripStatus(tripId, toStatus, note) {

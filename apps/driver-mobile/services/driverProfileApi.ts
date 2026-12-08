@@ -1,3 +1,4 @@
+import {fetchWithTimeout} from "../../mobile-chat/fetchWithTimeout.js";
 // Path: goviet247/apps/driver-mobile/services/driverProfileApi.ts
 import { ApiError as AuthApiError } from "./authApi";
 import { Platform } from "react-native";
@@ -613,4 +614,12 @@ export async function updateOperatingProvince(token: string, operatingProvinceCo
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.success) throw new Error(data.message || "Không thể cập nhật tỉnh/thành nhận chuyến.");
   return data.profile as Pick<DriverProfileData, "operatingProvinceCode" | "operatingProvinceConfirmedAt">;
+}
+
+export async function getDriverWalletPage<T extends DriverWalletTransactionItem|DriverWithdrawRequestItem>(token:string,withdrawal:boolean,cursor:string|null=null):Promise<{items:T[];nextCursor:string|null}>{
+ const qs=new URLSearchParams({pageSize:"20",...(cursor?{cursor}:{})});
+ const endpoint=withdrawal?"/api/driver/profile/withdrawal-history":"/api/trips/driver/wallet-transactions";
+ const res=await fetchWithTimeout(`${API_BASE_URL}${endpoint}?${qs}`,{headers:{Authorization:`Bearer ${token}`}});
+ const data=await res.json();if(!res.ok||!data.success)throw new Error(data.message||"Không tải được lịch sử ví.");
+ return {items:data.items||[],nextCursor:data.nextCursor||null};
 }

@@ -1,3 +1,4 @@
+import { tripPagination, tripPage } from "../services/tripPagination.js";
 import { loadDriverWalletHistory } from "../services/driverWalletHistory.js";
 import { driverDocumentKey } from "../services/s3Service.js";
 import { legacyDriverContract, buildContractAcceptance, validateRegistrationSubmission, lockContractPublication } from "../services/driverContract.js";
@@ -1388,4 +1389,17 @@ export async function updateMyOperatingProvince(req, res) {
     console.error("Update operating province error", error);
     return res.status(500).json({ success: false, message: "Không thể cập nhật tỉnh/thành nhận chuyến. Vui lòng thử lại." });
   }
+}
+
+export async function getMyDriverWithdrawalHistory(req,res){
+ try{
+  const userId=req.user?.uid||req.user?.id;
+  if(!userId)return res.status(401).json({success:false,message:"Unauthorized"});
+  const profile=await prisma.driverProfile.findUnique({where:{userId},select:{id:true}});
+  if(!profile)return res.status(404).json({success:false,message:"Không tìm thấy hồ sơ tài xế."});
+  const pagination=tripPagination({...req.query,pageSize:req.query.pageSize??20});
+  const rows=await prisma.driverWithdrawRequest.findMany({where:{driverProfileId:profile.id},orderBy:[{createdAt:"desc"},{id:"desc"}],...pagination.args,include:{bankAccount:true}});
+  const page=tripPage(rows,pagination);
+  return res.json({success:true,...page,items:page.items.map(item=>({id:item.id,amount:item.amount,status:item.status,note:item.note,rejectReason:item.rejectReason,settlementWeek:item.settlementWeek,createdAt:item.createdAt,approvedAt:item.approvedAt,paidAt:item.paidAt,bankAccount:item.bankAccount?toWithdrawBankAccountSummary(item.bankAccount):null}))});
+ }catch(e){return res.status(e.status===400?400:500).json({success:false,message:e.status===400?e.message:"Không tải được lịch sử rút tiền."});}
 }

@@ -1,3 +1,4 @@
+import type {AdminTripPageMeta} from "./adminTripPaging";
 import { mapTripVehicle, type TripVehicleBinding } from "../utils/tripVehicle";
 import { tripDirection } from '../../api/src/shared/tripRoute.js';
 // Path: goviet247/apps/admin-mobile/services/assignedTripsApi.ts
@@ -391,6 +392,26 @@ export async function fetchAssignedTrips(status: AssignedTripsTabStatus) {
       : [];
 
   return items.map(mapAssignedTripItem);
+}
+
+export async function fetchAssignedTripsPage(status: AssignedTripsTabStatus, query: string) {
+  const qs = new URLSearchParams(query); qs.set("status",status);
+
+  const data = (await adminRequest(`/api/trips/admin/trips/assigned?${qs}`, {
+    method: "GET",
+  })) as {
+    meta?: AdminTripPageMeta;
+    trips?: unknown[];
+    items?: unknown[];
+  };
+
+  const items = Array.isArray(data?.trips)
+    ? data.trips
+    : Array.isArray(data?.items)
+      ? data.items
+      : [];
+
+  return {items:items.map(mapAssignedTripItem),meta:data.meta};
 }
 
 export async function fetchAssignedTripDetail(tripId: string) {

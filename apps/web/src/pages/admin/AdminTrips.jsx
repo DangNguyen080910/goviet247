@@ -1,5 +1,5 @@
+import AdminTripPagination, {useAdminTripPaging} from "../../components/admin/AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
-import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
 import { tripDestinationPoints } from '../../../../api/src/shared/tripRoute.js';
@@ -7,7 +7,7 @@ import ClearableSearchField from "../../components/common/ClearableSearchField.j
 import TripMoney from "../../components/admin/TripMoney";
 import TripAudienceDialog from '../../components/admin/TripAudienceDialog';
 // Path: goviet247/apps/web/src/pages/admin/AdminTrips.jsx
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Typography,
@@ -61,11 +61,11 @@ function formatFuelPreference(value) {
 }
 
 // GET /api/admin/trips/unverified-cancelled
-async function fetchUnverifiedCancelledTrips() {
+async function fetchUnverifiedCancelledTrips(query = "") {
   const token = getAdminToken();
   if (!token) throw new Error("Thiếu token admin");
 
-  const res = await fetch("/api/admin/trips/unverified-cancelled", {
+  const res = await fetch(`/api/admin/trips/unverified-cancelled?${query}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -77,30 +77,12 @@ async function fetchUnverifiedCancelledTrips() {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
 
-  return Array.isArray(data?.items) ? data.items : [];
+  return query ? data : Array.isArray(data?.items) ? data.items : [];
 }
 
-function normalizeText(value) {
-  return String(value || "")
-    .toLowerCase()
-    .trim();
-}
 
-const sortValues = {
-  id: t => t.tripId || t.id,
-  pickup: t => normalizeDisplayAddress(t.pickupAddress),
-  dropoff: t => tripDestinationPoints(t).map(point => normalizeDisplayAddress(point.address)).join(" → "),
-  car: t => formatCarType(t.carType),
-  fuel: t => formatFuelPreference(t.fuelPreference),
-  pickupTime: t => tripSortDate(t.pickupTime),
-  returnTime: t => tripSortDate(t.returnTime),
-  price: t => tripSortNumber(t.totalPrice),
-  cancelReason: t => t.cancelReason,
-  cancelledAt: t => tripSortDate(t.cancelledAt),
-  creator: t => t.creatorName,
-  rider: t => t.riderName,
-  kind: t => t.verifiedNote === "Driver huỷ chuyến" || t.cancelReason === "Driver huỷ chuyến" ? "Tài xế huỷ" : "Mới",
-};
+
+
 
 export default function AdminTrips() {
   const [audienceTripId, setAudienceTripId] = useState("");
@@ -113,6 +95,9 @@ export default function AdminTrips() {
   const [cancelTripId, setCancelTripId] = useState("");
   const [searchText, setSearchText] = useState("");
   const tripSort = useTripSort();
+  const paging = useAdminTripPaging(tab,searchText,tripSort.sort);
+  const requestVersion=useRef(0);
+  const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
 
   const [toast, setToast] = useState({
     open: false,
@@ -123,43 +108,27 @@ export default function AdminTrips() {
   const loadRef = useRef(null);
 
   async function load() {
+    const key=paging.key+"|"+paging.query;if(key!==latestQuery.current)return;const version=++requestVersion.current;
     setLoading(true);
-
     try {
-      if (tab === 0) {
-        const data = await fetchUnverifiedTrips();
-        setItems(Array.isArray(data) ? data : []);
-      } else {
-        const data = await fetchUnverifiedCancelledTrips();
-        setItems(Array.isArray(data) ? data : []);
-      }
-    } catch (e) {
-      setToast({
-        open: true,
-        severity: "error",
-        message: e.message || "Không tải được danh sách chuyến.",
-      });
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
+      const data=tab===0?await fetchUnverifiedTrips(paging.query):await fetchUnverifiedCancelledTrips(paging.query);
+      if(version!==requestVersion.current||key!==latestQuery.current)return;
+      setItems(data.items||[]);paging.receive(data.meta);
+    } catch(e) {
+      if(version!==requestVersion.current||key!==latestQuery.current)return;
+      setToast({open:true,severity:"error",message:e.message||"Không tải được danh sách chuyến."});setItems([]);
+    } finally {if(version===requestVersion.current&&key===latestQuery.current)setLoading(false);}
   }
-
-  useEffect(() => {
-    loadRef.current = load;
-  }, [tab]);
-
-  useEffect(() => {
-    load();
-  }, [tab]);
+  useEffect(()=>{loadRef.current=load;load();return()=>{requestVersion.current++;};},[tab,paging.query]);
 
   // realtime: new trip + driver cancel + status change
   useEffect(() => {
+    let timer;
     const reloadIfPendingTab = () => {
       // chỉ reload khi đang ở tab "Chờ duyệt"
       if (tab === 0) {
         console.log("[AdminTrips] Realtime reload triggered");
-        loadRef.current?.();
+        clearTimeout(timer);timer=setTimeout(()=>loadRef.current?.(),200);
       }
     };
 
@@ -168,6 +137,7 @@ export default function AdminTrips() {
     window.addEventListener("admin:dashboard_changed", reloadIfPendingTab);
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("admin:new_trip", reloadIfPendingTab);
       window.removeEventListener(
         "admin:trip_status_changed",
@@ -177,23 +147,7 @@ export default function AdminTrips() {
     };
   }, [tab]);
 
-  const filteredRows = useMemo(() => {
-    const q = normalizeText(searchText);
-    const baseRows = Array.isArray(items) ? items : [];
-
-    if (!q) return baseRows;
-
-    return baseRows.filter((t) => {
-      const riderName = normalizeText(t?.riderName);
-      const riderPhone = normalizeText(t?.riderPhone);
-      const tripId = normalizeText(t?.id);
-
-      return (
-        tripId.includes(q) || riderName.includes(q) || riderPhone.includes(q)
-      );
-    });
-  }, [items, searchText]);
-  const rows = sortTripRows(filteredRows, sortValues[tripSort.sort.column], tripSort.sort.direction);
+  const rows = items;
 
   return (
     <Box>
@@ -223,6 +177,7 @@ export default function AdminTrips() {
         sx={{ mb: 2, maxWidth: 520 }}
       />
 
+      <AdminTripPagination paging={paging} loading={loading}/>
       {loading ? (
         <Stack direction="row" alignItems="center" gap={2} sx={{ py: 3 }}>
           <CircularProgress size={22} />

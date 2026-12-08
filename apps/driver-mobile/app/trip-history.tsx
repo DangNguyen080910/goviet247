@@ -1,3 +1,5 @@
+import HistoryDateFilter,{type HistoryDates} from "../../mobile-chat/HistoryDateFilter";
+import {useCursorList} from "../../mobile-chat/useCursorList";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { TripChatButton } from "../services/tripChat";
 import { driverTripTitle } from "../utils/tripPresentation";
@@ -13,7 +15,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
+  FlatList,
   ActivityIndicator,
   RefreshControl,
   StatusBar,
@@ -21,8 +23,7 @@ import {
 } from "react-native";
 
 import {
-  getDriverTripHistory,
-  getDriverCancelHistory,
+  getDriverHistoryPage,
   type MyTripItem,
   type DriverCancelledTripItem,
 } from "../services/tripApi";
@@ -31,10 +32,10 @@ import { showError, showSuccess } from "../services/toast";
 export default function TripHistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [trips, setTrips] = useState<MyTripItem[]>([]);
-  const [cancelledTrips, setCancelledTrips] = useState<
-    DriverCancelledTripItem[]
-  >([]);
+  const [dates,setDates]=useState<HistoryDates>({dateFrom:"",dateTo:""});
+  const completed=useCursorList<MyTripItem>(cursor=>getDriverHistoryPage(false,cursor,dates));
+  const cancelled=useCursorList<DriverCancelledTripItem>(cursor=>getDriverHistoryPage(true,cursor,dates));
+  const trips=completed.items, cancelledTrips=cancelled.items;
   const [tab, setTab] = useState<"ALL" | "COMPLETED" | "CANCELLED">("ALL");
 
   const topInset =
@@ -44,24 +45,18 @@ export default function TripHistoryScreen() {
 
   const loadTrips = useCallback(async () => {
     try {
-      const [historyData, cancelData] = await Promise.all([
-        getDriverTripHistory("COMPLETED"),
-        getDriverCancelHistory(),
-      ]);
-
-      setTrips(historyData || []);
-      setCancelledTrips(cancelData || []);
+      await Promise.all([completed.refresh(),cancelled.refresh()]);
     } catch (err) {
       console.error("load history trips error", err);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [completed.refresh,cancelled.refresh]);
 
   useEffect(() => {
     loadTrips();
-  }, [loadTrips]);
+  }, [loadTrips,dates]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -308,14 +303,17 @@ export default function TripHistoryScreen() {
         <View style={styles.headerIconButton} />
       </View>
 
-      <ScrollView
+      <FlatList<MyTripItem|DriverCancelledTripItem>
+        data={filteredItems}
+        keyExtractor={item=>item.id}
+        renderItem={({item})=>renderHistoryItem(item)}
         contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh}/>}
         showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.tabs}>
+        onEndReached={()=>{if(tab!=="CANCELLED")void completed.loadMore();if(tab!=="COMPLETED")void cancelled.loadMore();}}
+        onEndReachedThreshold={0.3}
+        ListHeaderComponent={(
+        <View><HistoryDateFilter onChange={setDates}/><View style={styles.tabs}>
           <TabButton
             label="Tất cả"
             active={tab === "ALL"}
@@ -331,14 +329,17 @@ export default function TripHistoryScreen() {
             active={tab === "CANCELLED"}
             onPress={() => setTab("CANCELLED")}
           />
-        </View>
+        </View></View>
 
-        {filteredItems.length === 0 ? (
-          <Text style={styles.empty}>Chưa có chuyến nào</Text>
-        ) : (
-          filteredItems.map(renderHistoryItem)
         )}
-      </ScrollView>
+        ListEmptyComponent={<Text style={styles.empty}>Chưa có chuyến nào</Text>}
+        ListFooterComponent={<View>
+          {(completed.error||cancelled.error)?<TouchableOpacity onPress={onRefresh}><Text style={styles.empty}>{completed.error||cancelled.error} — Thử lại</Text></TouchableOpacity>:null}
+          {(completed.loading||cancelled.loading)?<ActivityIndicator/>:null}
+          {(tab!=="CANCELLED"&&completed.hasMore||tab!=="COMPLETED"&&cancelled.hasMore)?<TouchableOpacity onPress={()=>{if(tab!=="CANCELLED")void completed.loadMore();if(tab!=="COMPLETED")void cancelled.loadMore();}}><Text style={styles.empty}>Tải thêm chuyến</Text></TouchableOpacity>:null}
+        </View>}
+      />
+
     </SafeAreaView>
   );
 }

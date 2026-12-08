@@ -390,3 +390,11 @@ export async function getDriverSupportConfig(): Promise<DriverSupportConfig | nu
   const successPayload = payload as ApiSystemConfigSuccess | null;
   return successPayload?.data ?? null;
 }
+
+export async function getDriverHistoryPage<T extends MyTripItem|DriverCancelledTripItem>(cancelled:boolean,cursor:string|null=null,dates?:{dateFrom:string;dateTo:string}):Promise<{items:T[];nextCursor:string|null}>{
+ const headers=await buildAuthHeaders();
+ const qs=new URLSearchParams({pageSize:"20",...(cursor?{cursor}:{}),...(!cancelled?{scope:"history",status:"COMPLETED"}:{}),...(dates?.dateFrom?{dateFrom:dates.dateFrom}:{}),...(dates?.dateTo?{dateTo:dates.dateTo}:{})});
+ const res=await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/${cancelled?"cancel-history":"my"}?${qs}`,{headers});
+ const data=await parseJsonSafe(res); if(!res.ok||!data?.success)throw new Error(data?.message||"Không tải được lịch sử.");
+ return {items:data.items||[],nextCursor:data.nextCursor||null};
+}

@@ -40,7 +40,7 @@ function formatDateTime(value: string | null | undefined) {
 
 export default function RiderNotificationsScreen() {
   const insets = useSafeAreaInsets();
-  const { items, loading, refreshing, refresh, markAllAsRead, updatePreference } =
+  const { items, loading, refreshing, refresh, markAllAsRead, updatePreference,loadMore,hasMore,moreLoading } =
     useNotifications();
   const [errorText, setErrorText] = useState("");
 
@@ -174,6 +174,7 @@ export default function RiderNotificationsScreen() {
             })}
           </View>
         )}
+        {hasMore?<Pressable disabled={moreLoading} onPress={loadMore}><Text style={{textAlign:"center",padding:16,color:"#2563EB"}}>{moreLoading?"Đang tải...":"Xem thêm thông báo"}</Text></Pressable>:null}
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,3 +1,4 @@
+
 import { mapTripVehicle, type TripVehicleBinding } from "../utils/tripVehicle";
 // Path: goviet247/apps/admin-mobile/services/pendingTripsApi.ts
 import { adminRequest } from "./adminRequest";
@@ -102,6 +103,15 @@ export async function fetchPendingVerifyTrips() {
   return items.map(mapTripItem);
 }
 
+export async function fetchPendingVerifyTripsPage(query: string) {
+  const data = await adminRequest(`/api/trips/admin/trips/unverified?${query}`, {
+    method: "GET",
+  });
+
+  const items = Array.isArray(data?.items) ? data.items : [];
+  return {items:items.map(mapTripItem),meta:data?.meta};
+}
+
 export async function fetchPendingVerifyCancelledTrips() {
   const data = await adminRequest("/api/admin/trips/unverified-cancelled", {
     method: "GET",
@@ -109,6 +119,15 @@ export async function fetchPendingVerifyCancelledTrips() {
 
   const items = Array.isArray(data?.items) ? data.items : [];
   return items.map(mapTripItem);
+}
+
+export async function fetchPendingVerifyCancelledTripsPage(query: string) {
+  const data = await adminRequest(`/api/admin/trips/unverified-cancelled?${query}`, {
+    method: "GET",
+  });
+
+  const items = Array.isArray(data?.items) ? data.items : [];
+  return {items:items.map(mapTripItem),meta:data?.meta};
 }
 
 export type PendingTripDetail = TripVehicleBinding & {

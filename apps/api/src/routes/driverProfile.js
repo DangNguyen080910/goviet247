@@ -10,6 +10,7 @@ import {
   deleteMyDriverBankAccount,
   getMyDriverProfile,
   getMyDriverWalletSummary,
+  getMyDriverWithdrawalHistory,
   setMyDriverDefaultBankAccount,
 } from "../controllers/driverProfileController.js";
 import {
@@ -36,6 +37,7 @@ router.patch("/me/operating-province", verifyToken, updateMyOperatingProvince);
 
 // Lấy tổng quan ví tài xế hiện tại
 router.get("/wallet-summary", verifyToken, getMyDriverWalletSummary);
+router.get("/withdrawal-history", verifyToken, getMyDriverWithdrawalHistory);
 
 // Lấy danh sách thông báo của tài xế hiện tại
 router.get("/notifications", verifyToken, getMyDriverNotifications);
