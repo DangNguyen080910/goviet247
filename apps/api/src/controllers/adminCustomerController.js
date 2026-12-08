@@ -169,6 +169,17 @@ async function findCustomerUserById(userId) {
   });
 }
 
+// Count only trips currently cancelled, using the same riderId relation as riderTrips.
+async function customerCancelledTripCounts(customers) {
+  if (!customers.length) return new Map();
+  const rows = await prisma.trip.groupBy({
+    by: ["riderId"],
+    where: { riderId: { in: customers.map(customer => customer.id) }, status: "CANCELLED" },
+    _count: { _all: true },
+  });
+  return new Map(rows.map(row => [row.riderId, row._count._all]));
+}
+
 // GET /api/admin/customers?q=&status=&phoneVerified=&sort=&page=&pageSize=
 // status: all|ACTIVE|SUSPENDED
 // phoneVerified: all|true|false
@@ -255,6 +266,7 @@ export async function getCustomers(req, res) {
       phone: "phone",
       appplatform: "appPlatform",
       tripcount: "tripCount",
+      cancelledtripcount: "cancelledTripCount",
       status: "status",
       createdat: "createdAt",
       exitrequestedat: "exitRequestedAt",
@@ -263,11 +275,16 @@ export async function getCustomers(req, res) {
     const sortColumn = customerSortColumns[String(sortMatch?.[1] || "createdAt").toLowerCase()] || "createdAt";
     const sortDirection = sortMatch?.[2] === "asc" ? 1 : -1;
     const collator = new Intl.Collator("vi", { numeric: true, sensitivity: "base" });
+    // Only count the whole filtered result if sorting by cancellations; otherwise count the page.
+    const cancelledForSort = sortColumn === "cancelledTripCount"
+      ? await customerCancelledTripCounts(filtered)
+      : null;
     const sortValue = (item) => {
       if (sortColumn === "name") return item.riderProfile?.fullName || item.displayName || item.phones?.[0]?.e164 || "";
       if (sortColumn === "phone") return item.phones?.[0]?.e164 || "";
       if (sortColumn === "appPlatform") return item.riderAppUsages.map((usage) => usage.platform).sort().join(",");
       if (sortColumn === "tripCount") return Number(item._count?.riderTrips || 0);
+      if (sortColumn === "cancelledTripCount") return cancelledForSort.get(item.id) ?? 0;
       if (sortColumn === "status") return item.riderProfile?.status || "ACTIVE";
       return new Date(item.createdAt || 0).getTime();
     };
@@ -286,7 +303,12 @@ export async function getCustomers(req, res) {
     });
 
     const total = filtered.length;
-    const items = filtered.slice(skip, skip + take);
+    const pageItems = filtered.slice(skip, skip + take);
+    const cancelledCounts = cancelledForSort ?? await customerCancelledTripCounts(pageItems);
+    const items = pageItems.map(item => ({
+      ...item,
+      cancelledTripCount: cancelledCounts.get(item.id) ?? 0,
+    }));
 
     return res.json({
       success: true,

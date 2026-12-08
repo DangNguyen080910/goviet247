@@ -74,6 +74,7 @@ const CUSTOMER_SORT_COLUMNS = {
   phone: "SĐT",
   appPlatform: "Rider app",
   tripCount: "Tổng chuyến",
+  cancelledTripCount: "Chuyến đã hủy",
   createdAt: "Ngày tạo",
   exitRequestedAt: "Yêu cầu xóa / Đăng nhập lại",
   exitReturnedAt: "Ngày đăng nhập lại",
@@ -530,6 +531,7 @@ export default function AdminCustomers() {
               {sortableHeader("phone")}
               {sortableHeader("appPlatform")}
               {sortableHeader("tripCount")}
+              {sortableHeader("cancelledTripCount")}
               {sortableHeader("createdAt")}
               {sortableHeader("status")}
               {sortableHeader("exitRequestedAt")}
@@ -561,6 +563,9 @@ export default function AdminCustomers() {
                   )) : <Chip size="small" label="Chưa ghi nhận" />}
                 </TableCell>
                 <TableCell>{c._count?.riderTrips ?? 0}</TableCell>
+                <TableCell sx={{ color: c.cancelledTripCount > 0 ? "error.main" : "text.primary", fontWeight: c.cancelledTripCount > 0 ? 600 : 400 }}>
+                  {c.cancelledTripCount ?? "—"}
+                </TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap" }}>{formatCustomerCreatedAt(c.createdAt)}</TableCell>
 
                 <TableCell>
@@ -575,7 +580,7 @@ export default function AdminCustomers() {
 
             {customers.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7}>
+                <TableCell colSpan={8}>
                   <Typography color="text.secondary">
                     Không có khách hàng phù hợp.
                   </Typography>
