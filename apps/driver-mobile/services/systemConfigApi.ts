@@ -39,3 +39,11 @@ export async function getDriverSupportPhone() {
     return "";
   }
 }
+
+// Keep the configured company name and copyright intact, wrapping at the existing separator.
+export function formatDriverFooterCopyright(value: unknown, brandName = "GoViet247"): string {
+  const configured = typeof value === "string" ? value.trim() : "";
+  return configured
+    ? configured.replace(/\s+[-–—]\s+/, "\n")
+    : `© 2023–${new Date().getFullYear()} ${brandName}`;
+}

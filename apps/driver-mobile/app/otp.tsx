@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { requestOtp, verifyOtp, logoutSession, requestDriverSetupOtp, completeDriverPasswordSetup } from "../services/authApi";
 import { setDriverToken } from "../services/storage";
+import { formatDriverFooterCopyright, getPublicSystemConfig } from "../services/systemConfigApi";
 import { API_BASE_URL } from "../constants/api";
 
 function formatMmSs(totalSeconds: number) {
@@ -35,6 +36,7 @@ export default function OtpScreen() {
     session_id?: string;
     setup?: string;
     resend_after?: string;
+    expires_at?: string;
   }>();
 
   const initialPhone = useMemo(
@@ -54,11 +56,13 @@ export default function OtpScreen() {
   const [resending, setResending] = useState(false);
   const initialResend = Date.parse(String(params.resend_after || "")) || Date.now() + 30000;
   const [resendAt, setResendAt] = useState(initialResend);
-  const [expiresAt, setExpiresAt] = useState(initialResend + 150000);
+  const [expiresAt, setExpiresAt] = useState(Date.parse(String(params.expires_at || "")) || initialResend + 150000);
   const [now, setNow] = useState(Date.now());
   const expireSecondsLeft = Math.max(0, Math.ceil((expiresAt - now) / 1000));
   const resendSecondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
   const busyRef = useRef(false);
+  const [footerCopyright, setFooterCopyright] = useState("");
+  const [brandName, setBrandName] = useState("GoViet247");
   const [supportPhone, setSupportPhone] = useState("");
   const [showPassword,setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
@@ -85,10 +89,10 @@ export default function OtpScreen() {
   useEffect(() => {
     async function loadSupport() {
       try {
-        const { getDriverSupportPhone } =
-          await import("../services/systemConfigApi");
-        const phone = await getDriverSupportPhone();
-        setSupportPhone(phone || "");
+        const config = await getPublicSystemConfig();
+        setSupportPhone(String(config?.supportPhoneDriver || "").trim());
+        setFooterCopyright(String(config?.footerCopyright || ""));
+        setBrandName(String(config?.brandName || "GoViet247"));
       } catch (err) {
         console.warn("loadSupport error:", err);
       }
@@ -244,7 +248,7 @@ export default function OtpScreen() {
       setSessionId(data.session_id);
       setCode("");
       const nextResend = Date.parse(data.resend_after) || Date.now() + 30000;
-      setResendAt(nextResend); setExpiresAt(nextResend + 150000); setNow(Date.now());
+      setResendAt(nextResend); setExpiresAt(Date.parse(data.expires_at || "") || nextResend + 150000); setNow(Date.now());
     } catch (error: any) {
       setErrorText(error?.message || "Không gửi lại được OTP.");
     } finally {
@@ -274,7 +278,7 @@ export default function OtpScreen() {
             <View style={styles.container}>
               <View style={styles.heroBox}>
                 <Text style={styles.brand}>Xác minh OTP</Text>
-                <Text style={styles.brandSub}>GoViet247 Driver</Text>
+                <Text style={styles.brandSub}>{brandName} Driver</Text>
               </View>
 
               <View style={styles.card}>
@@ -323,9 +327,9 @@ export default function OtpScreen() {
                 {isSetupFlow ? (
                   <>
                     <Text style={styles.label}>Mật khẩu mới (ít nhất 6 ký tự)</Text>
-                    <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoComplete="new-password" style={styles.input} editable={!loading} />
+                    <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoCorrect={false} placeholderTextColor="#64748B" autoComplete="new-password" style={[styles.input, styles.passwordInput]} editable={!loading} />
                     <Text style={styles.label}>Nhập lại mật khẩu</Text>
-                    <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} autoComplete="new-password" style={styles.input} editable={!loading} />
+                    <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoCorrect={false} placeholderTextColor="#64748B" autoComplete="new-password" style={[styles.input, styles.passwordInput]} editable={!loading} />
                   </>
                 ) : null}
 
@@ -383,8 +387,7 @@ export default function OtpScreen() {
 
               <View style={styles.footer}>
                 <Text style={styles.footerText}>
-                  © 2023–{new Date().getFullYear()} GoViet247{"\n"}
-                  Công ty TNHH Công nghệ ViNa LightHouse
+                  {formatDriverFooterCopyright(footerCopyright, brandName)}
                 </Text>
 
                 {supportPhone ? (
@@ -505,6 +508,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     letterSpacing: 6,
   },
+  passwordInput: { letterSpacing: 0 },
   inputDisabled: {
     opacity: 0.65,
   },

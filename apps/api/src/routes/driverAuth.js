@@ -3,7 +3,7 @@ import { Router } from "express";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../utils/db.js";
-import { otpIpRateLimit } from "../middleware/otpIpRateLimit.js";
+import { otpAuthIpRateLimit } from "../middleware/otpIpRateLimit.js";
 import { createRequestRateLimit } from "../middleware/requestRateLimit.js";
 import { requestOtp, verifyDriverSetupOtp } from "../services/otpService.js";
 import { verifyToken, requireAdmin } from "../middleware/authMiddleware.js";
@@ -86,7 +86,7 @@ router.post("/login", loginIpLimit, async (req, res) => {
 });
 
 // OTP remains available only for first setup. A password account must use password or support recovery.
-router.post("/setup-otp", otpIpRateLimit, async (req, res) => {
+router.post("/setup-otp", otpAuthIpRateLimit, async (req, res) => {
   try {
     const { phone: rawPhone } = otpBody.parse(req.body || {});
     const phone = normalizeDriverPhone(rawPhone);
@@ -94,7 +94,7 @@ router.post("/setup-otp", otpIpRateLimit, async (req, res) => {
     const existing = await prisma.phone.findUnique({ where: { e164: phone }, include: { user: { select: { driverCredential: { select: { userId: true } } } } } });
     if (existing?.user?.driverCredential) return res.status(409).json({ success: false, code: "PASSWORD_LOGIN", message: "Nếu bạn đã có mật khẩu, hãy đăng nhập bằng số điện thoại và mật khẩu hoặc liên hệ hỗ trợ." });
     const result = await requestOtp(phone, "DRIVER");
-    return res.json({ success: true, session_id: result.sessionId, resend_after: result.resendAfter });
+    return res.json({ success: true, session_id: result.sessionId, resend_after: result.resendAfter, expires_at: result.expiresAt });
   } catch (error) {
     if (error?.name === "ZodError") return res.status(400).json({ success: false, message: "Số điện thoại không hợp lệ." });
     if (error?.code === "OTP_PHONE_LOCKED" || error?.code === "OTP_SEND_LIMIT" || error?.code === "OTP_RESEND_COOLDOWN") {

@@ -10,6 +10,7 @@ type RequestOtpResponse = {
   success: boolean;
   session_id: string;
   resend_after: string;
+  expires_at?: string;
 };
 
 type VerifyOtpResponse = {

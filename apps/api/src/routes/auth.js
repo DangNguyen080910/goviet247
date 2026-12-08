@@ -10,7 +10,7 @@ import {
 import { userSessions, pushSessionKey } from "../services/userSessions.js";
 import { verifyToken } from "../middleware/authMiddleware.js";
 
-import { otpIpRateLimit } from "../middleware/otpIpRateLimit.js";
+import { otpAuthIpRateLimit } from "../middleware/otpIpRateLimit.js";
 
 export const router = Router();
 
@@ -61,7 +61,7 @@ function getUserRoleForResponse(user) {
 // =====================================================
 router.post(
   "/request-otp",
-  otpIpRateLimit,
+  otpAuthIpRateLimit,
   requestOtpHandler,
 );
 

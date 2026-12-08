@@ -76,6 +76,7 @@ export default function LoginScreen() {
                 value={username}
                 onChangeText={setUsername}
                 placeholder="Nhập username"
+                placeholderTextColor="#64748B"
                 autoCapitalize="none"
                 autoCorrect={false}
                 editable={!submitting}
@@ -88,6 +89,7 @@ export default function LoginScreen() {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Nhập password"
+                placeholderTextColor="#64748B"
                 secureTextEntry
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -166,6 +168,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    color: "#111827",
     backgroundColor: "#fff",
   },
   button: {

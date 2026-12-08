@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { randomInt } from "node:crypto";
 import { prisma } from "../utils/db.js";
 import { sendSms } from "./smsService.js";
+import { isAppReviewPhone, isUnlimitedAppReviewPhone } from "./appReviewOtp.js";
 
 // =====================================================
 // CẤU HÌNH OTP
@@ -19,15 +20,6 @@ const OTP_FALLBACK_ON_SMS_FAIL =
   String(process.env.OTP_FALLBACK_ON_SMS_FAIL || "false")
     .trim()
     .toLowerCase() === "true";
-
-const APP_REVIEW_PHONE_E164 =
-  process.env.APP_REVIEW_PHONE_E164 || "";
-
-const APP_REVIEW_OTP = process.env.APP_REVIEW_OTP || "";
-
-function isAppReviewPhone(e164) {
-  return process.env.APP_REVIEW_LOGIN_ENABLED === "true" && /^\+84\d{9}$/.test(APP_REVIEW_PHONE_E164) && /^\d{6}$/.test(APP_REVIEW_OTP) && String(e164 || "").trim() === APP_REVIEW_PHONE_E164;
-}
 
 // =====================================================
 // HELPER CHUNG
@@ -57,10 +49,10 @@ export function respondToOtpLock(res, error) {
   return true;
 }
 
-async function lockOtpPhone(tx, phoneId) {
+async function lockOtpPhone(tx, phoneId, purpose) {
   await tx.$queryRaw`SELECT "id" FROM "Phone" WHERE "id" = ${phoneId} FOR UPDATE`;
   const phone = await tx.phone.findUniqueOrThrow({ where: { id: phoneId } });
-  assertOtpAvailable(phone);
+  if (!(purpose === "AUTH" && isUnlimitedAppReviewPhone(phone.e164))) assertOtpAvailable(phone);
   return phone;
 }
 
@@ -100,8 +92,10 @@ export async function assertOtpSendAvailable(tx, phoneId) {
 async function createOtpSession(e164, data) {
   return prisma.$transaction(async (tx) => {
     const phone = await tx.phone.upsert({ where: { e164 }, create: { e164 }, update: {} });
-    await lockOtpPhone(tx, phone.id);
-    await assertOtpSendAvailable(tx, phone.id);
+    await lockOtpPhone(tx, phone.id, data.purpose);
+    if (!(data.purpose === "AUTH" && isUnlimitedAppReviewPhone(e164))) {
+      await assertOtpSendAvailable(tx, phone.id);
+    }
     return tx.otpSession.create({ data: { ...data, phoneId: phone.id } });
   });
 }
@@ -111,7 +105,7 @@ async function verifyOtpAttempt(sessionId, code, purpose, onVerified) {
   if (!initialSession) throw new Error("PHIEN_KHONG_TON_TAI");
 
   const result = await prisma.$transaction(async (tx) => {
-    const phone = await lockOtpPhone(tx, initialSession.phoneId);
+    const phone = await lockOtpPhone(tx, initialSession.phoneId, purpose);
     const session = await tx.otpSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new Error("PHIEN_KHONG_TON_TAI");
     if (session.purpose !== purpose) throw new Error("PHIEN_KHONG_DUNG_MUC_DICH");
@@ -122,10 +116,11 @@ async function verifyOtpAttempt(sessionId, code, purpose, onVerified) {
     await tx.otpAttempt.create({ data: { sessionId, phoneId: phone.id, success } });
     if (!success) {
       const streak = (phone.otpLockedUntil ? 0 : phone.otpFailureStreak) + 1;
-      const lockedUntil = streak >= OTP_FAILURE_LIMIT ? new Date(Date.now() + OTP_LOCK_MS) : null;
+      const review = purpose === "AUTH" && isUnlimitedAppReviewPhone(phone.e164);
+      const lockedUntil = !review && streak >= OTP_FAILURE_LIMIT ? new Date(Date.now() + OTP_LOCK_MS) : null;
       await tx.phone.update({
         where: { id: phone.id },
-        data: { otpFailureStreak: streak, otpLockedUntil: lockedUntil },
+        data: { otpFailureStreak: review ? 0 : streak, otpLockedUntil: lockedUntil },
       });
       await tx.otpSession.update({
         where: { id: sessionId },
@@ -289,13 +284,13 @@ export async function requestOtp(e164, appRole = "RIDER") {
   const normalizedRole = normalizeAppRole(appRole);
 
   const isAppReviewLogin = isAppReviewPhone(e164);
-  const code = isAppReviewLogin ? APP_REVIEW_OTP : randomCode();
+  const code = isAppReviewLogin ? process.env.APP_REVIEW_OTP : randomCode();
 
   const codeHash = await bcrypt.hash(code, 10);
 
   const now = new Date();
   const expiresAt = new Date(now.getTime() + TTL_SEC * 1000);
-  const resendAfter = new Date(now.getTime() + RESEND_COOLDOWN_SEC * 1000);
+  const resendAfter = new Date(now.getTime() + (isUnlimitedAppReviewPhone(e164) ? 0 : RESEND_COOLDOWN_SEC * 1000));
 
   const session = await createOtpSession(e164, {
     codeHash,
@@ -322,6 +317,7 @@ export async function requestOtp(e164, appRole = "RIDER") {
   return {
     sessionId: session.id,
     resendAfter,
+    expiresAt,
     otp: code,
   };
 }

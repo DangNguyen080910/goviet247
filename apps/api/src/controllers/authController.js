@@ -142,6 +142,7 @@ export async function requestOtpHandler(req, res) {
       success: true,
       session_id: result.sessionId,
       resend_after: result.resendAfter,
+      expires_at: result.expiresAt,
 
       // 👇 chỉ hiện khi test mode
       ...(isTestMode && { debug_otp: result.otp }),

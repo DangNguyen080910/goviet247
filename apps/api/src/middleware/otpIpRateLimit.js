@@ -1,3 +1,4 @@
+import { isUnlimitedAppReviewPhone, normalizeReviewPhone } from "../services/appReviewOtp.js";
 import { isIP } from "node:net";
 
 const WINDOW_MS = 5 * 60 * 1000;
@@ -50,4 +51,12 @@ export function otpIpRateLimit(req, res, next) {
   entry.count += 1;
   if (entry.count === MAX_REQUESTS) entry.expiresAt = now + LOCK_MS;
   return next();
+}
+
+// Do not let review traffic consume the real-phone IP budget. Trip OTP keeps
+// the original middleware and never uses this exception.
+export function otpAuthIpRateLimit(req, res, next) {
+  if (typeof req.body?.phone === "string" && req.body.phone.length <= 40 &&
+      isUnlimitedAppReviewPhone(normalizeReviewPhone(req.body.phone))) return next();
+  return otpIpRateLimit(req, res, next);
 }
