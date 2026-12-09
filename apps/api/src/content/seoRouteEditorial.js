@@ -12,6 +12,163 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-tay-ninh": {
+    "title": "Thuê xe TP.HCM đi Tây Ninh | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Tây Ninh, núi Bà Đen, Tòa Thánh Cao Đài hoặc Trảng Bàng. Đón tận nơi, biết giá trước, không đặt cọc.",
+    "h1": "Thuê xe riêng TP.HCM đi Tây Ninh",
+    "intro": [
+      "Đi lễ núi Bà Đen, tham quan Tòa Thánh Cao Đài, gặp đối tác ở Trảng Bàng hay về thăm gia đình? GoViet247 giúp bạn đặt xe từ nhà, khách sạn hoặc văn phòng tại TP.HCM đến địa chỉ cần đến.",
+      "Xe riêng không ghép khách, biết giá trước khi đặt, không đặt cọc và thanh toán sau khi hoàn thành chuyến. Chủ động lịch đi, điểm ghé và nơi đón về."
+    ],
+    "sections": [
+      {
+        "heading": "Tây Ninh: chọn đúng điểm đến trước khi đặt",
+        "paragraphs": [
+          "Tỉnh Tây Ninh hiện bao gồm địa bàn Long An và Tây Ninh trước đây. Chọn đúng phường, xã và địa chỉ cụ thể; giá đi Trảng Bàng không mặc định giống giá tới núi Bà Đen.",
+          "Nếu đi lễ, chọn cổng khu du lịch núi Bà Đen hoặc điểm gặp trên đường ô tô có thể tiếp cận. Xe đưa đón tới điểm hẹn dưới chân núi, không bao gồm vé cáp treo hoặc vé tham quan."
+        ]
+      },
+      {
+        "heading": "Xem giá xe TP.HCM đi Tây Ninh",
+        "paragraphs": [
+          "Giá phụ thuộc điểm đón trả, loại xe, lịch đi, chiều đi và điểm ghé. Muốn ghé hai địa điểm trong ngày, nhập cả hai trước khi xem báo giá.",
+          "Nếu đi khứ hồi, xác định giờ về dự kiến và kiểm tra thời gian chờ, phạm vi phục vụ trước khi xác nhận; không mặc định xe chờ suốt ngày."
+        ]
+      },
+      {
+        "heading": "Chọn xe cho gia đình, đoàn hành hương hoặc công tác",
+        "items": [
+          "Xe 5 chỗ: nhóm nhỏ, hành lý gọn.",
+          "Xe 7 chỗ: gia đình có người lớn tuổi hoặc mang nhiều đồ, tùy sức chứa thực tế.",
+          "Xe 16 chỗ: đoàn đông, cần trao đổi số hành khách, hành lý và chỗ lên xuống xe."
+        ]
+      },
+      {
+        "heading": "Gợi ý chuyến Tây Ninh đi về trong ngày",
+        "items": [
+          "Xuất phát theo giờ tham quan dự kiến; ghé núi Bà Đen và dành đủ thời gian lên xuống núi.",
+          "Nếu lịch cho phép, ghé Tòa Thánh Cao Đài hoặc ăn trưa trước khi quay về. Kiểm tra giờ tham quan và quy định tại nơi thờ tự.",
+          "Hẹn tài xế tại cổng hoặc bãi đón được phép, dự phòng thời gian cuối tuần và dịp lễ."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Xe có đón tận nhà để đi núi Bà Đen không?",
+        "answer": "Nhập địa chỉ nhà và cổng khu du lịch; nếu hẻm hạn chế xe, thống nhất điểm gặp phù hợp."
+      },
+      {
+        "question": "Xe có đưa khách lên đỉnh núi không?",
+        "answer": "Không. Xe đưa đến điểm tiếp cận bằng đường ô tô; vé và dịch vụ lên núi đặt riêng."
+      },
+      {
+        "question": "Có ghé Tòa Thánh rồi về TP.HCM được không?",
+        "answer": "Thêm điểm ghé và giờ về trước khi xem giá, kiểm tra phạm vi phục vụ và thời gian chờ."
+      },
+      {
+        "question": "Đi Trảng Bàng có giá giống đi núi Bà Đen không?",
+        "answer": "Không mặc định. Chọn chính xác địa chỉ trả để nhận báo giá theo hành trình."
+      },
+      {
+        "question": "Có phải đặt cọc không?",
+        "answer": "Không cần đặt cọc; thanh toán sau khi hoàn thành chuyến và xem giá trước khi xác nhận."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-di-nui-ba-den",
+        "label": "Thuê xe đi núi Bà Đen"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-trang-bang",
+        "label": "Xe TP.HCM đi Trảng Bàng"
+      },
+      {
+        "path": "/thue-xe-di-kcn-trang-bang",
+        "label": "Xe đi khu công nghiệp Trảng Bàng"
+      }
+    ],
+    "cta": "Nhập điểm đón TP.HCM, địa chỉ ở Tây Ninh và giờ đi hoặc giờ về để xem giá."
+  },
+  "thue-xe-tphcm-di-nha-trang": {
+    "title": "Thuê xe TP.HCM đi Nha Trang | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Nha Trang, khách sạn ven biển hoặc resort. Chọn xe 5, 7, 16 chỗ, xem giá trước, không ghép khách.",
+    "h1": "Thuê xe riêng TP.HCM đi Nha Trang",
+    "intro": [
+      "Đi nghỉ biển dài ngày, về thăm gia đình hay đi công tác ở Nha Trang? GoViet247 giúp bạn đặt xe từ địa chỉ tại TP.HCM đến khách sạn, nhà riêng hoặc địa điểm làm việc ở Nha Trang.",
+      "Xe riêng không ghép khách, chủ động giờ xuất phát, xem giá trước khi đặt, không đặt cọc và thanh toán sau khi hoàn thành chuyến."
+    ],
+    "sections": [
+      {
+        "heading": "Chọn đúng khách sạn, resort hoặc điểm trả trên bờ",
+        "paragraphs": [
+          "Khách lưu trú ở trung tâm Nha Trang nên nhập tên khách sạn hoặc địa chỉ ven biển. Nếu nghỉ khu vực Cam Ranh hoặc Bãi Dài, chọn đúng resort thay vì dùng tên Nha Trang chung.",
+          "Nếu đi đảo Hòn Tre, nhập bến tàu hoặc điểm trung chuyển trên bờ do nơi lưu trú xác nhận. Xe đường bộ không bao gồm vé tàu, cáp treo hoặc dịch vụ trên đảo."
+        ]
+      },
+      {
+        "heading": "Chuẩn bị và xem giá cho chuyến đường dài",
+        "paragraphs": [
+          "Dự phòng thời gian đón khách, nghỉ dọc đường và giao thông. Nên sắp xếp giờ xuất phát để phù hợp lịch nhận phòng, tránh hẹn sát giờ hoạt động đã đặt trước.",
+          "Báo giá phụ thuộc địa chỉ, loại xe, lịch đi, điểm ghé và chiều đi. Hãy nhập lịch khứ hồi nếu đã biết ngày giờ về, kiểm tra chi phí chờ hoặc qua đêm nếu có."
+        ]
+      },
+      {
+        "heading": "Chọn xe cho chuyến biển nhiều ngày",
+        "items": [
+          "Xe 5 chỗ: cặp đôi hoặc nhóm nhỏ ít vali.",
+          "Xe 7 chỗ: gia đình có hành lý nhiều ngày; cân nhắc số ghế sử dụng và khoang đồ.",
+          "Xe 16 chỗ: đoàn đông, chuyến công ty; xác nhận số khách, hành lý và nơi đỗ xe tại khách sạn."
+        ]
+      },
+      {
+        "heading": "Gợi ý nghỉ dưỡng Nha Trang 3 ngày 2 đêm",
+        "items": [
+          "Ngày 1: xuất phát từ TP.HCM, dừng nghỉ khi cần, nhận phòng; dạo biển nếu còn thời gian.",
+          "Ngày 2: khám phá Tháp Bà Ponagar, dạo biển hoặc chọn tour đảo tùy nhu cầu. Xác nhận điểm đưa đón trên bờ và thời gian tham quan.",
+          "Ngày 3: trả phòng, chốt giờ đón và khởi hành về TP.HCM đủ sớm; xe đưa đón không mặc định bao gồm xe tham quan."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Đi TP.HCM đến Nha Trang mất bao lâu?",
+        "answer": "Tùy địa chỉ, lộ trình và giao thông. Nhập điểm đón trả để xem ước tính trên bản đồ, dự phòng dừng nghỉ."
+      },
+      {
+        "question": "Nha Trang và resort ở Cam Ranh có cùng giá không?",
+        "answer": "Không mặc định; chọn đúng địa chỉ nơi lưu trú để tính hành trình."
+      },
+      {
+        "question": "Có đưa xe đến Vinpearl trên đảo không?",
+        "answer": "Xe đưa tới điểm trung chuyển đường bộ đã thống nhất. Dịch vụ qua đảo đặt riêng."
+      },
+      {
+        "question": "Có đặt xe khứ hồi sau vài ngày nghỉ không?",
+        "answer": "Nếu biết lịch về, xem giá khứ hồi và phạm vi phục vụ; nếu chưa chắc giờ về, có thể đặt chiều về riêng."
+      },
+      {
+        "question": "Có phải thanh toán trước không?",
+        "answer": "Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến; xem giá trước khi xác nhận."
+      }
+    ],
+    "links": [
+      {
+        "path": "/nha-trang-di-sai-gon",
+        "label": "Xe Nha Trang về Sài Gòn"
+      },
+      {
+        "path": "/don-san-bay-cam-ranh-di-nha-trang",
+        "label": "Xe sân bay Cam Ranh đi Nha Trang"
+      },
+      {
+        "path": "/dat-xe-di-vinpearl-nha-trang",
+        "label": "Đặt xe đi Vinpearl Nha Trang"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón ở TP.HCM, khách sạn hoặc điểm trả tại Nha Trang và lịch đi để xem giá."
+  },
+
   "thue-xe-tphcm-di-can-tho": {
     "title": "Thuê xe TP.HCM đi Cần Thơ | Xe riêng 5, 7, 16 chỗ",
     "description": "Đặt xe riêng TP.HCM đi Cần Thơ, đón tận nơi, xem giá trước khi đặt. Đi Ninh Kiều, Cái Răng, công tác hoặc về quê; không đặt cọc.",

@@ -471,7 +471,85 @@ const CAN_THO_PHOTOS = [
   }
 ];
 
+const TAY_NINH_PHOTOS = [
+  {
+    "name": "Núi Bà Đen",
+    "alt": "Khung cảnh khu vực Tây Ninh nhìn về núi Bà Đen năm 2026",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/TP_T%C3%A2y_Ninh_c%C5%A9_2026.jpg/960px-TP_T%C3%A2y_Ninh_c%C5%A9_2026.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:TP_T%C3%A2y_Ninh_c%C5%A9_2026.jpg",
+    "author": "Tkin VN014",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": "Chọn cổng khu du lịch và điểm đón về; xe không đưa lên đỉnh núi."
+  },
+  {
+    "name": "Tòa Thánh Cao Đài",
+    "alt": "Kiến trúc Tòa Thánh Cao Đài tại Tây Ninh",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/3/38/Cao_Dai_temple_TayNInh.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cao_Dai_temple_TayNInh.jpg",
+    "author": "Nic saigon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Kiểm tra giờ tham quan và quy định trang phục trước khi đến."
+  },
+  {
+    "name": "Chùa Trung",
+    "alt": "Khu vực chùa Trung tại núi Bà Đen năm 2025",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Ch%C3%B9a_Trung%2C_N%C3%BAi_B%C3%A0_%C4%90en%2C_2025.jpg/960px-Ch%C3%B9a_Trung%2C_N%C3%BAi_B%C3%A0_%C4%90en%2C_2025.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Trung%2C_N%C3%BAi_B%C3%A0_%C4%90en%2C_2025.jpg",
+    "author": "Kd289",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Dành thời gian cho hành trình lên núi và hẹn xe tại điểm gặp dưới chân núi."
+  }
+];
+
+const NHA_TRANG_PHOTOS = [
+  {
+    "name": "Biển Nha Trang",
+    "alt": "Bãi biển Nha Trang tháng 1 năm 2024",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Nha_trang_beach.jpg/960px-Nha_trang_beach.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Nha_trang_beach.jpg",
+    "author": "Jeong seolah",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": "Chọn khách sạn hoặc địa chỉ cụ thể ven biển để xem giá."
+  },
+  {
+    "name": "Tháp Trầm Hương",
+    "alt": "Tháp Trầm Hương Nha Trang năm 2009",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Thap_Tram_Huong.JPG/960px-Thap_Tram_Huong.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Thap_Tram_Huong.JPG",
+    "author": "Lưu Ly",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "note": "Nếu ghé quảng trường, thống nhất điểm dừng xe phù hợp."
+  },
+  {
+    "name": "Tháp Bà Ponagar",
+    "alt": "Cụm tháp Chăm Po Nagar tại Nha Trang",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Po_Nagar_Cham_Towers.jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Po_Nagar_Cham_Towers.jpeg",
+    "author": "4pf3154f7",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Thêm điểm tham quan vào hành trình nếu cần xe phục vụ nhiều điểm."
+  }
+];
+
 const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-tay-ninh": {
+    name: "Tây Ninh",
+    photos: TAY_NINH_PHOTOS,
+    hero: TAY_NINH_PHOTOS[0],
+    tourismUrl: "https://vietnam.travel/place-to-go/southeastern-vietnam/tay-ninh/"
+  },
+  "thue-xe-tphcm-di-nha-trang": {
+    name: "Nha Trang",
+    photos: NHA_TRANG_PHOTOS,
+    hero: NHA_TRANG_PHOTOS[0],
+    tourismUrl: "https://vietnam.travel/place-to-go/south-central-coast-central-highlands/nha-trang/"
+  },
   "thue-xe-tphcm-di-can-tho": {
     name: "Cần Thơ",
     photos: CAN_THO_PHOTOS,
