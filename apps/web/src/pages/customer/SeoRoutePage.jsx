@@ -537,7 +537,82 @@ const NHA_TRANG_PHOTOS = [
   }
 ];
 
+const BEN_TRE_PHOTOS = [
+  {
+    "name": "Sông Bến Tre",
+    "alt": "Thuyền du lịch trên sông Bến Tre",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/20190924_Ben_Tre_river_tourist_boats_docked-1.jpg/960px-20190924_Ben_Tre_river_tourist_boats_docked-1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:20190924_Ben_Tre_river_tourist_boats_docked-1.jpg",
+    "author": "Balon Greyjoy",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": "Hẹn xe tại bến có đường ô tô; dịch vụ tàu đặt riêng."
+  },
+  {
+    "name": "Vườn dừa ven sông",
+    "alt": "Dừa bên bờ sông Mekong tại Bến Tre",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Coco%40MekongBank-BenTre-VNM.jpg/960px-Coco%40MekongBank-BenTre-VNM.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Coco%40MekongBank-BenTre-VNM.jpg",
+    "author": "BacLuong",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Chọn địa chỉ nhà vườn hoặc điểm hẹn cụ thể."
+  },
+  {
+    "name": "Cồn Phụng",
+    "alt": "Tàu du lịch tại bến Cồn Phụng",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/T%C3%A0u_du_l%E1%BB%8Bch_c%E1%BA%B7p_b%E1%BA%BFn_c%E1%BB%93n_Ph%E1%BB%A5ng.jpg/960px-T%C3%A0u_du_l%E1%BB%8Bch_c%E1%BA%B7p_b%E1%BA%BFn_c%E1%BB%93n_Ph%E1%BB%A5ng.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:T%C3%A0u_du_l%E1%BB%8Bch_c%E1%BA%B7p_b%E1%BA%BFn_c%E1%BB%93n_Ph%E1%BB%A5ng.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Dự phòng thời gian di chuyển đường thủy."
+  }
+];
+
+const LONG_HAI_PHOTOS = [
+  {
+    "name": "Biển Long Hải",
+    "alt": "Phong cảnh biển Long Hải",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/01/Bi%E1%BB%83n_Long_H%E1%BA%A3i.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_Long_H%E1%BA%A3i.jpg",
+    "author": "Liftold at Vietnamese Wikipedia",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "note": "Chọn điểm đón trả phù hợp gần bãi biển."
+  },
+  {
+    "name": "Dinh Cô",
+    "alt": "Toàn cảnh Dinh Cô Long Hải",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Dinh_C%C3%B4_(to%C3%A0n_c%E1%BA%A3nh).jpg/960px-Dinh_C%C3%B4_(to%C3%A0n_c%E1%BA%A3nh).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dinh_C%C3%B4_(to%C3%A0n_c%E1%BA%A3nh).jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Hẹn vị trí xe được phép dừng khi đi lễ."
+  },
+  {
+    "name": "Làng chài Long Hải",
+    "alt": "Làng chài ven biển Long Hải",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/L%C3%A0ng_ch%C3%A0i_Long_H%E1%BA%A3i.jpg/960px-L%C3%A0ng_ch%C3%A0i_Long_H%E1%BA%A3i.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%A0ng_ch%C3%A0i_Long_H%E1%BA%A3i.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Nếu ghé làng chài, nhập điểm đến trước khi xem giá."
+  }
+];
+
 const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-ben-tre": {
+    name: "Bến Tre", photos: BEN_TRE_PHOTOS, hero: BEN_TRE_PHOTOS[0],
+    tourismUrl: "https://vietnam.travel/things-to-do/4-memorable-days-mekong-delta/"
+  },
+  "thue-xe-tphcm-di-long-hai": {
+    name: "Long Hải", photos: LONG_HAI_PHOTOS, hero: LONG_HAI_PHOTOS[0],
+    tourismUrl: "https://hello.hochiminhcity.gov.vn/vi/discover/dinh-co-long-hai",
+    tourismLabel: "Cổng thông tin Du lịch TP.HCM"
+  },
   "thue-xe-tphcm-di-tay-ninh": {
     name: "Tây Ninh",
     photos: TAY_NINH_PHOTOS,

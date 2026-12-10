@@ -12,6 +12,161 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-ben-tre": {
+    "title": "Thuê xe TP.HCM đi Bến Tre | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng từ TP.HCM đi Bến Tre, Cồn Phụng, Chợ Lách hoặc về quê. Đón tận nơi, xem giá trước, không ghép khách, không đặt cọc.",
+    "h1": "Thuê xe riêng TP.HCM đi Bến Tre",
+    "intro": [
+      "Về thăm gia đình, công tác tại khu vực Bến Tre hay đi chơi xứ dừa cuối tuần? Chọn điểm đón tại TP.HCM và địa chỉ trả cụ thể để đặt xe riêng với GoViet247.",
+      "Chủ động giờ khởi hành, không ghép khách, biết giá trước khi đặt, không đặt cọc và thanh toán sau khi hoàn thành chuyến."
+    ],
+    "sections": [
+      {
+        "heading": "Chọn đúng địa chỉ tại khu vực Bến Tre",
+        "paragraphs": [
+          "Bến Tre trước đây hiện thuộc tỉnh Vĩnh Long sau sắp xếp hành chính. Khi đặt xe, chọn đúng phường, xã hoặc ghim địa chỉ; trung tâm Bến Tre, Châu Thành, Chợ Lách và Ba Tri không có cùng quãng đường.",
+          "Nếu điểm đến là cồn hoặc nhà vườn chỉ tiếp cận bằng đường thủy, chọn bến đón khách có đường ô tô và tự sắp xếp phương tiện đi tiếp."
+        ]
+      },
+      {
+        "heading": "Xem giá xe theo chuyến đi",
+        "paragraphs": [
+          "Nhập điểm đón, điểm trả, ngày giờ, loại xe và các điểm ghé để nhận báo giá theo hành trình. Nếu đi khứ hồi, khai báo thời gian về và kiểm tra thời gian chờ trước khi xác nhận."
+        ]
+      },
+      {
+        "heading": "Chọn xe theo số người và hành lý",
+        "items": [
+          "Xe 5 chỗ: khách đi công tác hoặc nhóm nhỏ với hành lý gọn.",
+          "Xe 7 chỗ: gia đình về quê, có trẻ nhỏ hoặc mang quà, tùy sức chứa thực tế.",
+          "Xe 16 chỗ: nhóm đông; thống nhất số người, hành lý và khả năng xe vào đường nhỏ."
+        ]
+      },
+      {
+        "heading": "Gợi ý hành trình xứ dừa trong ngày",
+        "items": [
+          "Đi từ TP.HCM đến bến tàu hoặc điểm tham quan đã hẹn; kiểm tra giờ hoạt động trước khi đi.",
+          "Nếu ghé Cồn Phụng, dành thời gian cho chuyến tàu và hoạt động tại cồn; vé tàu và tham quan không nằm trong giá xe mặc định.",
+          "Nếu kết hợp vườn cây Chợ Lách hoặc thăm nhà người thân, nhập điểm ghé trước; hẹn giờ và vị trí đón về."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Có đón tận nhà và trả tận nhà tại Bến Tre không?",
+        "answer": "Có thể chọn địa chỉ cụ thể. Với hẻm hoặc đường nhỏ, thống nhất điểm gặp ô tô tiếp cận được."
+      },
+      {
+        "question": "Xe có chạy vào Cồn Phụng không?",
+        "answer": "Xe đưa đến điểm đón trả đường bộ phù hợp; nếu cần tàu, khách đặt dịch vụ đường thủy riêng."
+      },
+      {
+        "question": "Đi Chợ Lách giá có giống trung tâm Bến Tre không?",
+        "answer": "Không mặc định. Giá được tính theo địa chỉ, thời điểm và loại xe."
+      },
+      {
+        "question": "Có đặt xe về trong ngày được không?",
+        "answer": "Chọn khứ hồi, nhập giờ về và kiểm tra thời gian chờ trước khi xác nhận."
+      },
+      {
+        "question": "Có cần đặt cọc không?",
+        "answer": "Không cần đặt cọc; thanh toán sau khi hoàn thành chuyến."
+      }
+    ],
+    "links": [
+      {
+        "path": "/don-san-bay-tan-son-nhat-di-ben-tre",
+        "label": "Xe sân bay Tân Sơn Nhất đi Bến Tre"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-cho-lach-ben-tre",
+        "label": "Xe TP.HCM đi Chợ Lách"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-chau-thanh-ben-tre",
+        "label": "Xe TP.HCM đi Châu Thành, Bến Tre"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón và nơi đến tại Bến Tre để xem giá chuyến xe riêng."
+  },
+  "thue-xe-tphcm-di-long-hai": {
+    "title": "Thuê xe TP.HCM đi Long Hải | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Long Hải, Dinh Cô, khách sạn và resort ven biển. Đón tận nơi, biết giá trước, không ghép khách, không đặt cọc.",
+    "h1": "Thuê xe riêng TP.HCM đi Long Hải",
+    "intro": [
+      "Một ngày đi biển Long Hải, chuyến lễ Dinh Cô hay kỳ nghỉ tại resort cùng gia đình? GoViet247 giúp bạn xem giá xe riêng từ địa chỉ đón ở TP.HCM đến đúng nơi cần đến.",
+      "Không ghép khách, không đặt cọc, thanh toán sau khi hoàn thành chuyến. Chọn giờ đi, điểm ghé và lịch quay về phù hợp với kế hoạch nghỉ dưỡng."
+    ],
+    "sections": [
+      {
+        "heading": "Long Hải: chọn bãi biển, Dinh Cô hay resort",
+        "paragraphs": [
+          "Long Hải thuộc khu vực Bà Rịa – Vũng Tàu trước đây, nay thuộc TP.HCM. Chọn đúng tên khách sạn, resort hoặc địa chỉ cụ thể trên bản đồ; không chọn chung tên thành phố nếu điểm trả ở ven biển.",
+          "Nếu đi lễ Dinh Cô, hẹn vị trí gặp tại khu vực cho phép xe dừng; các ngày đông khách nên dành thời gian đi bộ từ điểm đón trả."
+        ]
+      },
+      {
+        "heading": "Xem giá xe TP.HCM đi Long Hải",
+        "paragraphs": [
+          "Giá phụ thuộc quãng đường thực tế, loại xe, lịch đi, chiều đi và các điểm ghé. Nhập địa chỉ khách sạn hoặc cổng resort, thay vì dùng giá cố định của một tuyến khác.",
+          "Người đi trong ngày cần nhập giờ về dự kiến và thời gian chờ; nếu lưu trú nhiều ngày, so sánh hai chuyến một chiều với lựa chọn khứ hồi phù hợp."
+        ]
+      },
+      {
+        "heading": "Chọn xe cho chuyến nghỉ biển",
+        "items": [
+          "Xe 5 chỗ: nhóm nhỏ, ít vali và đồ đi biển.",
+          "Xe 7 chỗ: gia đình có hành lý, kiểm tra sức chứa thực tế.",
+          "Xe 16 chỗ: đoàn đông, xác nhận số người và khả năng tiếp cận cổng resort hoặc bãi đỗ."
+        ]
+      },
+      {
+        "heading": "Gợi ý nghỉ dưỡng Long Hải",
+        "items": [
+          "Ngày đi: chọn giờ khởi hành phù hợp giờ nhận phòng hoặc giờ tham quan Dinh Cô.",
+          "Nếu đi trong ngày, dành thời gian tắm biển, ăn trưa và thống nhất điểm đón về trước khi tách đoàn.",
+          "Nếu muốn ghé Phước Hải, Hồ Tràm hoặc điểm khác, thêm địa chỉ vào hành trình trước khi xem giá."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Có đón từ nhà đến resort Long Hải không?",
+        "answer": "Có thể nhập địa chỉ đón và tên resort hoặc ghim vị trí chính xác."
+      },
+      {
+        "question": "Đi Dinh Cô rồi về TP.HCM trong ngày được không?",
+        "answer": "Chọn khứ hồi, nhập điểm ghé và giờ về, kiểm tra thời gian chờ trước khi xác nhận."
+      },
+      {
+        "question": "Đi Long Hải và Hồ Tràm cùng chuyến được không?",
+        "answer": "Thêm cả hai điểm đến vào hành trình để hệ thống tính giá phù hợp."
+      },
+      {
+        "question": "Ở resort vài ngày rồi đặt xe về thế nào?",
+        "answer": "Có thể đặt chuyến đi và chuyến về riêng theo ngày giờ thực tế, hoặc lựa chọn khứ hồi phù hợp."
+      },
+      {
+        "question": "Có cần đặt cọc khi đi cuối tuần không?",
+        "answer": "Không cần đặt cọc; xem giá trước và thanh toán sau khi hoàn thành chuyến."
+      }
+    ],
+    "links": [
+      {
+        "path": "/long-hai-di-tphcm",
+        "label": "Xe Long Hải về TP.HCM"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-ho-tram",
+        "label": "Xe TP.HCM đi Hồ Tràm"
+      },
+      {
+        "path": "/xe-dua-don-resort-long-hai",
+        "label": "Xe đưa đón resort Long Hải"
+      }
+    ],
+    "cta": "Chọn địa chỉ đón, nơi nghỉ dưỡng tại Long Hải và giờ đi để xem giá trước khi đặt."
+  },
   "thue-xe-tphcm-di-tay-ninh": {
     "title": "Thuê xe TP.HCM đi Tây Ninh | Xe riêng 5, 7, 16 chỗ",
     "description": "Đặt xe riêng TP.HCM đi Tây Ninh, núi Bà Đen, Tòa Thánh Cao Đài hoặc Trảng Bàng. Đón tận nơi, biết giá trước, không đặt cọc.",
