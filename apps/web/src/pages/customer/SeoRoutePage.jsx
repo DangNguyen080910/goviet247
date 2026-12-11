@@ -603,7 +603,55 @@ const LONG_HAI_PHOTOS = [
   }
 ];
 
+const BINH_PHUOC_PHOTOS = [
+  {
+    "name": "Đồng Xoài",
+    "alt": "Cổng chào Đồng Xoài trong ảnh tư liệu",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/%C4%90%E1%BB%93ng_Xo%C3%A0i%2C_B%C3%ACnh_Ph%C6%B0%E1%BB%9Bc%2C_Vi%E1%BB%87t_Nam.jpg/960px-%C4%90%E1%BB%93ng_Xo%C3%A0i%2C_B%C3%ACnh_Ph%C6%B0%E1%BB%9Bc%2C_Vi%E1%BB%87t_Nam.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_Xo%C3%A0i%2C_B%C3%ACnh_Ph%C6%B0%E1%BB%9Bc%2C_Vi%E1%BB%87t_Nam.jpg",
+    "author": "TuanUt",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Nhập địa chỉ hoặc ghim vị trí cụ thể, không dùng cổng chào làm điểm trả mặc định."
+  },
+  {
+    "name": "Bù Gia Mập",
+    "alt": "Ảnh tư liệu khu vực Bù Gia Mập",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/B%C3%B9_Gia_M%E1%BA%ADp%2C_Binh_Phuoc_province%2C_Vietnam.jpg/960px-B%C3%B9_Gia_M%E1%BA%ADp%2C_Binh_Phuoc_province%2C_Vietnam.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:B%C3%B9_Gia_M%E1%BA%ADp%2C_Binh_Phuoc_province%2C_Vietnam.jpg",
+    "author": "TuanUt",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Xác nhận đường tiếp cận và điểm hẹn trước khi đặt xe."
+  }
+];
+
+const LA_GI_PHOTOS = [
+  {
+    "name": "Biển Cam Bình",
+    "alt": "Bãi tắm Cam Bình trong ảnh tư liệu",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/B%C3%A3i_T%E1%BA%AFm_Cam_B%C3%ACnh_-_panoramio.jpg/960px-B%C3%A3i_T%E1%BA%AFm_Cam_B%C3%ACnh_-_panoramio.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:B%C3%A3i_T%E1%BA%AFm_Cam_B%C3%ACnh_-_panoramio.jpg",
+    "author": "Lam Tr Th",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Ghi tên nơi lưu trú hoặc lối vào bãi biển."
+  },
+  {
+    "name": "Dinh Thầy Thím",
+    "alt": "Chánh điện Dinh Thầy Thím tại La Gi",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Dinh_Th%E1%BA%A7y_Th%C3%ADm_%E1%BB%9F_La_Gi.jpg/960px-Dinh_Th%E1%BA%A7y_Th%C3%ADm_%E1%BB%9F_La_Gi.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dinh_Th%E1%BA%A7y_Th%C3%ADm_%E1%BB%9F_La_Gi.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Thống nhất điểm đón ở khu vực cho phép xe dừng."
+  }
+];
+
 const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-binh-phuoc": {name: "Bình Phước", photos: BINH_PHUOC_PHOTOS, hero: BINH_PHUOC_PHOTOS[0], tourismUrl: "https://commons.wikimedia.org/wiki/Category:Dong_Xoai", tourismLabel: "Wikimedia Commons (ảnh tư liệu)"},
+  "thue-xe-tphcm-di-la-gi": {name: "La Gi", photos: LA_GI_PHOTOS, hero: LA_GI_PHOTOS[0], tourismUrl: "https://commons.wikimedia.org/wiki/Category:La_Gi", tourismLabel: "Wikimedia Commons (ảnh tư liệu)"},
   "thue-xe-tphcm-di-ben-tre": {
     name: "Bến Tre", photos: BEN_TRE_PHOTOS, hero: BEN_TRE_PHOTOS[0],
     tourismUrl: "https://vietnam.travel/things-to-do/4-memorable-days-mekong-delta/"
@@ -696,7 +744,7 @@ function DestinationTravelGuide({ guide }) {
       <p style={{ ...styles.text, marginTop: 16 }}>
         Tham khảo thêm{" "}
         <a href={guide.tourismUrl} target="_blank" rel="noopener noreferrer">
-          hướng dẫn {guide.name} của {guide.tourismLabel || "Cổng thông tin du lịch Việt Nam"}
+          {guide.tourismLabel === "Wikimedia Commons (ảnh tư liệu)" ? `ảnh tư liệu ${guide.name} trên Wikimedia Commons` : `hướng dẫn ${guide.name} của ${guide.tourismLabel || "Cổng thông tin du lịch Việt Nam"}`}
         </a>.
       </p>
     </section>

@@ -12,6 +12,158 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-binh-phuoc": {
+    "title": "Thuê xe TP.HCM đi Bình Phước | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi Bình Phước, Đồng Xoài, Chơn Thành, Phước Long. Đón tận nơi, chọn đúng điểm trả và xem giá theo chuyến.",
+    "h1": "Thuê xe riêng TP.HCM đi Bình Phước",
+    "intro": [
+      "Đi công tác tại Chơn Thành, thăm gia đình ở Đồng Xoài hay về khu vực Phước Long, Bù Gia Mập? Hãy chọn địa chỉ thực tế tại khu vực Bình Phước trước đây để GoViet247 tính lộ trình theo đúng điểm đến.",
+      "Khi tìm địa chỉ theo tên hành chính mới, đối chiếu ghim bản đồ với địa chỉ người nhận. Không chọn điểm trung tâm chung nếu nơi đến còn cách xa."
+    ],
+    "sections": [
+      {
+        "heading": "Đi công tác và về quê",
+        "paragraphs": [
+          "Nếu đến nhà máy, hãy hỏi trước cổng tiếp khách, giờ hẹn và quy định xe vào khuôn viên. Với nhà ở đường nhỏ, thống nhất điểm gặp có thể tiếp cận bằng ô tô."
+        ],
+        "items": [
+          "Chơn Thành: ghi tên khu công nghiệp và cổng vào.",
+          "Đồng Xoài: nhập địa chỉ nhà, văn phòng hoặc khách sạn.",
+          "Bù Gia Mập, Phước Long: xác nhận ghim vị trí và đường tiếp cận."
+        ]
+      },
+      {
+        "heading": "Chọn xe theo hành khách và hành lý",
+        "paragraphs": [
+          "Xe 5 chỗ phù hợp nhóm nhỏ ít hành lý; xe 7 chỗ dành cho gia đình hoặc nhóm có thêm hành lý; xe 16 chỗ phù hợp đoàn công tác hoặc nhóm đông. Xác nhận sức chứa vali thực tế."
+        ],
+        "items": []
+      },
+      {
+        "heading": "Giá xe và lịch trình",
+        "paragraphs": [
+          "Nhập điểm đón, điểm trả, ngày giờ, loại xe và chiều đi để hệ thống báo giá. Nếu có nhiều điểm ghé hoặc chờ họp, khai báo trước. Không dùng giá cố định cho toàn khu vực Bình Phước."
+        ],
+        "items": [
+          "Một chiều: phù hợp về quê hoặc kết thúc công tác tại điểm đến.",
+          "Khứ hồi: ghi giờ quay về và điểm đón lại."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Có đón ở nhà tại TP.HCM không?",
+        "answer": "Nhập địa chỉ hoặc điểm gặp ô tô tiếp cận được."
+      },
+      {
+        "question": "Có trả tận cổng khu công nghiệp?",
+        "answer": "Ghi tên công ty, cổng và quy định ra vào; thống nhất điểm hẹn nếu xe không vào được."
+      },
+      {
+        "question": "Đi nhiều địa điểm công tác thì sao?",
+        "answer": "Khai báo các điểm ghé và thời gian chờ để hệ thống tính theo hành trình."
+      },
+      {
+        "question": "Chọn xe nào cho đoàn có thiết bị?",
+        "answer": "Chọn dựa trên người và kích thước thiết bị; trao đổi hỗ trợ nếu đồ cồng kềnh."
+      },
+      {
+        "question": "Bao nhiêu tiền đi Bình Phước?",
+        "answer": "Xem giá trên hệ thống theo điểm đón trả cụ thể và loại xe; không có một giá chung."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-di-dong-xoai",
+        "label": "Xe đi Đồng Xoài"
+      },
+      {
+        "path": "/thue-xe-di-kcn-dong-xoai-1",
+        "label": "Xe đi KCN Đồng Xoài 1"
+      },
+      {
+        "path": "/di-an-di-dong-xoai",
+        "label": "Xe Dĩ An đi Đồng Xoài"
+      }
+    ],
+    "cta": "Nhập địa chỉ tại TP.HCM và điểm đến Bình Phước để xem giá và đặt xe."
+  },
+  "thue-xe-tphcm-di-la-gi": {
+    "title": "Thuê xe TP.HCM đi La Gi | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi La Gi, biển Cam Bình, Dinh Thầy Thím. Chọn nơi lưu trú, giờ đón và xem giá thực tế trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi La Gi",
+    "intro": [
+      "La Gi phù hợp chuyến nghỉ biển gia đình, nhóm bạn hoặc hành hương Dinh Thầy Thím. Chọn tên khách sạn, khu nghỉ dưỡng hoặc ghim điểm trả cụ thể thay vì chỉ nhập La Gi.",
+      "Nếu đi cuối tuần, cân đối giờ nhận phòng và thời gian nghỉ dọc đường; hỏi nơi lưu trú về vị trí xe có thể dừng đón trả."
+    ],
+    "sections": [
+      {
+        "heading": "Chuyến biển Cam Bình hay đi lễ Dinh Thầy Thím?",
+        "paragraphs": [
+          "Hai nhu cầu có điểm đến và giờ đón khác nhau. Đi biển nên tính đồ bơi, vali và giờ trả phòng; đi lễ nên chốt điểm hẹn xe và thời gian ghé."
+        ],
+        "items": [
+          "Biển Cam Bình: ghi tên nơi lưu trú hoặc lối vào bãi biển.",
+          "Dinh Thầy Thím: thống nhất điểm gặp tại khu vực cho xe dừng.",
+          "Trung tâm La Gi: nhập địa chỉ ăn uống, nhà riêng hoặc khách sạn."
+        ]
+      },
+      {
+        "heading": "Chọn xe và lịch nghỉ dưỡng",
+        "paragraphs": [
+          "Xe 5 chỗ phù hợp nhóm nhỏ; xe 7 chỗ thuận tiện gia đình cần thêm chỗ; xe 16 chỗ cho nhóm đông. Hành lý và đồ biển có thể làm giảm sức chứa thực tế."
+        ],
+        "items": [
+          "Đi trong ngày: nhập giờ về và điểm tập trung.",
+          "Nghỉ qua đêm: chốt lịch đón lại khi trả phòng, không mặc định xe chờ suốt thời gian lưu trú."
+        ]
+      },
+      {
+        "heading": "Xem báo giá trước khi đặt",
+        "paragraphs": [
+          "Hệ thống tính theo địa chỉ, loại xe, lịch đi và chiều đi. Nếu kết hợp Cam Bình, Dinh Thầy Thím hoặc Phan Thiết, khai báo thêm điểm ghé để báo giá đúng."
+        ],
+        "items": []
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Có trả tận resort ở La Gi không?",
+        "answer": "Nhập tên và ghim đúng cổng hoặc sảnh resort; xác nhận nơi xe được phép vào."
+      },
+      {
+        "question": "Đi Dinh Thầy Thím rồi ra biển được không?",
+        "answer": "Thêm các điểm ghé vào lịch trình và kiểm tra báo giá trước khi đặt."
+      },
+      {
+        "question": "Đi La Gi hai ngày một đêm chọn gì?",
+        "answer": "Chọn khứ hồi nếu đã có lịch về; ghi giờ nhận và trả phòng để chủ động."
+      },
+      {
+        "question": "Nhóm nhiều vali nên chọn xe nào?",
+        "answer": "Căn cứ số khách và hành lý; trao đổi hỗ trợ trước khi chọn."
+      },
+      {
+        "question": "Giá có giống Phan Thiết không?",
+        "answer": "Không mặc định. Nhập điểm đến La Gi để hệ thống tính giá riêng."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-di-cam-binh-la-gi",
+        "label": "Xe đi biển Cam Bình"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-phan-thiet",
+        "label": "Xe TP.HCM đi Phan Thiết"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-ho-tram",
+        "label": "Xe TP.HCM đi Hồ Tràm"
+      }
+    ],
+    "cta": "Nhập nơi đón và khách sạn hoặc điểm hẹn La Gi để xem giá chuyến đi."
+  },
   "thue-xe-tphcm-di-ben-tre": {
     "title": "Thuê xe TP.HCM đi Bến Tre | Xe riêng 5, 7, 16 chỗ",
     "description": "Đặt xe riêng từ TP.HCM đi Bến Tre, Cồn Phụng, Chợ Lách hoặc về quê. Đón tận nơi, xem giá trước, không ghép khách, không đặt cọc.",
