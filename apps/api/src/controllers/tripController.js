@@ -2999,159 +2999,18 @@ export async function adminListUnverifiedTrips(req, res) {
 }
 
 // POST /api/trips/admin/trips/:id/resend
-// Admin đẩy lại một chuyến PENDING cho toàn bộ tài xế
+// A legacy empty request preserves the current audience. Explicit choices
+// replace the audience without returning the trip to review.
 export async function adminResendPendingTrip(req, res) {
-  try {
-    const tripId = String(req.params?.id || "").trim();
-
-    if (!tripId) {
-      return res.status(400).json({
-        success: false,
-        message: "Thiếu mã chuyến.",
-      });
-    }
-
-    const currentTrip = await prisma.trip.findUnique({
-      where: { id: tripId },
-    });
-
-    if (!currentTrip) {
-      return res.status(404).json({
-        success: false,
-        message: "Không tìm thấy chuyến.",
-      });
-    }
-
-    if (currentTrip.status !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message: "Chỉ có thể đẩy lại chuyến đang PENDING.",
-      });
-    }
-
-    if (!currentTrip.isVerified) {
-      return res.status(400).json({
-        success: false,
-        message: "Chuyến chưa được duyệt.",
-      });
-    }
-
-    if (currentTrip.driverId) {
-      return res.status(400).json({
-        success: false,
-        message: "Chuyến đã có tài xế nhận.",
-      });
-    }
-
-    if (currentTrip.cancelledAt) {
-      return res.status(400).json({
-        success: false,
-        message: "Chuyến đã bị huỷ.",
-      });
-    }
-
-    const now = new Date();
-
-    // Claim only a still-available trip; do not resend a concurrently accepted trip.
-    const updated = await prisma.$transaction(async tx => {
-      const changed = await tx.trip.update({
-      where: { id: tripId, status: "PENDING", driverId: null, isVerified: true, cancelledAt: null },
-      data: {
-        verifiedAt: now,
-        driverAcceptOpenAt: now,
-      },
-      include: {
-        stops: {
-          orderBy: { seq: "asc" },
-          select: {
-            id: true,
-            seq: true,
-            address: true,
-          },
-        },
-      },
-    });
-      await recordTripEvent(tx, changed, {kind:"RESENT",fromStatus:currentTrip.status,toStatus:changed.status,
-        actorRole:req.admin?.role || "ADMIN",actorId:req.admin?.id,actorName:req.admin?.username || "Admin",
-        reason:"Phát lại thông báo chuyến cho tài xế.", changes:[{label:"Phạm vi tài xế (mã)",before:currentTrip.audienceDriverIds || [],after:changed.audienceDriverIds || []}]});
-      return changed;
-    });
-
-    const io = req.app?.get?.("io");
-
-    try {
-      if (io) {
-        // Báo app tài xế đang mở tải lại danh sách
-        emitDriverTripEvent(io, "trip:new", {
-          id: updated.id,
-          pickupAddressMasked: maskAddress(updated.pickupAddress),
-          dropoffAddressMasked: maskAddress(updated.dropoffAddress),
-          pickupTime: updated.pickupTime,
-          returnTime: updated.returnTime || null,
-          carType: updated.carType,
-          direction: updated.direction,
-          totalPrice: updated.totalPrice,
-          distanceKm: updated.distanceKm,
-          driverAcceptOpenAt: updated.driverAcceptOpenAt,
-          createdAt: updated.createdAt,
-          updatedAt: updated.updatedAt,
-          reason: "admin_resend_pending_trip",
-        });
-
-        emitTripChangedToDrivers(io, {
-          tripId: updated.id,
-          fromStatus: updated.status,
-          toStatus: updated.status,
-          driverId: null,
-          previousDriverId: null,
-          updatedAt: updated.updatedAt,
-          reason: "admin_resend_pending_trip",
-          refreshAvailable: true,
-        });
-
-        emitAdminDashboardChanged(io, {
-          source: "admin_resend_pending_trip",
-          tripId: updated.id,
-          status: updated.status,
-          fromStatus: updated.status,
-          toStatus: updated.status,
-          updatedAt: updated.updatedAt,
-        });
-      }
-    } catch (socketError) {
-      console.error("[adminResendPendingTrip] saved; realtime delivery failed:", socketError);
-    }
-
-    // Gửi push notification lại tới điện thoại tài xế
-    try {
-      await sendNewTripToDrivers(updated);
-    } catch (pushError) {
-      console.error("[adminResendPendingTrip] push driver error:", pushError);
-
-      return res.status(500).json({
-        success: false,
-        message:
-          "Đã đẩy chuyến lên đầu danh sách nhưng gửi thông báo tài xế thất bại.",
-      });
-    }
-
-    return res.json({
-      success: true,
-      trip: updated,
-      message: "Đã đẩy lại chuyến cho tài xế.",
-    });
-  } catch (error) {
-    console.error("[adminResendPendingTrip] error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Không thể đẩy lại chuyến.",
-    });
-  }
+  return approveOrResendTrip(req, res, true);
 }
 
 // POST /api/trips/admin/trips/:id/verify
 export async function adminVerifyTrip(req, res) {
+  return approveOrResendTrip(req, res, false);
+}
+
+async function approveOrResendTrip(req, res, resend) {
   try {
     const { id } = req.params;
     const { note } = req.body || {};
@@ -3169,7 +3028,16 @@ export async function adminVerifyTrip(req, res) {
         .status(400)
         .json({ success: false, message: "Chỉ duyệt chuyến PENDING" });
     }
+    if (resend && (!trip.isVerified || trip.driverId || trip.cancelledAt)) {
+      return res.status(409).json({success:false,message:"Chỉ gửi lại chuyến đã duyệt, chưa có tài xế và chưa bị huỷ."});
+    }
     const audienceMode = req.body?.audienceMode;
+    const preserveAudience = resend && audienceMode === undefined &&
+      req.body?.driverIds === undefined && req.body?.regions === undefined &&
+      req.body?.carType === undefined && req.body?.fuelType === undefined;
+    if (resend && !preserveAudience && audienceMode === undefined) {
+      return res.status(400).json({success:false,message:"Vui lòng chọn chế độ gửi lại hợp lệ."});
+    }
     if (audienceMode !== undefined && !["ALL", "SELECTED", "CAR_TYPE", "QUICK_CAR_TYPE", "FUEL_TYPE", "VEHICLE_FILTER", "AUDIENCE_FILTER"].includes(audienceMode)) {
       return res.status(400).json({ success: false, message: "Đối tượng nhận chuyến không hợp lệ." });
     }
@@ -3195,12 +3063,11 @@ export async function adminVerifyTrip(req, res) {
     if ((audienceMode === "CAR_TYPE" || quickCarType) && !["CAR_5", "CAR_7", "CAR_16"].includes(selectedCarType)) {
       return res.status(400).json({ success: false, message: "Vui lòng chọn xe 5, 7 hoặc 16 chỗ." });
     }
-    if (audienceMode === "ALL" && req.body?.driverIds !== undefined) {
+    if (audienceMode === "ALL" && (req.body?.driverIds !== undefined || (resend && (selectedCarType !== undefined || selectedFuelType !== undefined)))) {
       return res.status(400).json({ success: false, message: "Duyệt cho tất cả không được kèm danh sách tài xế chỉ định." });
     }
-    // Legacy clients omit both fields for public approval. Always resolve the
-    // new approval intent rather than inheriting a previous private audience.
-    let audienceDriverIds = [];
+    // Empty resend preserves audience; empty approval retains legacy public behavior.
+    let audienceDriverIds = preserveAudience ? trip.audienceDriverIds : [];
     if (quickCarType) {
       if (req.body?.driverIds !== undefined || selectedFuelType !== undefined) {
         return res.status(400).json({ success: false, message: "Duyệt nhanh theo số chỗ chỉ nhận loại xe." });
@@ -3226,7 +3093,7 @@ export async function adminVerifyTrip(req, res) {
       try { audienceDriverIds = parseAudience(req.body?.driverIds, ["CAR_TYPE", "FUEL_TYPE", "VEHICLE_FILTER", "AUDIENCE_FILTER"].includes(audienceMode) ? 10000 : 100); }
       catch (error) { return res.status(400).json({ success: false, message: error.message }); }
     }
-    if (trip.isVerified) {
+    if (trip.isVerified && !resend) {
       const currentAudience = Array.isArray(trip.audienceDriverIds) ? trip.audienceDriverIds : [];
       if (currentAudience.length !== audienceDriverIds.length ||
           !currentAudience.every(driverId => audienceDriverIds.includes(driverId))) {
@@ -3244,7 +3111,7 @@ export async function adminVerifyTrip(req, res) {
         .json({ success: false, message: "Chuyến đã bị hủy" });
     }
 
-    if (!quickCarType && audienceDriverIds.length > 0) {
+    if (!preserveAudience && !quickCarType && audienceDriverIds.length > 0) {
       const drivers = await prisma.driverProfile.findMany({
         where: { userId: { in: audienceDriverIds }, status: 'VERIFIED' },
         select: { userId: true, vehicleType: true, vehicleFuelType: true, operatingProvinceCode: true, operatingProvinceConfirmedAt: true },
@@ -3263,27 +3130,65 @@ export async function adminVerifyTrip(req, res) {
         return res.status(409).json({ success: false, message: "Có tài xế không còn thuộc khu vực đã chọn. Vui lòng tải lại danh sách." });
       }
     }
-    const driverAcceptOpenAt = await buildDriverAcceptOpenAt();
+    const audienceRegions = preserveAudience ? trip.audienceRegions :
+      audienceRegionsForApproval(audienceMode, selectedRegions, req.body?.driverIds !== undefined);
+    const driverAcceptOpenAt = resend ? new Date() : await buildDriverAcceptOpenAt();
 
     const updated = await prisma.$transaction(async tx => {
       const changed = await tx.trip.update({
-      where: { id, status: "PENDING", driverId: null, isVerified: false, cancelledAt: null },
+      where: { id, status: "PENDING", driverId: null, isVerified: resend, cancelledAt: null, ...(resend ? {verifiedAt: trip.verifiedAt, version: trip.version} : {}) },
       data: {
         audienceDriverIds,
-        audienceRegions: audienceRegionsForApproval(audienceMode, selectedRegions, req.body?.driverIds !== undefined),
+        audienceRegions,
         isVerified: true,
         verifiedAt: new Date(),
-        verifiedById: actor.id,
-        autoApprovalReviewReason: null,
-        verifiedNote: note ? String(note).slice(0, 500) : null,
+        ...(!resend ? {
+          verifiedById: actor.id,
+          autoApprovalReviewReason: null,
+          verifiedNote: note ? String(note).slice(0, 500) : null,
+        } : {}),
         driverAcceptOpenAt,
       },
     });
-      await recordTripEvent(tx, changed, {kind:"APPROVED",fromStatus:trip.status,toStatus:changed.status,
+      await recordTripEvent(tx, changed, {kind:resend?"RESENT":"APPROVED",fromStatus:trip.status,toStatus:changed.status,
         actorRole:req.admin?.role || "ADMIN",actorId:req.admin?.id,actorName:req.admin?.username || "Admin",
-        reason:note || "Duyệt và phát chuyến cho tài xế.", changes:[{label:"Phạm vi tài xế (mã)",before:trip.audienceDriverIds || [],after:changed.audienceDriverIds || []}]});
+        reason:note || (resend ? "Phát lại thông báo chuyến cho tài xế." : "Duyệt và phát chuyến cho tài xế."), changes:[{label:"Phạm vi tài xế (mã)",before:trip.audienceDriverIds || [],after:changed.audienceDriverIds || []},{label:"Miền nhận chuyến",before:trip.audienceRegions || [],after:changed.audienceRegions || []}]});
       return changed;
     });
+
+    if (resend) {
+      const io = req.app?.get?.("io");
+      try {
+        if (io) {
+          // Previously eligible drivers must refresh too; no trip ID or details
+          // are broadcast outside the replacement audience, and no sound.
+          io.to("drivers").emit("trip:changed", { silent: true, reason: "audience_refresh" });
+          await emitDriverTripEvent(io, "trip:new", {
+            id: updated.id,
+            pickupAddressMasked: maskAddress(updated.pickupAddress),
+            dropoffAddressMasked: maskAddress(updated.dropoffAddress),
+            pickupTime: updated.pickupTime,
+            returnTime: updated.returnTime || null,
+            carType: updated.carType,
+            direction: updated.direction,
+            totalPrice: updated.totalPrice,
+            distanceKm: updated.distanceKm,
+            driverAcceptOpenAt: updated.driverAcceptOpenAt,
+            createdAt: updated.createdAt,
+            updatedAt: updated.updatedAt,
+            reason: "admin_resend_pending_trip",
+          });
+          emitAdminDashboardChanged(io, {source:"admin_resend_pending_trip",tripId:updated.id,status:updated.status,fromStatus:updated.status,toStatus:updated.status,updatedAt:updated.updatedAt});
+        }
+      } catch (socketError) {
+        console.error("[adminResendPendingTrip] saved; realtime delivery failed:", socketError);
+      }
+      res.json({success:true,trip:updated,message:"Đã cập nhật phạm vi và gửi lại chuyến cho tài xế."});
+      void Promise.resolve().then(() => sendNewTripToDrivers(updated)).catch(error => {
+        console.error("[adminResendPendingTrip] push driver error:", error);
+      });
+      return;
+    }
 
     let riderNotification = null;
 

@@ -48,9 +48,9 @@ export async function fetchUnverifiedTrips(query = "") {
 }
 
 // ✅ Duyệt chuyến (set isVerified=true)
-export async function verifyTrip(tripId, note, driverIds, carType, fuelType, regions = []) {
+export async function verifyTrip(tripId, note, driverIds, carType, fuelType, regions = [], resend = false) {
   await flushDriverNoteDraft(tripId);
-  const data = await request(`/api/trips/admin/trips/${tripId}/verify`, {
+  const data = await request(`/api/trips/admin/trips/${tripId}/${resend ? "resend" : "verify"}`, {
     method: "POST",
     body: JSON.stringify({
       note,
@@ -62,6 +62,11 @@ export async function verifyTrip(tripId, note, driverIds, carType, fuelType, reg
     }),
   });
   return data?.trip;
+}
+
+// Resend without audience fields keeps the existing scope.
+export function resendTripCurrentAudience(tripId) {
+  return request(`/api/trips/admin/trips/${tripId}/resend`, { method: "POST", body: JSON.stringify({}) });
 }
 
 // ✅ Assigned trips (ACCEPTED / IN_PROGRESS / COMPLETED)

@@ -1,6 +1,7 @@
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
+import TripAudiencePicker from "../components/TripAudiencePicker";
 import TripVehicleInfo from "../components/TripVehicleInfo";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripHistoryButton from "../components/TripHistoryButton";
@@ -240,7 +241,7 @@ export default function UnassignedTripsScreen() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<UnassignedTripDetail | null>(null);
   const [actionLoading, setActionLoading] = useState<
-    "" | "CANCEL" | "RETURN_TO_REVIEW"
+    "" | "CANCEL" | "RETURN_TO_REVIEW" | "RESEND"
   >("");
   const [cancelReason, setCancelReason] = useState("");
 
@@ -865,6 +866,7 @@ export default function UnassignedTripsScreen() {
                 {tab === "ACTIVE" ? (
                   <View style={styles.actionCard}>
                     <Text style={styles.detailCardTitle}>Xử lý chuyến</Text>
+                    <TripAudiencePicker resend key={selectedTripId} tripId={selectedTripId} disabled={actionLoading!==""} onBusy={busy=>setActionLoading(busy?"RESEND":"")} onDone={()=>{void closeDetail();void loadData(false);Alert.alert("Thành công","Đã gửi lại chuyến cho tài xế.");}} />
 
                     <Pressable
                       style={[

@@ -7,6 +7,7 @@ import TripMoney from "./TripMoney";
 // Path: goviet247/apps/web/src/components/admin/PendingTripsTable.jsx
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@mui/material";
+import TripAudienceDialog from "./TripAudienceDialog.jsx";
 import CancelTripDialog from "./CancelTripDialog";
 import { getAdminToken } from "../../utils/adminAuth";
 import { normalizeDisplayAddress } from "../../api/adminTrips";
@@ -147,6 +148,7 @@ export default function PendingTripsTable({
   const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
   const [hoveredTripId, setHoveredTripId] = useState("");
 
+  const [audienceTripId, setAudienceTripId] = useState("");
   const [openCancel, setOpenCancel] = useState(false);
   const [selectedTrip, setSelectedTrip] = useState(null);
 
@@ -219,42 +221,6 @@ export default function PendingTripsTable({
       if(version===requestVersion.current&&key===latestQuery.current)setLoi(e?.message || "Tải danh sách chuyến thất bại");
     } finally {
       if(version===requestVersion.current&&key===latestQuery.current)setDangTai(false);
-    }
-  }
-
-  async function resendTrip(id) {
-    try {
-      const confirmed = window.confirm(
-        "Gửi lại chuyến này cho toàn bộ tài xế?",
-      );
-
-      if (!confirmed) return;
-
-      const token = getAdminToken();
-
-      if (!token) {
-        throw new Error("Thiếu token admin.");
-      }
-
-      const res = await fetch(`/api/trips/admin/trips/${id}/resend`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data?.message || `HTTP ${res.status}`);
-      }
-
-      window.alert(data?.message || "Đã đẩy lại chuyến.");
-
-      await taiDuLieu();
-    } catch (error) {
-      window.alert(error?.message || "Không thể đẩy lại chuyến.");
     }
   }
 
@@ -473,7 +439,7 @@ export default function PendingTripsTable({
                             sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              resendTrip(tripId);
+                              setAudienceTripId(tripId);
                             }}
                           >
                             Gửi lại
@@ -517,6 +483,7 @@ export default function PendingTripsTable({
       </AdminTableScroll>
       </>}
 
+      {audienceTripId && <TripAudienceDialog tripId={audienceTripId} resend onClose={()=>setAudienceTripId("")} onDone={()=>{setAudienceTripId("");void taiDuLieu();}} />}
       {/* ✅ chỉ active tab mới có cancel dialog */}
       <CancelTripDialog
         open={openCancel}

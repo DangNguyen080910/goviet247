@@ -1,13 +1,13 @@
 import ClearableSearchField from "../common/ClearableSearchField.jsx";
 import { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Checkbox, FormControlLabel, Alert, Stack, Typography, Box } from '@mui/material';
-import { fetchAudienceCandidates, verifyTrip } from '../../api/adminTrips';
+import { fetchAudienceCandidates, verifyTrip, resendTripCurrentAudience } from '../../api/adminTrips';
 import { AUDIENCE_REGIONS, matchesAudienceFilters, audienceFilterIds } from '../../../../api/src/shared/audienceFilters.js';
 import provinces from '../../../../api/src/data/vietnam-provinces.json';
 const CARS = { CAR_5:'Xe 5 chỗ', CAR_7:'Xe 7 chỗ', CAR_16:'Xe 16 chỗ' };
 const FUELS = { ELECTRIC:'Xe điện', GASOLINE:'Xe xăng' };
 const ALL_REGIONS = AUDIENCE_REGIONS.map(region => region.value);
-export default function TripAudienceDialog({tripId,onClose,onDone}) {
+export default function TripAudienceDialog({tripId,onClose,onDone,resend=false}) {
   const [items,setItems]=useState([]),[selected,setSelected]=useState([]),[q,setQ]=useState('');
   const [carType,setCarType]=useState(''),[fuelType,setFuelType]=useState(''),[regions,setRegions]=useState([]);
   const [showDrivers,setShowDrivers]=useState(false),[showProvinces,setShowProvinces]=useState(false);
@@ -42,7 +42,21 @@ export default function TripAudienceDialog({tripId,onClose,onDone}) {
   async function submit(){
     if(locked||!selected.length||selected.length>limit)return;
     setBusy(true);setError('');
-    try{await verifyTrip(tripId,label?`Duyệt nhóm ${label}, ${selected.length} tài xế`:'Duyệt cho tài xế chỉ định',selected,carType||undefined,fuelType||undefined,regions);onDone();}
+    try{await verifyTrip(tripId,label?`${resend?'Gửi lại':'Duyệt'} nhóm ${label}, ${selected.length} tài xế`:resend?'Gửi lại cho tài xế chỉ định':'Duyệt cho tài xế chỉ định',selected,carType||undefined,fuelType||undefined,regions,resend);onDone();}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  }
+  async function sendCurrent(){
+    if(locked)return;
+    if(!window.confirm("Gửi lại theo phạm vi đang được áp dụng?"))return;
+    setBusy(true);setError('');
+    try{await resendTripCurrentAudience(tripId);onDone();}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  }
+  async function sendAll(){
+    if(locked)return;
+    if(!window.confirm("Gửi lại cho toàn bộ tài xế? Phạm vi chỉ định trước đó sẽ được thay thế."))return;
+    setBusy(true);setError('');
+    try{await verifyTrip(tripId,'Gửi lại toàn quốc',undefined,undefined,undefined,[],true);onDone();}
     catch(e){setError(e.message);}finally{setBusy(false);}
   }
   function provinceLabel(driver){
@@ -50,10 +64,11 @@ export default function TripAudienceDialog({tripId,onClose,onDone}) {
     return driver.operatingProvinceConfirmedAt && name ? name : 'Chưa xác nhận khu vực';
   }
   return <Dialog open fullWidth maxWidth="sm" onClose={busy?undefined:onClose}>
-    <DialogTitle>Duyệt cho tài xế chỉ định</DialogTitle>
+    <DialogTitle>{resend?"Gửi lại chuyến — chọn tài xế":"Duyệt cho tài xế chỉ định"}</DialogTitle>
     <DialogContent dividers><Stack spacing={1.5}>
-      <Alert severity="info">{info||'Đang tải tài xế…'} Chỉ tài xế được chọn thấy chuyến. Người nhận trước chạy chuyến.</Alert>
+      <Alert severity="info">{info||'Đang tải tài xế…'} Chỉ tài xế được chọn thấy chuyến. Người nhận trước chạy chuyến. {resend&&"Phạm vi mới thay thế phạm vi cũ; chuyến vẫn ở trạng thái chưa có tài xế."}</Alert>
       {!!error&&<Alert severity="error">{error}</Alert>}
+      {resend&&<><Button variant="outlined" disabled={locked} onClick={sendCurrent}>Gửi lại theo phạm vi hiện tại</Button><Button variant="outlined" disabled={locked} onClick={sendAll}>Gửi lại toàn quốc (không giới hạn chỉ định)</Button></>}
       <Typography fontWeight={700}>1. Miền nhận chuyến — chọn được nhiều miền</Typography>
       <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
         <Button disabled={locked} variant={regions.length===ALL_REGIONS.length?'contained':'outlined'} onClick={()=>selectFilters(carType,fuelType,ALL_REGIONS)}>Tất cả khu vực</Button>
@@ -100,8 +115,8 @@ export default function TripAudienceDialog({tripId,onClose,onDone}) {
           {visible.map(d=><FormControlLabel key={d.userId} sx={{display:'flex'}} control={<Checkbox disabled={locked} checked={selected.includes(d.userId)} onChange={(_,checked)=>setSelected(s=>checked?[...new Set([...s,d.userId])]:s.filter(id=>id!==d.userId))}/>} label={`${d.name} • ${provinceLabel(d)} • ${CARS[d.carType]||d.vehicleType||'Chưa rõ số chỗ'} • ${FUELS[d.vehicleFuelType]||'Chưa cập nhật nhiên liệu'} • ${d.phone} • ${d.plateNumber||''}${d.suggestion?' — Gợi ý: cách '+d.suggestion.distanceKm+' km':''}`}/>)}
         </Box>
       </>}
-      <Typography variant="caption">Danh sách được chốt khi duyệt; tài xế đăng ký sau không tự được thêm.</Typography>
+      <Typography variant="caption">Danh sách chỉ định được chốt khi gửi; tài xế đăng ký sau không tự được thêm.</Typography>
     </Stack></DialogContent>
-    <DialogActions><Button disabled={busy} onClick={onClose}>Đóng</Button><Button variant="contained" disabled={locked||!selected.length||selected.length>limit} onClick={submit}>{busy?'Đang duyệt…':`Duyệt cho ${selected.length} tài xế`}</Button></DialogActions>
+    <DialogActions><Button disabled={busy} onClick={onClose}>Đóng</Button><Button variant="contained" disabled={locked||!selected.length||selected.length>limit} onClick={submit}>{busy?'Đang gửi…':`${resend?'Gửi lại':'Duyệt'} cho ${selected.length} tài xế`}</Button></DialogActions>
   </Dialog>;
 }

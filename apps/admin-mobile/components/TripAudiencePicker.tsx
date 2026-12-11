@@ -11,7 +11,7 @@ const CARS:Record<string,string>={CAR_5:'Xe 5 chỗ',CAR_7:'Xe 7 chỗ',CAR_16:'
 const FUELS:Record<string,string>={ELECTRIC:'Xe điện',GASOLINE:'Xe xăng'};
 const ALL_REGIONS:string[]=AUDIENCE_REGIONS.map((region:{value:string})=>region.value);
 type Candidate={userId:string;name:string;phone:string;plateNumber?:string;vehicleType?:string;carType?:string|null;vehicleFuelType?:string|null;operatingProvinceCode?:string;operatingProvinceConfirmedAt?:string|null;suggestion?:{distanceKm:number;tripId:string}|null};
-export default function TripAudiencePicker({tripId,onDone,disabled,onBusy}:{tripId:string;onDone:()=>void;disabled:boolean;onBusy:(busy:boolean)=>void}) {
+export default function TripAudiencePicker({tripId,onDone,disabled,onBusy,resend=false}:{resend?:boolean;tripId:string;onDone:()=>void;disabled:boolean;onBusy:(busy:boolean)=>void}) {
   const [open,setOpen]=useState(false),[items,setItems]=useState<Candidate[]>([]),[selected,setSelected]=useState<string[]>([]),[q,setQ]=useState('');
   const [carType,setCarType]=useState(''),[fuelType,setFuelType]=useState(''),[regions,setRegions]=useState<string[]>([]);
   const [showDrivers,setShowDrivers]=useState(false),[showProvinces,setShowProvinces]=useState(false);
@@ -45,9 +45,17 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy}:{trip
   async function submit(){
     if(locked||!selected.length||selected.length>limit)return;setBusy(true);onBusy(true);setError('');
     try{
-      await adminRequest(`/api/trips/admin/trips/${tripId}/verify`,{method:'POST',body:JSON.stringify({audienceMode:regions.length?'AUDIENCE_FILTER':carType||fuelType?'VEHICLE_FILTER':'SELECTED',driverIds:selected,...(carType?{carType}:{}),...(fuelType?{fuelType}:{}),...(regions.length?{regions}:{}),note:label?`Duyệt nhóm ${label}, ${selected.length} tài xế`:'Duyệt cho tài xế chỉ định'})});
+      await adminRequest(`/api/trips/admin/trips/${tripId}/${resend?"resend":"verify"}`,{method:'POST',body:JSON.stringify({audienceMode:regions.length?'AUDIENCE_FILTER':carType||fuelType?'VEHICLE_FILTER':'SELECTED',driverIds:selected,...(carType?{carType}:{}),...(fuelType?{fuelType}:{}),...(regions.length?{regions}:{}),note:label?`${resend?'Gửi lại':'Duyệt'} nhóm ${label}, ${selected.length} tài xế`:resend?'Gửi lại cho tài xế chỉ định':'Duyệt cho tài xế chỉ định'})});
       setOpen(false);onDone();
-    }catch(e:any){setError(e.message);Alert.alert('Không thể duyệt',e.message);}finally{setBusy(false);onBusy(false);}
+    }catch(e:any){setError(e.message);Alert.alert(resend?'Không thể gửi lại':'Không thể duyệt',e.message);}finally{setBusy(false);onBusy(false);}
+  }
+  function sendAll(keepCurrent=false){
+    if(locked)return;
+    Alert.alert(keepCurrent?"Gửi lại theo phạm vi hiện tại?":"Gửi lại toàn quốc?",keepCurrent?"Giữ nguyên đối tượng nhận chuyến hiện tại.":"Phạm vi chỉ định trước đó sẽ được thay thế.",[{text:"Huỷ",style:"cancel"},{text:"Gửi lại",onPress:async()=>{
+      setBusy(true);onBusy(true);setError("");
+      try{await adminRequest(`/api/trips/admin/trips/${tripId}/resend`,{method:"POST",body:JSON.stringify(keepCurrent?{}:{audienceMode:"ALL",note:"Gửi lại toàn quốc"})});setOpen(false);onDone();}
+      catch(e:any){setError(e.message);Alert.alert("Không thể gửi lại",e.message);}finally{setBusy(false);onBusy(false);}
+    }}]);
   }
   function choice(text:string,chosen:boolean,onPress:()=>void,extraDisabled=false){return <Pressable accessibilityRole="button" accessibilityState={{selected:chosen,disabled:locked||extraDisabled}} disabled={locked||extraDisabled} onPress={onPress} style={[styles.choice,{backgroundColor:chosen?'#145ea8':'#e8f0fa',opacity:locked||extraDisabled?0.5:1}]}><Text style={{color:chosen?'white':'#145ea8'}}>{text}</Text></Pressable>;}
   function provinceLabel(driver:Candidate){
@@ -56,10 +64,10 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy}:{trip
   }
   function close(){if(!busy)setOpen(false);}
   return <>
-    <Pressable accessibilityRole="button" disabled={busy||disabled} onPress={()=>setOpen(true)} style={styles.trigger}><Text style={styles.whiteBold}>Duyệt cho tài xế chỉ định</Text></Pressable>
+    <Pressable accessibilityRole="button" disabled={busy||disabled} onPress={()=>setOpen(true)} style={styles.trigger}><Text style={styles.whiteBold}>{resend?"Gửi lại — chọn tài xế":"Duyệt cho tài xế chỉ định"}</Text></Pressable>
     <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={close}>
       <SafeAreaView style={styles.screen}>
-        <View style={styles.header}><Text style={styles.title}>Duyệt cho tài xế chỉ định</Text></View>
+        <View style={styles.header}><Text style={styles.title}>{resend?"Gửi lại — chọn tài xế":"Duyệt cho tài xế chỉ định"}</Text></View>
         <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS==='ios'?'padding':undefined}>
           <FlatList
             data={showDrivers?visible:[]}
@@ -70,6 +78,7 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy}:{trip
               <Text>{info||'Đang tải tài xế…'}</Text>
               <Text>Chỉ tài xế được chọn thấy chuyến. Người nhận trước chạy chuyến.</Text>
               {!!error&&<Text style={styles.error}>{error}</Text>}
+              {resend&&<><Text>Phạm vi mới thay thế phạm vi cũ; chuyến vẫn chưa có tài xế.</Text>{choice("Gửi lại theo phạm vi hiện tại",false,()=>sendAll(true))}{choice("Gửi lại toàn quốc (không giới hạn chỉ định)",false,()=>sendAll())}</>}
               <Text style={styles.section}>1. Miền nhận chuyến — chọn được nhiều miền</Text>
               <View style={styles.choices}>
                 {choice('Tất cả khu vực',regions.length===ALL_REGIONS.length,()=>selectFilters(carType,fuelType,ALL_REGIONS))}
@@ -110,11 +119,11 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy}:{trip
               <Text>{selected.includes(d.userId)?'☑':'☐'} {d.name} • {provinceLabel(d)} • {CARS[d.carType||'']||d.vehicleType||'Chưa rõ số chỗ'} • {FUELS[d.vehicleFuelType||'']||'Chưa cập nhật nhiên liệu'} • {d.phone} • {d.plateNumber}</Text>
               {!!d.suggestion&&<View><Text style={{color:'#147348'}}>Gợi ý: cách {d.suggestion.distanceKm} km</Text><TripCode tripId={d.suggestion.tripId}/></View>}
             </Pressable>}
-            ListFooterComponent={<Text style={styles.caption}>Danh sách được chốt khi duyệt; tài xế đăng ký sau không tự được thêm.</Text>}
+            ListFooterComponent={<Text style={styles.caption}>Danh sách chỉ định được chốt khi gửi; tài xế đăng ký sau không tự được thêm.</Text>}
           />
           <View style={styles.footer}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={close} style={styles.choice}><Text style={styles.link}>Đóng</Text></Pressable>
-            <Pressable accessibilityRole="button" disabled={locked||!selected.length||selected.length>limit} onPress={submit} style={[styles.approve,{opacity:locked||!selected.length||selected.length>limit?0.5:1}]}><Text style={styles.whiteBold}>{busy?'Đang duyệt…':`Duyệt cho ${selected.length} tài xế`}</Text></Pressable>
+            <Pressable accessibilityRole="button" disabled={locked||!selected.length||selected.length>limit} onPress={submit} style={[styles.approve,{opacity:locked||!selected.length||selected.length>limit?0.5:1}]}><Text style={styles.whiteBold}>{busy?'Đang gửi…':`${resend?'Gửi lại':'Duyệt'} cho ${selected.length} tài xế`}</Text></Pressable>
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
