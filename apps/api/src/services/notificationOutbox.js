@@ -15,7 +15,7 @@ export async function recordNotificationAccepted(token){
   }
   job.accepted.add(hash);
 }
-export const AUTO_APPROVAL_JOB_KINDS=['tripAutoApprove','tripAutoApprovalRealtime'];
+export const AUTO_APPROVAL_JOB_KINDS=['tripAutoApprove','tripAutoApprovalRealtime','tripAutoApprovalExpand'];
 export function createNotificationOutbox({db=prisma,logger=console,kinds=null,excludeKinds=[]}={}){
   let running=false,workerRetryAt=0;
   const run=(job,fn)=>delivery.run({...job,db,accepted:new Set(job.acceptedTokens || [])},fn);

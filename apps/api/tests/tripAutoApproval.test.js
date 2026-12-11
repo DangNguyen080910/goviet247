@@ -2,7 +2,7 @@ import {createBookingQuoteService} from '../src/services/bookingQuotes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {addressSpecificity,assessAutoApproval,approvalRegion} from '../src/services/tripAutoApprovalPolicy.js';
-import {createTripAutoApprovalProcessor,enqueueTripAutoApproval,publishTripAutoApproval} from '../src/services/tripAutoApproval.js';
+import {createTripAutoApprovalProcessor,createTripAutoExpansionProcessor,enqueueTripAutoApproval,publishTripAutoApproval} from '../src/services/tripAutoApproval.js';
 import {createTripAutoApprovalConfigController} from '../src/controllers/tripAutoApprovalConfigController.js';
 import {provinceCodeForPricing} from '../src/services/regionalPricing.js';
 
@@ -55,14 +55,14 @@ function fixture(options={}) {
    const tx={
     $queryRawUnsafe:async()=>[],trip:{findUnique:async()=>structuredClone(draft),update:async({data})=>{Object.assign(draft,data,{updatedAt:new Date(new Date(draft.updatedAt).getTime()+1)});return structuredClone(draft);}},
     tripConfig:db.tripConfig,driverConfig:{findFirst:async()=>({newTripAcceptDelaySeconds:10})},
-    driverProfile:{findMany:async({where})=>(options.noDrivers?[]:profiles).filter(p=>p.status===where.status && (where.tripAcceptBlocked===undefined || p.tripAcceptBlocked===where.tripAcceptBlocked) && p.operatingProvinceConfirmedAt && where.operatingProvinceCode.in.includes(p.operatingProvinceCode))},
+    driverProfile:{findMany:async({where})=>(options.noDrivers?[]:profiles).filter(p=>p.status===where.status && (where.tripAcceptBlocked===undefined || p.tripAcceptBlocked===where.tripAcceptBlocked))},
     adminTripActionLog:{create:async({data})=>{history.push(data);return data;}},systemNotification:{create:async({data})=>{notifications.push(data);return data;}},
     notificationJob:{create:async({data})=>{if(options.failQueue)throw Error('queue insert failed');out.push(data);return data;}},
    };
    try{const value=await fn(tx);state=draft;jobs.push(...out);logs.push(...history);notices.push(...notifications);return value;}finally{release();}
   }};
  const processor=createTripAutoApprovalProcessor({db,clock:()=>new Date(now),resolveAddresses:options.resolve || (async()=>evidence)});
- return {db,processor,flags,profiles,options,job:{id:base.id,source:'NEW',version:base.version,updatedAt:base.updatedAt},
+ return {db,processor,expand:createTripAutoExpansionProcessor({db,clock:()=>new Date(now.getTime()+10*60000)}),flags,profiles,options,job:{id:base.id,source:'NEW',version:base.version,updatedAt:base.updatedAt},
   get trip(){return state;},get jobs(){return jobs;},get logs(){return logs;},get notices(){return notices;},mutate:fn=>fn(state)};
 }
 for(const source of ['NEW','REQUEUE'])test(source+': independent toggle queues only subsequent corresponding requests',async()=>{
@@ -163,4 +163,46 @@ test('auto approval reads the vehicle after the address check, not from a stale 
  const f=fixture({trip:{carType:'CAR_7',fuelPreference:'GASOLINE'},resolve:async()=>{entered();await wait;return evidence;}});
  const work=f.processor(f.job);await ready;f.profiles.find(p=>p.userId==='south-7').vehicleFuelType='ELECTRIC';release();
  assert.equal((await work).approved,false);assert.equal(f.trip.isVerified,false);assert.match(f.trip.autoApprovalReviewReason,/nhiên liệu/);
+});
+
+const nationwide={mode:'ALL',expandAfterMinutes:10,regions:['NORTH','CENTRAL','SOUTH'],seatMode:'MINIMUM',filterFuel:true,fallbackAll:true,includeUnconfirmed:true};
+test('chosen nationwide preset includes unconfirmed and other regions, retains capacity and fuel filter, no delayed job',async()=>{
+ const f=fixture({flags:{autoApprovalDispatchConfig:nationwide},trip:{carType:'CAR_7',fuelPreference:'ELECTRIC'}});
+ assert.equal((await f.processor(f.job)).approved,true);
+ assert.deepEqual(f.trip.audienceDriverIds,['south-16','north','unconfirmed','blocked']);
+ assert.deepEqual(f.trip.audienceRegions,['NORTH','CENTRAL','SOUTH','UNCONFIRMED']);
+ assert.equal(f.jobs.some(j=>j.kind==='tripAutoApprovalExpand'),false);
+});
+test('custom and exact seats restrict recipients; fallback nationally only when no eligible initial driver',async()=>{
+ const config={...nationwide,mode:'CUSTOM',regions:['NORTH'],includeUnconfirmed:false,seatMode:'EXACT'};
+ const f=fixture({flags:{autoApprovalDispatchConfig:config},trip:{carType:'CAR_5',fuelPreference:'ELECTRIC'}});
+ assert.equal((await f.processor(f.job)).approved,true);
+ assert.deepEqual(f.trip.audienceDriverIds,['south-5']);
+ const g=fixture({flags:{autoApprovalDispatchConfig:{...config,fallbackAll:false}},trip:{carType:'CAR_5',fuelPreference:'ELECTRIC'}});
+ assert.equal((await g.processor(g.job)).approved,false);
+});
+test('delayed expansion adds only new drivers, once, no rider approval replay; acceptance or manual resend prevents expansion',async()=>{
+ for(const cancel of ['none','accepted','manual','off']){
+  const f=fixture({flags:{autoApprovalDispatchConfig:{...nationwide,mode:'EXPAND'}}});
+  await f.processor(f.job);
+  const expansion=f.jobs.find(j=>j.kind==='tripAutoApprovalExpand');
+  assert.equal(expansion.runAt.getTime()-now.getTime(),600000);
+  if(cancel==='accepted')f.mutate(t=>{t.driverId='south-5';t.status='ACCEPTED';});
+  if(cancel==='manual')f.mutate(t=>{t.verifiedAt=new Date(now.getTime()+1);});
+  if(cancel==='off')f.flags.autoApproveNewTrips=false;
+  await f.expand(expansion.payload[0]);await f.expand(expansion.payload[0]);
+  if(cancel==='none'){
+   assert.deepEqual(f.trip.audienceDriverIds,['south-5','south-7','south-16','blocked','north','unconfirmed']);
+   const pushes=f.jobs.filter(j=>j.kind==='sendNewTripToDrivers');assert.equal(pushes.length,2);assert.deepEqual(pushes[1].payload[1],['north','unconfirmed']);
+   assert.equal(f.jobs.filter(j=>j.kind==='sendTripStatusChangedToRider').length,1);
+   assert.equal(f.logs.length,2);
+  }else assert.equal(f.jobs.filter(j=>j.kind==='sendNewTripToDrivers').length,1);
+ }
+});
+test('dispatch configuration PATCH validates policy and supports optimistic concurrency',async()=>{
+ let config={id:1,updatedAt:now,autoApproveNewTrips:true,autoApproveRequeuedTrips:true};
+ const controller=createTripAutoApprovalConfigController({tripConfig:{findFirst:async()=>config,update:async({data})=>{config={...config,...data,updatedAt:new Date(+config.updatedAt+1)};return config;}}});
+ const bad=res();await controller.patch({body:{dispatchConfig:{...nationwide,filterFuel:false},expectedUpdatedAt:now.toISOString()}},bad);assert.equal(bad.statusCode,400);
+ const good=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},good);assert.equal(good.statusCode,200);assert.deepEqual(good.body.item.dispatchConfig,nationwide);
+ const stale=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},stale);assert.equal(stale.statusCode,409);
 });

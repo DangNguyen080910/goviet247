@@ -1,9 +1,8 @@
-import {canVehicleServeTrip} from './tripVehiclePolicy.js';
 import {createNotificationOutbox,AUTO_APPROVAL_JOB_KINDS} from './notificationOutbox.js';
 import {randomUUID} from 'node:crypto';
 import {prisma} from '../utils/db.js';
 import {bookingQuotes} from './bookingQuotes.js';
-import {assessAutoApproval, autoApprovalField, approvalRegion} from './tripAutoApprovalPolicy.js';
+import {assessAutoApproval, autoApprovalField, autoDispatchConfig, dispatchRegions, eligibleDispatchIds} from './tripAutoApprovalPolicy.js';
 import {recordTripEvent} from './tripHistory.js';
 import {emitRiderTripUpdate} from './riderTripAccess.js';
 
@@ -11,8 +10,8 @@ const includeStops = {stops:{orderBy:{seq:'asc'}}};
 const pending = trip => trip && trip.status === 'PENDING' && !trip.isVerified && !trip.verifiedAt && !trip.driverId && !trip.cancelledAt;
 const sameRequest = (trip, job) => trip.version === job.version && new Date(trip.updatedAt).getTime() === new Date(job.updatedAt).getTime();
 const json = value => JSON.parse(JSON.stringify(value));
-async function queue(tx, kind, args) {
-  return tx.notificationJob.create({data:{id:randomUUID(),kind,payload:json(args),expiresAt:new Date(Date.now()+86400000)}});
+async function queue(tx, kind, args, runAt) {
+  return tx.notificationJob.create({data:{id:randomUUID(),kind,payload:json(args),expiresAt:new Date(Math.max(Date.now(),runAt?.getTime() || 0)+86400000),...(runAt?{runAt}:{})}});
 }
 
 // Enqueued in the same transaction as booking/release. No map, push or network
@@ -51,15 +50,17 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       if (!sameRequest(current,job)) decision = {ok:false,reason:'Thông tin chuyến đã thay đổi; cần điều hành kiểm tra và duyệt tay.'};
       else if (latestConfig?.[field] !== true) decision = {ok:false,reason:'Đã tắt duyệt tự động; chuyến được giữ để duyệt tay.'};
       else if (new Date(current.pickupTime) <= clock()) decision = {ok:false,reason:'Giờ đón đã tới; cần điều hành kiểm tra.'};
-      let driverIds = [];
+      let driverIds = [], regions = [], dispatch, expandedImmediately=false;
       if (decision.ok) {
-        const region = approvalRegion(decision.provinceCode);
-        const drivers = await tx.driverProfile.findMany({where:{status:'VERIFIED',
-          operatingProvinceConfirmedAt:{not:null},operatingProvinceCode:{in:region.provinceCodes}},select:{userId:true,vehicleType:true,vehicleFuelType:true}});
-        driverIds = [...new Set(drivers.filter(driver=>canVehicleServeTrip(current,driver)).map(driver=>driver.userId))];
-        // [] means PUBLIC in the existing visibility policy. Never approve an
-        // empty region, or an address lookup failure, to the public room.
-        if (!driverIds.length) decision = {ok:false,reason:'Chưa có tài xế đã xác nhận khu vực trong miền điểm đón đáp ứng số chỗ và nhiên liệu khách yêu cầu. Cần duyệt tay.'};
+        dispatch=autoDispatchConfig(latestConfig);
+        regions=dispatchRegions(dispatch,decision.region);
+        const drivers=await tx.driverProfile.findMany({where:{status:'VERIFIED'},select:{userId:true,vehicleType:true,vehicleFuelType:true,operatingProvinceCode:true,operatingProvinceConfirmedAt:true}});
+        driverIds=eligibleDispatchIds(current,drivers,dispatch,regions);
+        if (!driverIds.length && dispatch.fallbackAll && dispatch.mode!=='ALL') {
+          regions=dispatchRegions(dispatch,decision.region,true);
+          driverIds=eligibleDispatchIds(current,drivers,dispatch,regions);expandedImmediately=true;
+        }
+        if (!driverIds.length) decision = {ok:false,reason:'Chưa có tài xế trong phạm vi nhận chuyến đáp ứng số chỗ và nhiên liệu khách yêu cầu. Cần duyệt tay.'};
       }
       if (!decision.ok) {
         // Re-delivery of a finished review must not spam notifications/history.
@@ -76,25 +77,56 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       const configuredDelay = Number(driverConfig?.newTripAcceptDelaySeconds ?? 10);
       const delay = Number.isFinite(configuredDelay) && configuredDelay >= 0 ? configuredDelay : 10;
       const verifiedAt = clock();
-      const reason = `${job.source === 'NEW' ? 'Tự duyệt chuyến mới' : 'Tự duyệt lại sau tài xế huỷ'}: phát cho tài xế ${approvalRegion(decision.provinceCode).label} theo điểm đón, đúng số chỗ và nhiên liệu khách yêu cầu.`;
+      const scopeLabel=regions.includes("NORTH")&&regions.includes("CENTRAL")&&regions.includes("SOUTH")?"toàn quốc":regions.map(region=>({NORTH:"Miền Bắc",CENTRAL:"Miền Trung",SOUTH:"Miền Nam",UNCONFIRMED:"Chưa xác nhận khu vực"}[region])).join(", ");
+      const reason = `${job.source === 'NEW' ? 'Tự duyệt chuyến mới' : 'Tự duyệt lại sau tài xế huỷ'}: phát cho tài xế ${scopeLabel}, đúng số chỗ và nhiên liệu khách yêu cầu.`;
       const changed = await tx.trip.update({where:{id:current.id,status:'PENDING',driverId:null,isVerified:false,cancelledAt:null},data:{
-        audienceDriverIds:driverIds,audienceRegions:[decision.region],isVerified:true,verifiedAt,verifiedById:null,verifiedNote:reason,
+        audienceDriverIds:driverIds,audienceRegions:regions,isVerified:true,verifiedAt,verifiedById:null,verifiedNote:reason,
         autoApprovalReviewReason:null,driverAcceptOpenAt:new Date(verifiedAt.getTime()+delay*1000),
       }});
       await recordTripEvent(tx,changed,{kind:'APPROVED',fromStatus:current.status,toStatus:changed.status,
-        actorRole:'SYSTEM',actorName:'Duyệt tự động',reason,changes:[{label:'Miền nhận chuyến',before:current.audienceRegions || [],after:[decision.region]}]});
+        actorRole:'SYSTEM',actorName:'Duyệt tự động',reason,changes:[{label:'Miền nhận chuyến',before:current.audienceRegions || [],after:regions}]});
       if (changed.riderId) await tx.systemNotification.create({data:{audience:'RIDER',targetType:'USER',targetUserId:changed.riderId,
         title:'Chuyến đang tìm tài xế',message:`Chuyến #${changed.id.slice(-8).toUpperCase()} đã được duyệt và đang tìm tài xế.`,isActive:true}});
-      await queue(tx,'sendNewTripToDrivers',[changed]);
+      await queue(tx,'sendNewTripToDrivers',[changed,driverIds]);
+      if(dispatch.mode==='EXPAND'&&!expandedImmediately){
+        const runAt=new Date(verifiedAt.getTime()+dispatch.expandAfterMinutes*60000);
+        if(runAt<new Date(changed.pickupTime))await queue(tx,'tripAutoApprovalExpand',[{id:changed.id,source:job.source,version:changed.version,verifiedAt:changed.verifiedAt,region:decision.region,dispatch}],runAt);
+      }
       await queue(tx,'sendAdminPushNotification',[{title:job.source === 'NEW' ? '✅ Đã tự duyệt chuyến mới' : '🔄 Đã tự duyệt lại chuyến',
-        body:`Chuyến #${changed.id.slice(-8).toUpperCase()} đang tìm tài xế ${approvalRegion(decision.provinceCode).label}.`,
+        body:`Chuyến #${changed.id.slice(-8).toUpperCase()} đang tìm tài xế ${scopeLabel}.`,
         data:{type:'ADMIN_TRIP_STATUS_CHANGED',source:'auto_verify_trip',tripId:changed.id,status:changed.status,isVerified:true,verifiedAt:changed.verifiedAt,autoApprovalSource:job.source}}]);
       await queue(tx,'sendTripStatusChangedToRider',[changed,{reason:'admin_verify_trip'}]);
-      const realtimeJob=await queue(tx,'tripAutoApprovalRealtime',[{id:changed.id,verifiedAt:changed.verifiedAt,autoApprovalSource:job.source}]);
+      const realtimeJob=await queue(tx,'tripAutoApprovalRealtime',[{id:changed.id,verifiedAt:changed.verifiedAt,autoApprovalSource:job.source,recipientIds:driverIds}]);
       return {approved:true,trip:changed,realtimeJobId:realtimeJob.id};
     });
   };
 }
+
+export function createTripAutoExpansionProcessor({db=prisma,clock=()=>new Date()}={}) {
+  return async function expand(job) {
+    return db.$transaction(async tx=>{
+      await tx.$queryRawUnsafe('SELECT "id" FROM "Trip" WHERE "id"=$1 FOR UPDATE',job.id);
+      const trip=await tx.trip.findUnique({where:{id:job.id}});
+      if(!trip || trip.status!=='PENDING' || !trip.isVerified || trip.driverId || trip.cancelledAt ||
+        trip.version!==job.version || new Date(trip.verifiedAt).getTime()!==new Date(job.verifiedAt).getTime() ||
+        new Date(trip.pickupTime)<=clock() || trip.audienceRegions?.length!==1 || trip.audienceRegions[0]!==job.region)return;
+      const configRow=await tx.tripConfig.findFirst({orderBy:{id:'asc'}});
+      if(configRow)await tx.$queryRawUnsafe('SELECT "id" FROM "TripConfig" WHERE "id"=$1 FOR SHARE',configRow.id);
+      const config=await tx.tripConfig.findFirst({orderBy:{id:'asc'}});
+      if(config?.[autoApprovalField(job.source)]!==true || autoDispatchConfig(config).mode!=='EXPAND')return;
+      const dispatch=job.dispatch,regions=dispatchRegions(dispatch,job.region,true);
+      const drivers=await tx.driverProfile.findMany({where:{status:'VERIFIED'},select:{userId:true,vehicleType:true,vehicleFuelType:true,operatingProvinceCode:true,operatingProvinceConfirmedAt:true}});
+      const ids=eligibleDispatchIds(trip,drivers,dispatch,regions);
+      const added=ids.filter(id=>!trip.audienceDriverIds.includes(id));
+      if(!added.length)return;
+      const changed=await tx.trip.update({where:{id:trip.id,status:'PENDING',driverId:null,isVerified:true,cancelledAt:null},data:{audienceDriverIds:[...new Set([...trip.audienceDriverIds,...added])],audienceRegions:regions}});
+      await recordTripEvent(tx,changed,{kind:'RESENT',fromStatus:trip.status,toStatus:changed.status,actorRole:'SYSTEM',actorName:'Duyệt tự động',reason:'Mở rộng toàn quốc sau thời gian chờ chưa có tài xế nhận.',changes:[{label:'Miền nhận chuyến',before:trip.audienceRegions,after:regions},{label:'Phạm vi tài xế (mã)',before:trip.audienceDriverIds,after:changed.audienceDriverIds}]});
+      await queue(tx,'sendNewTripToDrivers',[changed,added]);
+      await queue(tx,'tripAutoApprovalRealtime',[{id:changed.id,verifiedAt:changed.verifiedAt,autoApprovalSource:job.source,expansion:true,recipientIds:added}]);
+    });
+  };
+}
+export const processTripAutoExpansion=createTripAutoExpansionProcessor();
 
 export const processTripAutoApproval = createTripAutoApprovalProcessor();
 export async function publishTripAutoApproval(io, job, db=prisma) {
@@ -107,10 +139,11 @@ export async function publishTripAutoApproval(io, job, db=prisma) {
   io.to('admins').emit('admin:dashboard_changed',payload);
   if (!job.review && trip.audienceDriverIds.length) {
     const mask = value => { const parts=String(value || '').split(',').map(part=>part.trim()).filter(Boolean); return parts.length >= 3 ? parts.slice(-2).join(', ') : parts.length === 2 ? parts[1] : 'Địa điểm đã xác nhận'; };
-    io.to(trip.audienceDriverIds.map(id=>'driver:'+id)).emit('trip:new',{id:trip.id,pickupAddressMasked:mask(trip.pickupAddress),
+    const recipients=Array.isArray(job.recipientIds)?trip.audienceDriverIds.filter(id=>job.recipientIds.includes(id)):trip.audienceDriverIds;
+    if(recipients.length)io.to(recipients.map(id=>'driver:'+id)).emit('trip:new',{id:trip.id,pickupAddressMasked:mask(trip.pickupAddress),
       dropoffAddressMasked:mask(trip.dropoffAddress),pickupTime:trip.pickupTime,carType:trip.carType,direction:trip.direction,
       totalPrice:trip.totalPrice,distanceKm:trip.distanceKm,createdAt:trip.createdAt,driverAcceptOpenAt:trip.driverAcceptOpenAt});
-    await emitRiderTripUpdate(io,db,trip,{reason:'admin_verify_trip'});
+    if(!job.expansion)await emitRiderTripUpdate(io,db,trip,{reason:'admin_verify_trip'});
   }
 }
 
@@ -120,11 +153,12 @@ export function startTripAutoApprovalWorker(io) {
   const outbox=createNotificationOutbox({kinds:AUTO_APPROVAL_JOB_KINDS});
   const timer=setInterval(()=>{void outbox.drain(async(kind,args)=>{
     if(kind === 'tripAutoApprovalRealtime')return publishTripAutoApproval(io,args[0]);
+    if(kind === 'tripAutoApprovalExpand')return processTripAutoExpansion(args[0]);
     if(kind !== 'tripAutoApprove')throw new Error('INVALID_AUTO_APPROVAL_JOB');
     const result=await processTripAutoApproval(args[0]);
     if(!result)return;
     try {
-      await publishTripAutoApproval(io,{id:result.trip.id,review:!result.approved,verifiedAt:result.trip.verifiedAt,autoApprovalSource:args[0].source});
+      await publishTripAutoApproval(io,{id:result.trip.id,review:!result.approved,verifiedAt:result.trip.verifiedAt,autoApprovalSource:args[0].source,recipientIds:result.approved?result.trip.audienceDriverIds:undefined});
       await prisma.notificationJob.updateMany({where:{id:result.realtimeJobId,completedAt:null,lockedUntil:null},data:{completedAt:new Date()}});
     }catch(error){console.error('[AutoApproval] realtime recovery queued',error.code || error.name);}
   });},1000);

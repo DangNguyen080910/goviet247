@@ -632,6 +632,7 @@ model QuoteHistory {
 model TripConfig {
   autoApproveNewTrips Boolean @default(false)
   autoApproveRequeuedTrips Boolean @default(false)
+  autoApprovalDispatchConfig Json?
   regionalPricingConfig Json?
   destinationServiceConfig Json?
   returnSuggestionRadiusKm Int @default(20)

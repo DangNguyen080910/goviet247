@@ -1,4 +1,6 @@
-import {AUDIENCE_REGIONS} from '../shared/audienceFilters.js';
+import {canVehicleServeTrip} from './tripVehiclePolicy.js';
+import {audienceCarType} from './tripAudiencePolicy.js';
+import {AUDIENCE_REGIONS,driverAudienceRegion} from '../shared/audienceFilters.js';
 
 export const AUTO_APPROVAL_FIELDS = ['autoApproveNewTrips', 'autoApproveRequeuedTrips'];
 export const autoApprovalField = source => source === 'NEW' ? AUTO_APPROVAL_FIELDS[0] : source === 'REQUEUE' ? AUTO_APPROVAL_FIELDS[1] : null;
@@ -45,4 +47,32 @@ export function assessAutoApproval(trip, evidence, now = new Date()) {
   }
   const region = approvalRegion(evidence[0].provinceCode);
   return {ok:true,region:region.value,provinceCode:evidence[0].provinceCode};
+}
+
+export const AUTO_DISPATCH_MODES=['LOCAL','ALL','EXPAND','CUSTOM'];
+export const AUTO_DISPATCH_REGIONS=['NORTH','CENTRAL','SOUTH'];
+export const DEFAULT_AUTO_DISPATCH={mode:'LOCAL',expandAfterMinutes:10,regions:AUTO_DISPATCH_REGIONS,seatMode:'MINIMUM',filterFuel:true,fallbackAll:false,includeUnconfirmed:false};
+export function validateAutoDispatch(value) {
+  if(!value || typeof value!=='object' || Array.isArray(value) ||
+    Object.keys(value).some(key=>!(key in DEFAULT_AUTO_DISPATCH)) ||
+    !AUTO_DISPATCH_MODES.includes(value.mode) ||
+    !Number.isInteger(value.expandAfterMinutes) || value.expandAfterMinutes<1 || value.expandAfterMinutes>120 ||
+    !Array.isArray(value.regions) || !value.regions.length || value.regions.length>3 ||
+    value.regions.some(region=>!AUTO_DISPATCH_REGIONS.includes(region)) ||
+    !['MINIMUM','EXACT'].includes(value.seatMode) || value.filterFuel!==true ||
+    typeof value.fallbackAll!=='boolean' || typeof value.includeUnconfirmed!=='boolean') throw new Error('Cấu hình phạm vi tự duyệt không hợp lệ. Nhiên liệu phải theo yêu cầu khách.');
+  return {...value,regions:[...new Set(value.regions)]};
+}
+export function autoDispatchConfig(config) {
+  if(config?.autoApprovalDispatchConfig==null)return {...DEFAULT_AUTO_DISPATCH};
+  return validateAutoDispatch(config.autoApprovalDispatchConfig);
+}
+export function dispatchRegions(config,pickupRegion,nationwide=false) {
+  if(nationwide || config.mode==='ALL')return [...AUTO_DISPATCH_REGIONS,...(config.includeUnconfirmed?['UNCONFIRMED']:[])];
+  if(config.mode==='CUSTOM')return [...config.regions,...(config.includeUnconfirmed?['UNCONFIRMED']:[])];
+  return [pickupRegion];
+}
+export function eligibleDispatchIds(trip,profiles,config,regions) {
+  return [...new Set(profiles.filter(driver=>regions.includes(driverAudienceRegion(driver)) &&
+    canVehicleServeTrip(trip,driver) && (config.seatMode!=='EXACT' || audienceCarType(driver.vehicleType)===trip.carType)).map(driver=>driver.userId))];
 }
