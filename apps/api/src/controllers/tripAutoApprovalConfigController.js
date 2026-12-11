@@ -19,7 +19,14 @@ export function createTripAutoApprovalConfigController(db=prisma) {
       try {
         const config=await current();
         if(body.expectedUpdatedAt !== new Date(config.updatedAt).toISOString()) return res.status(409).json({success:false,message:'Cấu hình vừa thay đổi. Vui lòng tải lại trước khi bật/tắt.'});
-        const updated=await db.tripConfig.update({where:{id:config.id,updatedAt:config.updatedAt},data});
+        // PostgreSQL Timestamptz(6) can retain microseconds from SQL now(),
+        // while Prisma/JS Date exposes only milliseconds. Match that entire
+        // millisecond atomically and advance the revision beyond it on success.
+        const revision=new Date(config.updatedAt).getTime();
+        const updated=await db.tripConfig.update({
+          where:{id:config.id,updatedAt:{gte:new Date(revision),lt:new Date(revision+1)}},
+          data:{...data,updatedAt:new Date(Math.max(Date.now(),revision+1))},
+        });
         res.setHeader('Cache-Control','no-store');
         return res.json({success:true,item:item(updated)});
       } catch(error) {return res.status(error.code === 'P2025' ? 409 : 503).json({success:false,message:error.code === 'P2025' ? 'Cấu hình vừa thay đổi. Vui lòng tải lại.' : 'Chưa xác nhận được thay đổi. Vui lòng tải lại để kiểm tra trạng thái.'});}

@@ -14,7 +14,7 @@ const requireAdmin=new Function('verifyAdminJwtToken',adminSource+';return requi
 const source=readFileSync(new URL('../src/routes/admin.js',import.meta.url),'utf8').split('\n').filter(line=>line.startsWith('router.') && line.includes('"/trip-config/auto-approval"')).join('\n');
 test('real settings routes require Admin, reject Staff and revoked sessions, and apply one toggle with CAS',async()=>{
  let config={id:1,autoApproveNewTrips:false,autoApproveRequeuedTrips:false,updatedAt:new Date('2099-01-01T00:00:00Z')};
- const db={tripConfig:{findFirst:async()=>config,update:async({where,data})=>{assert.equal(where.updatedAt,config.updatedAt);config={...config,...data,updatedAt:new Date(config.updatedAt.getTime()+1)};return config;}}};
+ const db={tripConfig:{findFirst:async()=>config,update:async({where,data})=>{assert.equal(+where.updatedAt.gte,+config.updatedAt);assert.equal(+where.updatedAt.lt,+config.updatedAt+1);assert.ok(+data.updatedAt>+config.updatedAt);config={...config,...data};return config;}}};
  const app=express(),router=express.Router();app.use(express.json());
  new Function('router','requireAdmin','tripAutoApprovalConfig',source)(router,requireAdmin,createTripAutoApprovalConfigController(db));app.use('/api/admin',router);
  const server=await new Promise(resolve=>{const value=app.listen(0,'127.0.0.1',()=>resolve(value));});

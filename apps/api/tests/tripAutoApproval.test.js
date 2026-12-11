@@ -130,7 +130,7 @@ test('committed audience is used for realtime and no public room or full address
 const res=()=>({statusCode:200,status(value){this.statusCode=value;return this;},setHeader(){},json(value){this.body=value;return this;}});
 test('settings PATCH is strict, preserves unrelated settings, and rejects stale versions',async()=>{
  let value={id:1,autoApproveNewTrips:false,autoApproveRequeuedTrips:false,maxStops:30,updatedAt:now};
- const db={tripConfig:{findFirst:async()=>value,update:async({where,data})=>{assert.equal(where.updatedAt,value.updatedAt);value={...value,...data,updatedAt:new Date(value.updatedAt.getTime()+1)};return value;}}};
+ const db={tripConfig:{findFirst:async()=>value,update:async({where,data})=>{assert.equal(+where.updatedAt.gte,+value.updatedAt);assert.equal(+where.updatedAt.lt,+value.updatedAt+1);assert.ok(+data.updatedAt>+value.updatedAt);value={...value,...data};return value;}}};
  const api=createTripAutoApprovalConfigController(db);
  for(const body of [{autoApproveNewTrips:'true'},{autoApproveNewTrips:true,autoApproveRequeuedTrips:true},{autoApproveNewTrips:true,maxStops:0}]){const response=res();await api.patch({body},response);assert.equal(response.statusCode,400);}
  const response=res();await api.patch({body:{autoApproveNewTrips:true,expectedUpdatedAt:now.toISOString()}},response);assert.equal(response.statusCode,200);assert.equal(value.autoApproveNewTrips,true);assert.equal(value.autoApproveRequeuedTrips,false);assert.equal(value.maxStops,30);
@@ -205,4 +205,23 @@ test('dispatch configuration PATCH validates policy and supports optimistic conc
  const bad=res();await controller.patch({body:{dispatchConfig:{...nationwide,filterFuel:false},expectedUpdatedAt:now.toISOString()}},bad);assert.equal(bad.statusCode,400);
  const good=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},good);assert.equal(good.statusCode,200);assert.deepEqual(good.body.item.dispatchConfig,nationwide);
  const stale=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},stale);assert.equal(stale.statusCode,409);
+});
+
+test('dispatch config saves a PostgreSQL microsecond revision and rejects concurrent stale writes',async()=>{
+ let exact=BigInt(now.getTime())*1000n+456n;
+ let config={id:1,updatedAt:now,autoApproveNewTrips:true,autoApproveRequeuedTrips:true,autoApprovalDispatchConfig:nationwide};
+ const db={tripConfig:{findFirst:async()=>({...config}),update:async({where,data})=>{
+   const lo=BigInt(+where.updatedAt.gte)*1000n,hi=BigInt(+where.updatedAt.lt)*1000n;
+   if(exact<lo||exact>=hi)throw Object.assign(Error('stale'),{code:'P2025'});
+   exact=BigInt(+data.updatedAt)*1000n;config={...config,...data};return config;
+ }}};
+ const controller=createTripAutoApprovalConfigController(db);
+ const body={expectedUpdatedAt:now.toISOString(),dispatchConfig:{...nationwide,mode:'LOCAL'}};
+ const a=res(),b=res();
+ await Promise.all([controller.patch({body},a),controller.patch({body},b)]);
+ assert.deepEqual([a.statusCode,b.statusCode].sort(),[200,409]);
+ assert.equal(config.autoApprovalDispatchConfig.mode,'LOCAL');
+ assert.ok(+config.updatedAt>+now);
+ const next=res();await controller.patch({body:{expectedUpdatedAt:config.updatedAt.toISOString(),dispatchConfig:{...nationwide,mode:'ALL'}}},next);
+ assert.equal(next.statusCode,200);assert.equal(config.autoApprovalDispatchConfig.mode,'ALL');
 });
