@@ -12,6 +12,68 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-tphcm-di-chau-doc-an-giang": routeEditorial({
+    title: "Thuê xe TP.HCM đi Châu Đốc, Núi Sam | GoViet247",
+    description: "Xem giá xe riêng từ TP.HCM đi Châu Đốc, Miếu Bà Chúa Xứ Núi Sam hoặc chợ Châu Đốc. Chọn địa chỉ đón trả và lịch một chiều hoặc khứ hồi.",
+    h1: "Thuê xe riêng từ TP.HCM đi Châu Đốc, An Giang",
+    intro: [
+      "Đi lễ Miếu Bà Chúa Xứ Núi Sam, ghé chợ Châu Đốc hay về thăm người thân? Chọn địa chỉ trả theo nơi bạn muốn đến trước. Điểm hẹn gần miếu và khách sạn ở trung tâm Châu Đốc là hai điểm trả khác nhau.",
+      "Nếu đi cùng người lớn tuổi vào dịp đông khách, thống nhất chỗ xuống và chỗ gặp lại trước khi vào lễ. Hãy chọn vị trí xe được phép dừng và có đoạn đi bộ phù hợp với cả nhóm.",
+    ],
+    trip: {
+      heading: "Đi lễ Núi Sam trong ngày hay ở lại Châu Đốc?",
+      paragraphs: [
+        "Nếu đi về trong ngày, chừa thời gian làm lễ, ăn uống và tập trung lại trước giờ xe về. Nếu ở lại, nhập địa chỉ khách sạn và chọn giờ đón chiều về theo lịch trả phòng.",
+        "Nếu muốn ghé chợ sau khi đi lễ, nhập từng điểm theo thứ tự dự định. Sắp xếp khoảng nghỉ dọc đường nếu trong đoàn có trẻ nhỏ hoặc người lớn tuổi.",
+      ],
+      items: ["Ghim điểm hẹn ở khu vực Núi Sam.", "Thêm chợ Châu Đốc nếu ghé trước khi về."],
+    },
+    price: "Nhập địa chỉ đón ở TP.HCM, điểm trả tại Châu Đốc, các điểm ghé, loại xe và lịch về nếu có để xem báo giá của hành trình.",
+    places: ["Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.", "Trả tại điểm hẹn gần Miếu Bà Chúa Xứ, chợ Châu Đốc hoặc địa chỉ lưu trú đã chọn."],
+    useCases: ["Phù hợp cho nhóm đi lễ Núi Sam, gia đình về thăm người thân và khách ở lại Châu Đốc qua đêm."],
+    faqs: [
+      { question: "Xe có thể trả ngay trước Miếu Bà không?", answer: "Chọn điểm dừng được phép ở khu vực Núi Sam. Nếu đường vào bị hạn chế vào dịp đông khách, thống nhất trước nơi xuống và nơi đón lại." },
+      { question: "Có thể đi lễ rồi ghé chợ Châu Đốc không?", answer: "Thêm chợ Châu Đốc vào hành trình trước khi tính giá. Nếu đi khứ hồi, chừa đủ thời gian đi chợ trước giờ đón chiều về." },
+      { question: "Nhóm có người lớn tuổi nên chọn xe thế nào?", answer: "Tính cả số người, hành lý và đồ cồng kềnh. Trao đổi với hỗ trợ nếu cần mang xe lăn gấp hoặc muốn thống nhất điểm đón dễ lên xuống." },
+    ],
+    links: [
+      { path: "/chau-doc-di-san-bay-tan-son-nhat", label: "Xe Châu Đốc đi sân bay Tân Sơn Nhất" },
+      { path: "/thue-xe-tphcm-di-long-xuyen-an-giang", label: "Xe TP.HCM đi Long Xuyên" },
+      { path: "/thue-xe-tphcm-di-thanh-pho-vinh-long", label: "Xe TP.HCM đi Vĩnh Long" },
+    ],
+    cta: "Chọn điểm đón tại TP.HCM và nơi bạn muốn xuống ở Châu Đốc để xem giá xe.",
+  }),
+  "thue-xe-tphcm-di-thanh-pho-vinh-long": routeEditorial({
+    title: "Thuê xe TP.HCM đi TP. Vĩnh Long | GoViet247",
+    description: "Xem giá xe riêng TP.HCM đi khu vực trung tâm Vĩnh Long, chợ Vĩnh Long hoặc Văn Thánh Miếu. Chọn điểm ghé và lịch một chiều hoặc khứ hồi.",
+    h1: "Thuê xe riêng từ TP.HCM đi trung tâm Vĩnh Long",
+    intro: [
+      "Nếu bạn đi chợ, thăm người thân hoặc tới dự tiệc ở trung tâm Vĩnh Long, hãy chọn địa chỉ cụ thể theo giấy mời hay ghim vị trí người đón gửi. Với nhà trong hẻm, hẹn một điểm xe dễ dừng và báo trước nếu đoàn mang nhiều hành lý.",
+      "Nếu tiếp tục đi cù lao An Bình, hỏi nơi lưu trú tên bến và cách qua sông phù hợp cho khách hoặc xe. Chốt trước điểm kết thúc chặng đường bộ để chủ động giờ đến.",
+    ],
+    trip: {
+      heading: "Ghé chợ Vĩnh Long, Văn Thánh Miếu hoặc nối chuyến qua sông",
+      paragraphs: [
+        "Nếu có lịch gặp người thân hoặc dự tiệc, lấy giờ cần có mặt làm mốc rồi dự phòng thời gian cho các điểm đón trên đường.",
+        "Nếu dành buổi sáng tham quan, nhập Chợ Vĩnh Long và Văn Thánh Miếu theo đúng thứ tự ghé. Khi muốn đón lại ở một nơi khác, ghi rõ địa chỉ và giờ hẹn về trước khi đặt.",
+      ],
+      items: ["Chọn vị trí xe dừng được gần chợ nếu có nhiều đồ.", "Xác nhận tên bến với nơi lưu trú nếu đi tiếp sang An Bình."],
+    },
+    price: "Xem báo giá sau khi nhập địa chỉ đón ở TP.HCM, điểm đến tại Vĩnh Long, loại xe và các điểm ghé. Nếu nối chuyến qua sông, xác nhận chi phí chặng đó với bên vận chuyển tại bến.",
+    places: ["Đón tại nhà, văn phòng hoặc khách sạn ở TP.HCM.", "Trả tại nhà người thân, nơi tổ chức tiệc, điểm hẹn gần chợ hoặc bến đã xác nhận tại Vĩnh Long."],
+    useCases: ["Phù hợp cho chuyến về quê, dự tiệc, tham quan trung tâm Vĩnh Long hoặc nối chuyến sang cù lao An Bình."],
+    faqs: [
+      { question: "Nhập cù lao An Bình hay bến khi đặt xe?", answer: "Nếu xe chỉ đưa tới bến, chọn đúng tên và vị trí bến làm điểm trả. Nếu cần đưa xe qua phà, xác nhận trước khả năng tiếp cận điểm đến và cách tính chuyến với hỗ trợ." },
+      { question: "Có thể ghé Văn Thánh Miếu rồi đi dự tiệc không?", answer: "Thêm Văn Thánh Miếu làm điểm ghé và nhập địa chỉ nơi tổ chức tiệc làm điểm trả. Chừa thời gian tham quan trước giờ cần có mặt." },
+      { question: "Đi khứ hồi nhưng chiều về đón ở bến thì sao?", answer: "Ghi rõ bến, giờ đón và gửi ghim vị trí cho hỗ trợ để xác nhận lịch trình trước khi đặt." },
+    ],
+    links: [
+      { path: "/thue-xe-tphcm-di-long-ho-vinh-long", label: "Xe TP.HCM đi Long Hồ, Vĩnh Long" },
+      { path: "/thue-xe-tphcm-di-can-tho", label: "Xe TP.HCM đi Cần Thơ" },
+      { path: "/thue-xe-tphcm-di-chau-doc-an-giang", label: "Xe TP.HCM đi Châu Đốc" },
+    ],
+    cta: "Nhập địa chỉ trả ở Vĩnh Long hoặc ghim bến đã xác nhận để xem giá xe.",
+  }),
   "thue-xe-tphcm-di-binh-phuoc": {
     "title": "Thuê xe TP.HCM đi Bình Phước | Xe riêng 5, 7, 16 chỗ",
     "description": "Đặt xe riêng TP.HCM đi Bình Phước, Đồng Xoài, Chơn Thành, Phước Long. Đón tận nơi, chọn đúng điểm trả và xem giá theo chuyến.",

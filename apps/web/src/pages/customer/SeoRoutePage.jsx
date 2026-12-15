@@ -649,7 +649,67 @@ const LA_GI_PHOTOS = [
   }
 ];
 
+const CHAU_DOC_PHOTOS = [
+  {
+    "name": "Miếu Bà Chúa Xứ Núi Sam",
+    "alt": "Mặt tiền Miếu Bà Chúa Xứ Núi Sam ở Châu Đốc",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Mi%E1%BA%BFu_B%C3%A0_Ch%C3%BAa_X%E1%BB%A9_N%C3%BAi_Sam.jpg/960px-Mi%E1%BA%BFu_B%C3%A0_Ch%C3%BAa_X%E1%BB%A9_N%C3%BAi_Sam.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mi%E1%BA%BFu_B%C3%A0_Ch%C3%BAa_X%E1%BB%A9_N%C3%BAi_Sam.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Chốt điểm xuống xe và điểm đón lại trước khi vào lễ."
+  },
+  {
+    "name": "Chợ Châu Đốc",
+    "alt": "Nhà lồng chợ Châu Đốc trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Ch%E1%BB%A3_Ch%C3%A2u_%C4%90%E1%BB%91c.jpg/960px-Ch%E1%BB%A3_Ch%C3%A2u_%C4%90%E1%BB%91c.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_Ch%C3%A2u_%C4%90%E1%BB%91c.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Thêm chợ vào lộ trình nếu muốn ghé sau khi đi lễ."
+  }
+];
+
+const VINH_LONG_PHOTOS = [
+  {
+    "name": "Văn Thánh Miếu Vĩnh Long",
+    "alt": "Công trình Văn Thánh Miếu Vĩnh Long trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/V%C4%83n_Th%C3%A1nh_Mi%E1%BA%BFu_V%C4%A9nh_Long.jpg/960px-V%C4%83n_Th%C3%A1nh_Mi%E1%BA%BFu_V%C4%A9nh_Long.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:V%C4%83n_Th%C3%A1nh_Mi%E1%BA%BFu_V%C4%A9nh_Long.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Chừa thời gian tham quan nếu còn lịch hẹn ở trung tâm."
+  },
+  {
+    "name": "Chợ Vĩnh Long",
+    "alt": "Mặt ngoài chợ Vĩnh Long trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Ch%E1%BB%A3_V%C4%A9nh_Long.jpg/960px-Ch%E1%BB%A3_V%C4%A9nh_Long.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_V%C4%A9nh_Long.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Hẹn điểm xe dễ dừng gần chợ nếu mang nhiều đồ."
+  }
+];
+
 const DESTINATION_GUIDES = {
+  "thue-xe-tphcm-di-chau-doc-an-giang": {
+    name: "Châu Đốc",
+    photos: CHAU_DOC_PHOTOS,
+    hero: CHAU_DOC_PHOTOS[0],
+    tourismUrl: CHAU_DOC_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
+  "thue-xe-tphcm-di-thanh-pho-vinh-long": {
+    name: "Vĩnh Long",
+    photos: VINH_LONG_PHOTOS,
+    hero: VINH_LONG_PHOTOS[0],
+    tourismUrl: VINH_LONG_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
   "thue-xe-tphcm-di-binh-phuoc": {name: "Bình Phước", photos: BINH_PHUOC_PHOTOS, hero: BINH_PHUOC_PHOTOS[0], tourismUrl: "https://commons.wikimedia.org/wiki/Category:Dong_Xoai", tourismLabel: "Wikimedia Commons (ảnh tư liệu)"},
   "thue-xe-tphcm-di-la-gi": {name: "La Gi", photos: LA_GI_PHOTOS, hero: LA_GI_PHOTOS[0], tourismUrl: "https://commons.wikimedia.org/wiki/Category:La_Gi", tourismLabel: "Wikimedia Commons (ảnh tư liệu)"},
   "thue-xe-tphcm-di-ben-tre": {
