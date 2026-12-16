@@ -992,6 +992,87 @@ const editorialByPath = {
   "thue-xe-tu-san-bay-tan-son-nhat-di-can-tho": routeEditorial({title:"Xe sân bay Tân Sơn Nhất đi Cần Thơ: theo giờ hạ cánh",description:"Đặt xe riêng từ sân bay Tân Sơn Nhất đi Cần Thơ. Nhập giờ bay, số hành lý và địa chỉ trả để xem giá theo chuyến.",h1:"Xe từ sân bay Tân Sơn Nhất đi Cần Thơ",intro:["Từ sân bay đi Cần Thơ là chuyến dài nên giờ hạ cánh, hành lý và điểm trả cuối cần được chốt trước. Gửi số chuyến bay để thuận tiện phối hợp điểm gặp.","Cần Thơ có nhiều khu vực; chọn đúng khách sạn, nhà riêng hoặc điểm làm việc thay vì chỉ nhập tên thành phố."],trip:{heading:"Sau chuyến bay, đi thẳng về Cần Thơ",paragraphs:["Dự phòng thời gian lấy hành lý và nhập địa chỉ trả chính xác trước khi xem giá."],items:["Chọn xe phù hợp người và vali.","Chọn khứ hồi khi đã có lịch quay lại sân bay."]},price:"Poster Sài Gòn ↔ Cần Thơ một chiều tham khảo: xe 5 chỗ 1.030.000đ, xe 7 chỗ 1.170.000đ. Sân bay là điểm đón đặc thù nên xem giá thực tế trước khi xác nhận.",places:["Đón tại điểm hẹn sân bay Tân Sơn Nhất.","Trả tại nhà, khách sạn hoặc địa chỉ Cần Thơ."],useCases:["Phù hợp khách vừa hạ cánh, về quê và công tác."],faqs:[{question:"Giá poster có áp dụng sân bay?",answer:"Không mặc định; đây là mức tham khảo Sài Gòn ↔ Cần Thơ."},{question:"Máy bay trễ?",answer:"Báo hỗ trợ sớm kèm số chuyến bay."},{question:"Có ghé thêm điểm?",answer:"Khai báo điểm ghé để báo giá đúng."}],links:[{path:"/can-tho",label:"Xe đi Cần Thơ"},{path:"/don-san-bay-tan-son-nhat-di-ben-tre",label:"Xe sân bay đi Bến Tre"},{path:"/xe-dua-don-san-bay",label:"Xe đưa đón sân bay"}],cta:"Nhập giờ hạ cánh và địa chỉ Cần Thơ để xem giá."}),
   "xe-tu-nha-ga-t3-di-vung-tau": routeEditorial({title:"Xe nhà ga T3 đi Vũng Tàu: chủ động sau chuyến bay",description:"Đặt xe riêng từ nhà ga T3 Tân Sơn Nhất đi Vũng Tàu. Nhập giờ bay, hành lý và nơi trả để xem giá theo hành trình.",h1:"Xe từ nhà ga T3 đi Vũng Tàu",intro:["Nhà ga T3 là điểm đón cụ thể, vì vậy cần xác nhận giờ hạ cánh và khu vực gặp xe thay vì áp dụng giờ đi từ trung tâm thành phố.","Điểm trả ở Vũng Tàu có thể là khách sạn, nhà người thân hay bãi biển; hãy chọn đúng địa chỉ."],trip:{heading:"Đón tại T3, trả thẳng Vũng Tàu",paragraphs:["Dự phòng thời gian lấy hành lý và gửi số chuyến bay để hỗ trợ phối hợp khi có thay đổi."],items:["Chọn xe theo số người và vali.","Khứ hồi cần giờ quay lại T3."]},price:"Giá Sài Gòn ↔ Vũng Tàu tham khảo là 700.000đ xe 5 chỗ và 790.000đ xe 7 chỗ một chiều. Nhà ga T3 có điểm đón riêng nên xem báo giá thực tế.",places:["Đón ở điểm hẹn được xác nhận tại nhà ga T3.","Trả tại khách sạn hoặc địa chỉ cụ thể Vũng Tàu."],useCases:["Phù hợp khách bay nội địa, công tác và nghỉ biển."],faqs:[{question:"Có cần số chuyến bay?",answer:"Nên gửi để hỗ trợ theo dõi thay đổi."},{question:"Giá Sài Gòn áp dụng T3?",answer:"Không mặc định; đây là giá tham khảo."},{question:"Đặt cho gia đình nhiều vali?",answer:"Chọn xe theo cả người và hành lý."}],links:[{path:"/thue-xe-tu-quan-1-di-vung-tau",label:"Xe Quận 1 đi Vũng Tàu"},{path:"/xe-dua-don-san-bay",label:"Xe đưa đón sân bay"},{path:"/vung-tau",label:"Xe đi Vũng Tàu"}],cta:"Nhập giờ hạ cánh T3 và địa chỉ Vũng Tàu để xem giá."}),
   "xe-tu-ben-xe-mien-dong-di-ho-tram": routeEditorial({title:"Xe Bến xe Miền Đông đi Hồ Tràm: đến đúng resort, villa",description:"Đặt xe riêng từ Bến xe Miền Đông đi Hồ Tràm. Chọn điểm đón, nơi lưu trú và giờ về để xem giá chuyến đi.",h1:"Xe từ Bến xe Miền Đông đi Hồ Tràm",intro:["Bến xe Miền Đông có khu vực đón rộng; hãy chốt đúng cổng hoặc điểm gặp trước khi đến. Tại Hồ Tràm, chọn tên resort, villa hoặc ghim vị trí thay vì chỉ chọn khu vực.","Chuyến cuối tuần nên tính hành lý, giờ nhận phòng và check-out từ đầu."],trip:{heading:"Từ bến xe đến nơi nghỉ ở Hồ Tràm",paragraphs:["Địa chỉ đón và nơi lưu trú cụ thể giúp tính quãng đường, thời gian và giá chính xác."],items:["Gửi điểm gặp dễ nhận diện tại bến xe.","Chọn khứ hồi khi đã chốt giờ về."]},price:"Chưa có bảng giá xác thực riêng Bến xe Miền Đông – Hồ Tràm. Giá phụ thuộc điểm gặp, resort/villa, loại xe và lịch đi.",places:["Đón tại cổng hoặc điểm hẹn Bến xe Miền Đông.","Trả tại resort, villa hoặc địa chỉ Hồ Tràm cụ thể."],useCases:["Phù hợp nối chuyến, nghỉ dưỡng gia đình và nhóm bạn."],faqs:[{question:"Đón ở cổng nào?",answer:"Thống nhất điểm gặp rõ ràng trước chuyến."},{question:"Hồ Tràm rộng, chọn sao?",answer:"Chọn đúng resort/villa hoặc ghim vị trí."},{question:"Có chờ check-out?",answer:"Cần chốt lịch khứ hồi hoặc trao đổi thời gian chờ."}],links:[{path:"/ho-tram",label:"Xe đi Hồ Tràm"},{path:"/dat-xe-di-carmelina-beach-resort",label:"Xe đi Carmelina"},{path:"/xe-dua-don-resort-long-hai",label:"Xe resort Long Hải"}],cta:"Nhập điểm gặp ở bến xe và nơi lưu trú Hồ Tràm để xem giá."}),
+  "thue-xe-tphcm-di-tp-ca-mau": routeEditorial({
+    title: "Thuê xe TP.HCM đi TP. Cà Mau | GoViet247",
+    description: "Xe riêng từ TP.HCM đến trung tâm Cà Mau. Chọn địa chỉ trả, điểm dừng nghỉ và lịch về để xem báo giá theo hành trình.",
+    h1: "Thuê xe TP.HCM đi TP. Cà Mau",
+    intro: [
+      "Cho chuyến về quê, công tác hay dự tiệc, dùng địa chỉ nhà, cơ quan hoặc nơi tổ chức làm điểm trả. Nếu cần đến đúng giờ, tính thêm thời gian dừng nghỉ và thời gian đón người ở TP.HCM.",
+      "Nếu nghỉ một đêm tại trung tâm rồi mới đi Đất Mũi, chốt khách sạn và thời gian rời Cà Mau. Khi muốn xe đưa đi tiếp, đưa chặng đó vào lịch trước khi xem giá.",
+    ],
+    trip: {
+      heading: "Đi thẳng về trung tâm hay đi tiếp Đất Mũi",
+      paragraphs: ["Chọn điểm cuối tại Cà Mau theo lịch thực tế. Nếu xe cần quay lại đón ở một nơi khác, xác nhận địa chỉ và giờ hẹn trước khi đặt."],
+      items: ["Chọn sảnh hoặc cổng xe dễ dừng khi có nhiều hành lý.", "Ghi rõ điểm ghé và giờ hẹn chiều về nếu đặt khứ hồi."],
+    },
+    price: "Nhập địa chỉ đón, điểm đến ở Cà Mau, loại xe và các điểm ghé để xem giá theo chuyến. Nếu đặt khứ hồi, thêm ngày giờ quay về trước khi xác nhận.",
+    places: ["Đón tại nhà, nơi lưu trú hoặc điểm hẹn đã chọn.", "Trả tại địa chỉ cụ thể ở Cà Mau hoặc điểm hẹn đã ghim."],
+    useCases: [],
+    faqs: [
+      { question: "Giá đi trung tâm Cà Mau và đi tiếp Đất Mũi tính thế nào?", answer: "Nhập đúng điểm kết thúc chặng xe và các điểm ghé. Giá hiển thị theo hành trình đã nhập." },
+      { question: "Có thể dừng ăn hoặc nghỉ dọc đường không?", answer: "Thêm điểm dừng dự kiến trước khi tính giá và chừa thời gian cho điểm dừng đó." },
+      { question: "Đi dự tiệc rồi quay lại TP.HCM trong ngày được không?", answer: "Chọn khứ hồi và giờ đón chiều về phù hợp với lịch tiệc. Dự phòng thời gian tập trung cả nhóm trước khi lên xe." },
+    ],
+    links: [
+      { path: "/thue-xe-tphcm-di-ngoc-hien-ca-mau", label: "Xe TP.HCM đi Ngọc Hiển" },
+      { path: "/dat-xe-di-bac-lieu", label: "Đặt xe đi Bạc Liêu" },
+    ],
+    cta: "Nhập điểm đón và địa chỉ trả tại Cà Mau để xem giá xe.",
+  }),
+  "dat-xe-di-bac-lieu": routeEditorial({
+    title: "Đặt xe riêng đi Bạc Liêu | GoViet247",
+    description: "Đặt xe riêng đi Bạc Liêu, ghé Nhà Công tử hoặc khu điện gió. Nhập điểm đón, các điểm ghé và lịch về để xem giá.",
+    h1: "Đặt xe riêng đi Bạc Liêu",
+    intro: [
+      "Nếu muốn tham quan cả Nhà Công tử Bạc Liêu và khu điện gió, lên thứ tự ghé theo giờ hẹn của đoàn. Ghim từng điểm để báo giá theo cả hành trình.",
+      "Nếu đi thăm người thân hoặc dự tiệc, chọn địa chỉ nhà hay nơi tổ chức làm điểm trả. Với nhóm có trẻ nhỏ, tính cả vali và đồ mang theo khi chọn xe.",
+    ],
+    trip: {
+      heading: "Từ trung tâm Bạc Liêu ra khu điện gió",
+      paragraphs: ["Chọn điểm cuối tại Bạc Liêu theo lịch thực tế. Nếu xe cần quay lại đón ở một nơi khác, xác nhận địa chỉ và giờ hẹn trước khi đặt."],
+      items: ["Ghi địa chỉ lưu trú nếu đoàn ở lại qua đêm.", "Chốt điểm đón lại nếu chiều về xuất phát từ nơi khác."],
+    },
+    price: "Nhập địa chỉ đón, điểm đến ở Bạc Liêu, loại xe và các điểm ghé để xem giá theo chuyến. Nếu đặt khứ hồi, thêm ngày giờ quay về trước khi xác nhận.",
+    places: ["Đón tại nhà, nơi lưu trú hoặc điểm hẹn đã chọn.", "Trả tại địa chỉ cụ thể ở Bạc Liêu hoặc điểm hẹn đã ghim."],
+    useCases: [],
+    faqs: [
+      { question: "Có thể ghé điện gió sau khi tham quan Nhà Công tử không?", answer: "Thêm hai điểm theo thứ tự ghé và kiểm tra trước giờ tham quan của từng nơi." },
+      { question: "Có đón thẳng từ sân bay Tân Sơn Nhất không?", answer: "Chọn nhà ga và giờ gặp dự kiến sau khi lấy hành lý. Xem trang tuyến sân bay nếu cần lên lịch riêng." },
+      { question: "Nhóm đi hai ngày nên đặt thế nào?", answer: "Chốt ngày giờ đi và về. Nếu cần di chuyển thêm trong thời gian lưu trú, ghi rõ các chặng để kiểm tra báo giá." },
+    ],
+    links: [
+      { path: "/dat-xe-san-bay-tan-son-nhat-di-bac-lieu", label: "Xe Tân Sơn Nhất đi Bạc Liêu" },
+      { path: "/thue-xe-tphcm-di-tp-ca-mau", label: "Xe TP.HCM đi Cà Mau" },
+    ],
+    cta: "Nhập điểm đón và địa chỉ trả tại Bạc Liêu để xem giá xe.",
+  }),
+  "dat-xe-di-tra-vinh": routeEditorial({
+    title: "Đặt xe riêng đi Trà Vinh | GoViet247",
+    description: "Đặt xe riêng đi Trà Vinh để về quê hoặc ghé Ao Bà Om, chùa Âng. Xem giá theo địa chỉ đón trả, điểm ghé và lịch về.",
+    h1: "Đặt xe riêng đi Trà Vinh",
+    intro: [
+      "Ao Bà Om và chùa Âng ở gần nhau. Nếu muốn dành thời gian đi bộ tham quan cả hai nơi, chọn điểm xuống thuận tiện rồi thống nhất điểm gặp lại trước khi lên xe.",
+      "Nếu còn lịch về nhà người thân hoặc dự đám tiệc, nhập địa chỉ đó làm điểm trả. Tính thời gian ghé cụm Ao Bà Om dựa trên giờ cần có mặt ở điểm cuối.",
+    ],
+    trip: {
+      heading: "Ghé Ao Bà Om và chùa Âng theo lịch của đoàn",
+      paragraphs: ["Chọn điểm cuối tại Trà Vinh theo lịch thực tế. Nếu xe cần quay lại đón ở một nơi khác, xác nhận địa chỉ và giờ hẹn trước khi đặt."],
+      items: ["Ghim địa chỉ chính xác nếu điểm đến nằm ngoài trung tâm Trà Vinh.", "Nếu đoàn hẹn ăn trưa ở địa chỉ khác, thêm điểm ghé trước khi xem giá."],
+    },
+    price: "Nhập địa chỉ đón, điểm đến ở Trà Vinh, loại xe và các điểm ghé để xem giá theo chuyến. Nếu đặt khứ hồi, thêm ngày giờ quay về trước khi xác nhận.",
+    places: ["Đón tại nhà, nơi lưu trú hoặc điểm hẹn đã chọn.", "Trả tại địa chỉ cụ thể ở Trà Vinh hoặc điểm hẹn đã ghim."],
+    useCases: [],
+    faqs: [
+      { question: "Đi Ao Bà Om và chùa Âng có cần đặt hai chuyến xe?", answer: "Nếu đoàn đi bộ giữa hai điểm, hẹn một chỗ xuống và một chỗ đón lại thuận tiện. Khai báo lịch trình để xem phương án phù hợp." },
+      { question: "Có thể đón thêm người trước khi rời TP.HCM không?", answer: "Nhập địa chỉ từng điểm đón và thông báo giờ hẹn cho người đi cùng." },
+      { question: "Về TP.HCM cùng ngày thì nên chọn giờ về thế nào?", answer: "Chừa thời gian tham quan, ăn uống và tập trung lại. Dùng giờ đoàn có mặt ở điểm hẹn làm giờ đón về." },
+    ],
+    links: [
+      { path: "/thue-xe-tphcm-di-thanh-pho-vinh-long", label: "Xe TP.HCM đi Vĩnh Long" },
+      { path: "/thue-xe-tphcm-di-ben-tre", label: "Xe TP.HCM đi Bến Tre" },
+    ],
+    cta: "Nhập điểm đón và địa chỉ trả tại Trà Vinh để xem giá xe.",
+  }),
 };
 
 export function applySeoRouteEditorial(route) {

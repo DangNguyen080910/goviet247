@@ -695,6 +695,75 @@ const VINH_LONG_PHOTOS = [
   }
 ];
 
+const CA_MAU_PHOTOS = [
+  {
+    "name": "Chợ ven kênh Cà Mau",
+    "alt": "Chợ ven kênh ở Cà Mau trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Ch%E1%BB%A3_ven_k%C3%AAnh%2C_C%C3%A0_Mau.jpg/960px-Ch%E1%BB%A3_ven_k%C3%AAnh%2C_C%C3%A0_Mau.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_ven_k%C3%AAnh%2C_C%C3%A0_Mau.jpg",
+    "author": "Dongson.vmvn",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Chọn địa chỉ cụ thể ở trung tâm khi xem giá."
+  },
+  {
+    "name": "Tượng đài Mũi Cà Mau",
+    "alt": "Tượng đài hình con thuyền tại Mũi Cà Mau",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Tuongdaimuicamau.jpg/960px-Tuongdaimuicamau.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tuongdaimuicamau.jpg",
+    "author": "Thanhminh2000",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Thêm Đất Mũi vào hành trình nếu đi tiếp từ trung tâm."
+  }
+];
+
+const BAC_LIEU_PHOTOS = [
+  {
+    "name": "Điện gió Bạc Liêu",
+    "alt": "Các tuabin điện gió ở khu vực ven biển Bạc Liêu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/%C4%90i%E1%BB%87n_gi%C3%B3_B%E1%BA%A1c_Li%C3%AAu%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg/960px-%C4%90i%E1%BB%87n_gi%C3%B3_B%E1%BA%A1c_Li%C3%AAu%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%C4%90i%E1%BB%87n_gi%C3%B3_B%E1%BA%A1c_Li%C3%AAu%2C_TP._B%E1%BA%A1c_Li%C3%AAu%2C_B%E1%BA%A1c_Li%C3%AAu.jpg",
+    "author": "Huỳnh Hoàng Nhật Duy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Xác nhận điểm vào và giờ tham quan trước khi chốt lịch."
+  },
+  {
+    "name": "Nhà Công tử Bạc Liêu",
+    "alt": "Mặt tiền Nhà Công tử Bạc Liêu trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Nh%C3%A0_C%C3%B4ng_t%E1%BB%AD_B%E1%BA%A1c_Li%C3%AAu%2C_TX.B%E1%BA%A1c_Li%C3%AAu.jpg/960px-Nh%C3%A0_C%C3%B4ng_t%E1%BB%AD_B%E1%BA%A1c_Li%C3%AAu%2C_TX.B%E1%BA%A1c_Li%C3%AAu.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_C%C3%B4ng_t%E1%BB%AD_B%E1%BA%A1c_Li%C3%AAu%2C_TX.B%E1%BA%A1c_Li%C3%AAu.jpg",
+    "author": "Dongson.vmvn",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Ghim điểm đón lại nếu đoàn ghé tham quan."
+  }
+];
+
+const TRA_VINH_PHOTOS = [
+  {
+    "name": "Ao Bà Om",
+    "alt": "Mặt nước Ao Bà Om và hàng cây ven bờ tại Trà Vinh",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Ao_B%C3%A0_Om.jpg/960px-Ao_B%C3%A0_Om.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ao_B%C3%A0_Om.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Thống nhất điểm xuống xe phù hợp với đoạn đường đi bộ."
+  },
+  {
+    "name": "Chùa Âng",
+    "alt": "Chùa Âng ở khu vực Ao Bà Om, Trà Vinh",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ch%C3%B9a_%C3%82ng.jpg/960px-Ch%C3%B9a_%C3%82ng.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_%C3%82ng.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Chừa thời gian ghé chùa trước khi tiếp tục lịch trình."
+  }
+];
+
 const DESTINATION_GUIDES = {
   "thue-xe-tphcm-di-chau-doc-an-giang": {
     name: "Châu Đốc",
@@ -758,6 +827,27 @@ const DESTINATION_GUIDES = {
     photos: VUNG_TAU_PHOTOS,
     hero: VUNG_TAU_PHOTOS[1],
     tourismUrl: "https://vietnam.travel/things-to-do/vung-tau-mediterranean-getaway-east-sea/"
+  },
+  "thue-xe-tphcm-di-tp-ca-mau": {
+    name: "Cà Mau",
+    photos: CA_MAU_PHOTOS,
+    hero: CA_MAU_PHOTOS[0],
+    tourismUrl: CA_MAU_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
+  "dat-xe-di-bac-lieu": {
+    name: "Bạc Liêu",
+    photos: BAC_LIEU_PHOTOS,
+    hero: BAC_LIEU_PHOTOS[0],
+    tourismUrl: BAC_LIEU_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
+  "dat-xe-di-tra-vinh": {
+    name: "Trà Vinh",
+    photos: TRA_VINH_PHOTOS,
+    hero: TRA_VINH_PHOTOS[0],
+    tourismUrl: TRA_VINH_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
   },
   "thue-xe-tphcm-di-da-lat": {
     name: "Đà Lạt",
