@@ -18,9 +18,16 @@ export function useAdminTripPaging(tab,search,sort) {
 }
 export default function AdminTripPagination({paging:p,loading}) {
   const total=p.meta?.total??0, pages=p.meta?.totalPages??1;
+  function filterToday() {
+    const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    p.setDateFrom(today);
+    p.setDateTo(today);
+    p.setPage(1);
+  }
   return <Box sx={{display:"flex",gap:1,alignItems:"center",flexWrap:"wrap",my:2}}>
     <TextField size="small" type="date" label="Giờ đón từ ngày" value={p.dateFrom} onChange={e=>{p.setDateFrom(e.target.value);if(p.dateTo&&e.target.value>p.dateTo)p.setDateTo(e.target.value);}} slotProps={{inputLabel:{shrink:true}}}/>
     <TextField size="small" type="date" label="Đến ngày" value={p.dateTo} onChange={e=>{p.setDateTo(e.target.value);if(p.dateFrom&&e.target.value&&e.target.value<p.dateFrom)p.setDateFrom(e.target.value);}} slotProps={{inputLabel:{shrink:true}}}/>
+    <Button size="small" variant="outlined" onClick={filterToday}>Hôm nay</Button>
     <TextField select size="small" label="Chuyến/trang" value={p.pageSize} onChange={e=>p.setPageSize(Number(e.target.value))} sx={{minWidth:125}}>
       {[20,50,100].map(n=><MenuItem key={n} value={n}>{n}</MenuItem>)}
     </TextField>

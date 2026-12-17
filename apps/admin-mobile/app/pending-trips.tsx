@@ -1043,26 +1043,28 @@ export default function PendingTripsScreen() {
 
                     <Text style={styles.inputLabel}>Giá ước tính</Text>
                     <MoneyInput
+                      accessibilityLabel="Giá ước tính"
                       value={adjustForm.fareEstimate}
                       onChangeText={(text) =>
                         updateAdjustField("fareEstimate", text)
                       }
-                      style={styles.adjustInput}
+                      style={[styles.adjustInput, styles.adjustMoneyInput]}
                       keyboardType="numeric"
                       placeholder="VD: 1480000"
-                      placeholderTextColor="#98a2b3"
+                      placeholderTextColor="#475569"
                     />
 
                     <Text style={styles.inputLabel}>Giá cuối</Text>
                     <MoneyInput
+                      accessibilityLabel="Giá cuối"
                       value={adjustForm.totalPrice}
                       onChangeText={(text) =>
                         updateAdjustField("totalPrice", text)
                       }
-                      style={styles.adjustInput}
+                      style={[styles.adjustInput, styles.adjustMoneyInput]}
                       keyboardType="numeric"
                       placeholder="VD: 1480000"
-                      placeholderTextColor="#98a2b3"
+                      placeholderTextColor="#475569"
                     />
 
                     <Text style={styles.inputLabel}>
@@ -1708,6 +1710,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#101828",
     backgroundColor: "#fff",
+  },
+
+  adjustMoneyInput: {
+    backgroundColor: "#f8fafc",
+    borderColor: "#64748b",
+    color: "#0f172a",
   },
 
   adjustTextarea: {

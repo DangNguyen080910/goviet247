@@ -902,8 +902,32 @@ function FormInput({
   multiline = false,
   money = false,
 }) {
-  if (money) return <MoneyTextField fullWidth label={label} type={type} value={value}
-    onChange={event => onChange(event.target.value)} />;
+  if (money) return (
+    <MoneyTextField
+      fullWidth
+      size="small"
+      label={label}
+      type={type}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      sx={{
+        mt: 0.75,
+        "& .MuiInputLabel-root": { color: "#e2e8f0" },
+        "& .MuiInputLabel-root.Mui-focused": { color: "#93c5fd" },
+        "& .MuiOutlinedInput-root": {
+          color: "#fff",
+          colorScheme: "dark",
+          bgcolor: "rgba(255,255,255,0.06)",
+          borderRadius: "10px",
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: "#64748b" },
+          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#cbd5e1" },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#93c5fd" },
+        },
+        "& .MuiTypography-caption": { color: "#cbd5e1" },
+        "& .MuiButton-outlined": { color: "#bfdbfe", borderColor: "#93c5fd" },
+      }}
+    />
+  );
   return (
     <label style={{ display: "grid", gap: 6 }}>
       <span style={{ fontSize: 13, opacity: 0.82, fontWeight: 700 }}>
