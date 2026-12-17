@@ -764,6 +764,75 @@ const TRA_VINH_PHOTOS = [
   }
 ];
 
+const MUI_NE_PHOTOS = [
+  {
+    "name": "Làng chài Mũi Né",
+    "alt": "Toàn cảnh làng chài Mũi Né lúc bình minh",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/M%C5%A9i_N%C3%A9_Fishing_Village.jpg/960px-M%C5%A9i_N%C3%A9_Fishing_Village.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:M%C5%A9i_N%C3%A9_Fishing_Village.jpg",
+    "author": "Woong Deewaa",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Ghim điểm ghé riêng nếu đoàn muốn dừng tham quan."
+  },
+  {
+    "name": "Thuyền cá ở Mũi Né",
+    "alt": "Thuyền đánh cá trên vùng nước ven làng chài Mũi Né",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Fishing_village_%2814429033158%29.jpg/960px-Fishing_village_%2814429033158%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Fishing_village_%2814429033158%29.jpg",
+    "author": "Erwin Verbruggen",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "note": "Chừa thời gian dừng trước giờ nhận phòng."
+  }
+];
+
+const HA_TIEN_PORT_PHOTOS = [
+  {
+    "name": "Núi Tô Châu",
+    "alt": "Núi Tô Châu nhìn từ khu vực bến tàu khách Hà Tiên trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/N%C3%BAi_T%C3%B4_Ch%C3%A2u%2C_H%C3%A0_Ti%C3%AAn.jpg/960px-N%C3%BAi_T%C3%B4_Ch%C3%A2u%2C_H%C3%A0_Ti%C3%AAn.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:N%C3%BAi_T%C3%B4_Ch%C3%A2u%2C_H%C3%A0_Ti%C3%AAn.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Lấy địa chỉ trên vé làm điểm trả thực tế."
+  },
+  {
+    "name": "Thạch Động",
+    "alt": "Núi Thạch Động ở Hà Tiên nhìn từ xa",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Thachdong.jpg/500px-Thachdong.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Thachdong.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Nếu ghé tham quan, chừa đủ thời gian trước giờ tàu."
+  }
+];
+
+const RACH_GIA_PHOTOS = [
+  {
+    "name": "Đền Nguyễn Trung Trực",
+    "alt": "Đền thờ Nguyễn Trung Trực ở Rạch Giá trong ảnh tư liệu",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/%C4%90%E1%BB%81n_th%E1%BB%9D_Nguy%E1%BB%85n_Trung_Tr%E1%BB%B1c_%28R%E1%BA%A1ch_Gi%C3%A1%29.jpg/960px-%C4%90%E1%BB%81n_th%E1%BB%9D_Nguy%E1%BB%85n_Trung_Tr%E1%BB%B1c_%28R%E1%BA%A1ch_Gi%C3%A1%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_th%E1%BB%9D_Nguy%E1%BB%85n_Trung_Tr%E1%BB%B1c_%28R%E1%BA%A1ch_Gi%C3%A1%29.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Thêm đền làm điểm ghé nếu đi tham quan."
+  },
+  {
+    "name": "Tượng Nguyễn Trung Trực",
+    "alt": "Tượng Nguyễn Trung Trực trong ảnh tư liệu Rạch Giá",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/T%C6%B0%E1%BB%A3ng_Nguy%E1%BB%85n_Trung_Tr%E1%BB%B1c.jpg/960px-T%C6%B0%E1%BB%A3ng_Nguy%E1%BB%85n_Trung_Tr%E1%BB%B1c.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_Nguy%E1%BB%85n_Trung_Tr%E1%BB%B1c.jpg",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Thống nhất nơi xe được phép dừng nếu hẹn đón trong trung tâm."
+  }
+];
+
 const DESTINATION_GUIDES = {
   "thue-xe-tphcm-di-chau-doc-an-giang": {
     name: "Châu Đốc",
@@ -847,6 +916,27 @@ const DESTINATION_GUIDES = {
     photos: TRA_VINH_PHOTOS,
     hero: TRA_VINH_PHOTOS[0],
     tourismUrl: TRA_VINH_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
+  "dat-xe-di-mui-ne": {
+    name: "Mũi Né",
+    photos: MUI_NE_PHOTOS,
+    hero: MUI_NE_PHOTOS[0],
+    tourismUrl: MUI_NE_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
+  "sai-gon-di-cang-ha-tien": {
+    name: "Hà Tiên",
+    photos: HA_TIEN_PORT_PHOTOS,
+    hero: HA_TIEN_PORT_PHOTOS[0],
+    tourismUrl: HA_TIEN_PORT_PHOTOS[0].source,
+    tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
+  },
+  "sai-gon-di-rach-gia": {
+    name: "Rạch Giá",
+    photos: RACH_GIA_PHOTOS,
+    hero: RACH_GIA_PHOTOS[0],
+    tourismUrl: RACH_GIA_PHOTOS[0].source,
     tourismLabel: "Wikimedia Commons (ảnh tư liệu)",
   },
   "thue-xe-tphcm-di-da-lat": {

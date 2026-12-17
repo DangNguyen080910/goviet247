@@ -1073,6 +1073,141 @@ const editorialByPath = {
     ],
     cta: "Nhập điểm đón và địa chỉ trả tại Trà Vinh để xem giá xe.",
   }),
+  "dat-xe-di-mui-ne": routeEditorial({
+    "title": "Đặt xe riêng đi Mũi Né | GoViet247",
+    "description": "Đặt xe riêng đi Mũi Né. Chọn đúng khách sạn, thêm điểm ghé làng chài và xem giá theo lịch đi hoặc khứ hồi.",
+    "h1": "Đặt xe riêng đi Mũi Né",
+    "intro": [
+      "Nếu đi nghỉ ở Mũi Né, lấy địa chỉ trên xác nhận đặt phòng để làm điểm trả. Khi đi cùng trẻ nhỏ hoặc mang xe đẩy, tính cả hành lý khi chọn xe."
+    ],
+    "trip": {
+      "heading": "Từ chuyến xe đến giờ nhận phòng",
+      "paragraphs": [
+        "Nếu muốn ghé làng chài trước khi nhận phòng, ghi thứ tự ghé và dự phòng thời gian dừng. Với chuyến về khác ngày, chọn giờ đón theo lịch trả phòng."
+      ],
+      "items": []
+    },
+    "price": "Nhập điểm đón, địa chỉ trả tại Mũi Né, loại xe và các điểm ghé để xem giá theo hành trình. Với khứ hồi, nhập cả ngày giờ về trước khi xác nhận.",
+    "places": [
+      "Trả tại địa chỉ hoặc điểm hẹn đã chọn ở Mũi Né."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Có thể ghé làng chài trước khi nhận phòng không?",
+        "answer": "Thêm làng chài làm điểm ghé và nhập khách sạn làm điểm trả."
+      },
+      {
+        "question": "Đi một chiều hay khứ hồi phù hợp hơn?",
+        "answer": "Chọn một chiều nếu chưa chốt lịch về. Khi đã có ngày giờ về, nhập cả hai chiều để xem giá theo lịch."
+      },
+      {
+        "question": "Điểm đón ở sân bay thì nhập gì?",
+        "answer": "Chọn đúng nhà ga và tính thời gian lấy hành lý trước khi hẹn xe."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-phan-thiet",
+        "label": "Xe TP.HCM đi Phan Thiết"
+      },
+      {
+        "path": "/airport-transfer-to-mui-ne",
+        "label": "Xe sân bay đi Mũi Né"
+      }
+    ],
+    "cta": "Chọn điểm đón và địa chỉ trả tại Mũi Né để xem giá xe."
+  }),
+  "sai-gon-di-cang-ha-tien": routeEditorial({
+    "title": "Xe riêng Sài Gòn đi cảng Hà Tiên | GoViet247",
+    "description": "Đặt xe riêng Sài Gòn đi cảng Hà Tiên. Đối chiếu địa chỉ bến trên vé tàu và chọn giờ đón theo giờ cần có mặt.",
+    "h1": "Xe riêng Sài Gòn đi cảng Hà Tiên",
+    "intro": [
+      "Lấy giờ hãng tàu yêu cầu có mặt làm mốc, rồi tính ngược thời gian đi đường, đón thêm người và dừng nghỉ. Gửi tên bến, địa chỉ hoặc ghim vị trí ghi trên vé khi đặt xe."
+    ],
+    "trip": {
+      "heading": "Chốt giờ xe theo giờ có mặt ở bến",
+      "paragraphs": [
+        "Nếu giờ tàu quá sát với giờ xe dự kiến đến, cân nhắc đi Hà Tiên từ hôm trước và chọn khách sạn làm điểm trả. Chốt phương án sau khi xác nhận lịch với hãng tàu."
+      ],
+      "items": []
+    },
+    "price": "Nhập điểm đón, địa chỉ trả tại Hà Tiên, loại xe và các điểm ghé để xem giá theo hành trình. Với khứ hồi, nhập cả ngày giờ về trước khi xác nhận.",
+    "places": [
+      "Trả tại địa chỉ hoặc điểm hẹn đã chọn ở Hà Tiên."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Có thể nhập giờ tàu chạy làm giờ xe đón không?",
+        "answer": "Hãy nhập giờ xe đón ở Sài Gòn. Tính ngược từ giờ hãng tàu yêu cầu có mặt tại bến, có thời gian dự phòng."
+      },
+      {
+        "question": "Giá xe có gồm vé tàu không?",
+        "answer": "Giá hiển thị cho hành trình xe đã nhập. Kiểm tra giá vé và điều kiện hành lý với hãng tàu."
+      },
+      {
+        "question": "Tàu đổi giờ thì xử lý thế nào?",
+        "answer": "Xác nhận lại lịch với hãng tàu rồi liên hệ hỗ trợ để kiểm tra việc đổi giờ xe."
+      }
+    ],
+    "links": [
+      {
+        "path": "/taxi-san-bay-tan-son-nhat-di-cang-ha-tien",
+        "label": "Xe Tân Sơn Nhất đi cảng Hà Tiên"
+      },
+      {
+        "path": "/sai-gon-di-ben-tau-rach-gia",
+        "label": "Xe Sài Gòn đi bến tàu Rạch Giá"
+      }
+    ],
+    "cta": "Chọn điểm đón và địa chỉ trả tại Hà Tiên để xem giá xe."
+  }),
+  "sai-gon-di-rach-gia": routeEditorial({
+    "title": "Xe riêng Sài Gòn đi Rạch Giá | GoViet247",
+    "description": "Xem giá xe riêng Sài Gòn đi Rạch Giá. Chọn địa chỉ nhà, khách sạn hoặc bến tàu và thêm lịch về nếu cần.",
+    "h1": "Xe riêng Sài Gòn đi Rạch Giá",
+    "intro": [
+      "Nếu về thăm người thân hoặc dự tiệc, dùng địa chỉ trên giấy mời hoặc ghim vị trí làm điểm trả. Với điểm hẹn ở trung tâm, thống nhất nơi xe có thể dừng và đoàn dễ tập trung."
+    ],
+    "trip": {
+      "heading": "Chọn điểm trả ở trung tâm hay bến tàu",
+      "paragraphs": [
+        "Nếu đi tiếp bằng tàu, dùng đúng tên và địa chỉ bến trên vé. Nếu có kế hoạch ghé đền Nguyễn Trung Trực, nhập điểm ghé và tính thời gian tham quan riêng."
+      ],
+      "items": []
+    },
+    "price": "Nhập điểm đón, địa chỉ trả tại Rạch Giá, loại xe và các điểm ghé để xem giá theo hành trình. Với khứ hồi, nhập cả ngày giờ về trước khi xác nhận.",
+    "places": [
+      "Trả tại địa chỉ hoặc điểm hẹn đã chọn ở Rạch Giá."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Đến Rạch Giá để đi tàu thì chọn điểm trả nào?",
+        "answer": "Chọn địa chỉ bến ghi trên vé và dự phòng thời gian làm thủ tục theo hướng dẫn của hãng tàu."
+      },
+      {
+        "question": "Ghé đền rồi đi khách sạn được không?",
+        "answer": "Thêm đền Nguyễn Trung Trực làm điểm ghé, khách sạn làm điểm trả và chốt giờ cần đến."
+      },
+      {
+        "question": "Có đón lại sau vài ngày không?",
+        "answer": "Chọn ngày giờ chiều về và ghi địa chỉ đón lại tại Rạch Giá."
+      }
+    ],
+    "links": [
+      {
+        "path": "/sai-gon-di-ben-tau-rach-gia",
+        "label": "Xe Sài Gòn đi bến tàu Rạch Giá"
+      },
+      {
+        "path": "/sai-gon-di-cang-ha-tien",
+        "label": "Xe Sài Gòn đi cảng Hà Tiên"
+      }
+    ],
+    "cta": "Chọn điểm đón và địa chỉ trả tại Rạch Giá để xem giá xe."
+  }),
 };
 
 export function applySeoRouteEditorial(route) {
