@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "sai-gon-di-bao-loc": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Th%C3%A1c_%C4%90%E1%BA%A1m%27ri_B%E1%BA%A3o_L%E1%BB%99c.jpg/960px-Th%C3%A1c_%C4%90%E1%BA%A1m%27ri_B%E1%BA%A3o_L%E1%BB%99c.jpg",
+      "alt": "Dòng thác Đambri đổ xuống giữa vách đá và cây xanh ở Bảo Lộc",
+      "source": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_%C4%90%E1%BA%A1m%27ri_B%E1%BA%A3o_L%E1%BB%99c.jpg",
+      "author": "Tramdungxanh",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "thue-xe-tphcm-di-long-xuyen-an-giang": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Ch%E1%BB%A3_n%E1%BB%95i_Long_Xuy%C3%AAn.jpg/960px-Ch%E1%BB%A3_n%E1%BB%95i_Long_Xuy%C3%AAn.jpg",
+      "alt": "Ghe hàng họp chợ nổi Long Xuyên trên sông Hậu",
+      "source": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_n%E1%BB%95i_Long_Xuy%C3%AAn.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "thue-xe-tphcm-di-sa-dec-dong-thap": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Nh%C3%A0_c%E1%BB%95_Hu%E1%BB%B3nh_Th%E1%BB%A7y_L%C3%AA.jpg/960px-Nh%C3%A0_c%E1%BB%95_Hu%E1%BB%B3nh_Th%E1%BB%A7y_L%C3%AA.jpg",
+      "alt": "Mặt tiền nhà cổ Huỳnh Thủy Lê ở Sa Đéc, Đồng Tháp",
+      "source": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_c%E1%BB%95_Hu%E1%BB%B3nh_Th%E1%BB%A7y_L%C3%AA.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "thue-xe-tphcm-di-soc-trang": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ch%C3%B9a_D%C6%A1i_S%C3%B3c_Tr%C4%83ng_%2840553739771%29.jpg/960px-Ch%C3%B9a_D%C6%A1i_S%C3%B3c_Tr%C4%83ng_%2840553739771%29.jpg",
+      "alt": "Kiến trúc chùa Dơi tại Sóc Trăng",
+      "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_D%C6%A1i_S%C3%B3c_Tr%C4%83ng_%2840553739771%29.jpg",
+      "author": "Mai Lan",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  },
+  "thue-xe-tu-tphcm-di-my-tho-tien-giang": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng_%2801%29.jpg/960px-Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng_%2801%29.jpg",
+      "alt": "Kiến trúc mặt tiền chùa Vĩnh Tràng ở Mỹ Tho",
+      "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng_%2801%29.jpg",
+      "author": "GiaoThong2013",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
   "thue-xe-tphcm-di-chau-doc-an-giang": {
     name: "Châu Đốc",
     photos: CHAU_DOC_PHOTOS,
@@ -1372,7 +1422,7 @@ export default function SeoRoutePage({ routeKey }) {
         </div>
       </section>
 
-      {destinationGuide && <DestinationTravelGuide guide={destinationGuide} />}
+      {destinationGuide?.photos?.length > 0 && <DestinationTravelGuide guide={destinationGuide} />}
 
       {editorial ? (
         <>

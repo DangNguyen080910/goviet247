@@ -12,6 +12,176 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "sai-gon-di-bao-loc": routeEditorial({
+    "title": "Thuê xe Sài Gòn đi Bảo Lộc | GoViet247",
+    "description": "Xem giá xe riêng từ Sài Gòn đi Bảo Lộc, ghé thác Đambri hoặc trả tận địa chỉ. Chọn điểm đón trả và lịch một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ Sài Gòn đi Bảo Lộc",
+    "intro": [
+      "Đặt xe riêng từ Sài Gòn đi Bảo Lộc theo ngày giờ của bạn. Trả tại cổng khu du lịch Đambri hoặc địa chỉ lưu trú ở Bảo Lộc."
+    ],
+    "trip": {
+      "heading": "Đi thác Đambri hay nghỉ tại trung tâm Bảo Lộc?",
+      "paragraphs": [
+        "Nếu đi thác ngay khi đến, chọn cổng khu du lịch làm điểm trả. Nếu gửi hành lý trước, thêm khách sạn làm điểm dừng trước khi đến thác.",
+        "Nếu định đi qua đèo Bảo Lộc vào chiều tối hoặc khi trời mưa, chừa thời gian dự phòng và báo giờ nhận phòng với nơi lưu trú."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, điểm trả tại Bảo Lộc, điểm ghé, loại xe và giờ đi để xem báo giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ về.",
+    "places": [
+      "Đón tại nhà hoặc khách sạn ở Sài Gòn.",
+      "Trả tại cổng khu du lịch Đambri hoặc địa chỉ lưu trú ở Bảo Lộc."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Đi thác rồi về trong ngày đặt thế nào?",
+        "answer": "Chọn chuyến khứ hồi và thống nhất giờ, vị trí đón lại gần cổng trước khi vào tham quan."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-da-lat",
+        "label": "Xe TP.HCM đi Đà Lạt"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón và điểm trả tại Bảo Lộc để xem giá xe."
+  }),
+  "thue-xe-tphcm-di-long-xuyen-an-giang": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Long Xuyên | GoViet247",
+    "description": "Xem giá xe riêng từ TP.HCM đi Long Xuyên, ghé chợ nổi Long Xuyên hoặc trả tận địa chỉ. Chọn điểm đón trả và lịch một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Long Xuyên",
+    "intro": [
+      "Đặt xe riêng từ TP.HCM đi Long Xuyên theo ngày giờ của bạn. Trả tại bến ghe đã xác nhận, khách sạn hoặc nhà người thân ở Long Xuyên."
+    ],
+    "trip": {
+      "heading": "Chọn bến để đi chợ nổi Long Xuyên",
+      "paragraphs": [
+        "Nếu muốn đi chợ nổi, liên hệ bên ghe để chốt bến lên tàu và giờ hẹn. Đặt xe đến đúng bến, nhất là khi đi sớm và mang nhiều hành lý.",
+        "Nếu nghỉ lại Long Xuyên, có thể đặt chặng xe đến khách sạn trước rồi sắp xếp chặng ra bến theo giờ ghe đã hẹn."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, điểm trả tại Long Xuyên, điểm ghé, loại xe và giờ đi để xem báo giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả tại bến ghe đã xác nhận, khách sạn hoặc nhà người thân ở Long Xuyên."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Giá xe có gồm ghe đi chợ nổi không?",
+        "answer": "Xem báo giá cho chặng đường bộ đã nhập và hỏi bên ghe về giá, vị trí đón và giờ đón."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-chau-doc-an-giang",
+        "label": "Xe TP.HCM đi Châu Đốc"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón và điểm trả tại Long Xuyên để xem giá xe."
+  }),
+  "thue-xe-tphcm-di-sa-dec-dong-thap": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Sa Đéc | GoViet247",
+    "description": "Xem giá xe riêng từ TP.HCM đi Sa Đéc, ghé nhà cổ Huỳnh Thủy Lê hoặc trả tận địa chỉ. Chọn điểm đón trả và lịch một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Sa Đéc",
+    "intro": [
+      "Đặt xe riêng từ TP.HCM đi Sa Đéc theo ngày giờ của bạn. Trả tại nhà vườn đã hẹn, điểm dừng gần nhà cổ hoặc địa chỉ lưu trú ở Sa Đéc."
+    ],
+    "trip": {
+      "heading": "Đi làng hoa và nhà cổ trong cùng chuyến",
+      "paragraphs": [
+        "Nếu đi cả hai nơi, nhập đúng thứ tự tham quan. Với làng hoa, chọn cổng hoặc nhà vườn cụ thể vì mỗi điểm hẹn có lối vào riêng.",
+        "Khi mua hoa hoặc cây mang về, cho hỗ trợ biết kích thước chậu và số lượng để kiểm tra chỗ để đồ trước khi đặt xe."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, điểm trả tại Sa Đéc, điểm ghé, loại xe và giờ đi để xem báo giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả tại nhà vườn đã hẹn, điểm dừng gần nhà cổ hoặc địa chỉ lưu trú ở Sa Đéc."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Có thể đón lại ở nhà cổ sau khi xuống làng hoa không?",
+        "answer": "Ghi rõ điểm đón chiều về và giờ hẹn. Chọn chỗ xe dừng được gần nhà cổ nếu đoàn đông."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-thanh-pho-vinh-long",
+        "label": "Xe TP.HCM đi Vĩnh Long"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón và điểm trả tại Sa Đéc để xem giá xe."
+  }),
+  "thue-xe-tphcm-di-soc-trang": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Sóc Trăng | GoViet247",
+    "description": "Xem giá xe riêng từ TP.HCM đi Sóc Trăng, ghé chùa Dơi hoặc trả tận địa chỉ. Chọn điểm đón trả và lịch một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Sóc Trăng",
+    "intro": [
+      "Đặt xe riêng từ TP.HCM đi Sóc Trăng theo ngày giờ của bạn. Trả tại điểm hẹn gần chùa Dơi, địa chỉ trong khu vực Sóc Trăng hoặc bến tàu đã xác nhận."
+    ],
+    "trip": {
+      "heading": "Đi chùa Dơi hoặc nối tàu ở Trần Đề",
+      "paragraphs": [
+        "Nếu tham quan chùa Dơi và chùa Kh’leang, nhập từng điểm ghé theo lịch. Nếu mục đích là đi Côn Đảo, chọn địa chỉ bến đúng theo vé khi đặt xe.",
+        "Tính giờ đón ở TP.HCM từ giờ hãng tàu yêu cầu có mặt và chừa thời gian dự phòng. Chỉ thêm điểm tham quan nếu lịch nối tàu còn đủ thời gian."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, điểm trả tại Sóc Trăng, điểm ghé, loại xe và giờ đi để xem báo giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả tại điểm hẹn gần chùa Dơi, địa chỉ trong khu vực Sóc Trăng hoặc bến tàu đã xác nhận."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Đặt điểm trả là Sóc Trăng để ra bến Trần Đề được không?",
+        "answer": "Nhập đúng tên và ghim địa chỉ bến trên vé để hệ thống tính đến điểm lên tàu của bạn."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-can-tho",
+        "label": "Xe TP.HCM đi Cần Thơ"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón và điểm trả tại Sóc Trăng để xem giá xe."
+  }),
+  "thue-xe-tu-tphcm-di-my-tho-tien-giang": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Mỹ Tho | GoViet247",
+    "description": "Xem giá xe riêng từ TP.HCM đi Mỹ Tho, ghé chùa Vĩnh Tràng hoặc trả tận địa chỉ. Chọn điểm đón trả và lịch một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Mỹ Tho",
+    "intro": [
+      "Đặt xe riêng từ TP.HCM đi Mỹ Tho theo ngày giờ của bạn. Trả tại chùa Vĩnh Tràng, bến thuyền đã xác nhận hoặc địa chỉ cụ thể ở Mỹ Tho."
+    ],
+    "trip": {
+      "heading": "Ghé chùa Vĩnh Tràng rồi đi thuyền trên sông Tiền",
+      "paragraphs": [
+        "Nếu đã hẹn thuyền, lấy giờ có mặt ở bến làm mốc và thêm chùa Vĩnh Tràng là điểm ghé trước đó. Nhập tên bến theo thông tin bên thuyền gửi.",
+        "Nếu đi về trong ngày, chốt giờ đón chiều về theo giờ thuyền cập bến. Gửi vị trí điểm hẹn nếu nơi đón xe khác nơi xuống thuyền."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, điểm trả tại Mỹ Tho, điểm ghé, loại xe và giờ đi để xem báo giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả tại chùa Vĩnh Tràng, bến thuyền đã xác nhận hoặc địa chỉ cụ thể ở Mỹ Tho."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Đi Mỹ Tho tham quan chùa rồi xuống bến có cần đặt hai chuyến không?",
+        "answer": "Có thể nhập chùa Vĩnh Tràng làm điểm ghé và bến thuyền làm điểm trả để xem báo giá cho hành trình đã nhập."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-ben-tre",
+        "label": "Xe TP.HCM đi Bến Tre"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón và điểm trả tại Mỹ Tho để xem giá xe."
+  }),
   "thue-xe-tphcm-di-chau-doc-an-giang": routeEditorial({
     title: "Thuê xe TP.HCM đi Châu Đốc, Núi Sam | GoViet247",
     description: "Xem giá xe riêng từ TP.HCM đi Châu Đốc, Miếu Bà Chúa Xứ Núi Sam hoặc chợ Châu Đốc. Chọn địa chỉ đón trả và lịch một chiều hoặc khứ hồi.",
