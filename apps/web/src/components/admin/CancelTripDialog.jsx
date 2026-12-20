@@ -4,7 +4,7 @@ import {flushDriverNoteDraft} from "../../../../mobile-chat/driverNoteDrafts.js"
 import { useMemo, useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
-  Button, TextField, Typography, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio
+  Button, TextField, Typography, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio, Checkbox
 } from "@mui/material";
 import { getAdminToken } from "../../utils/adminAuth";
 
@@ -12,6 +12,7 @@ export default function CancelTripDialog({ open, trip, tripId, onClose, onSucces
   const [reason, setReason] = useState("");
   const [origin, setOrigin] = useState("");
   const [resolution, setResolution] = useState("");
+  const [hidePreviousDriver, setHidePreviousDriver] = useState(true);
   const [err, setErr] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -19,10 +20,12 @@ export default function CancelTripDialog({ open, trip, tripId, onClose, onSucces
   const status = String(trip?.status || "").toUpperCase();
   const needsDriverSettlement = ["ACCEPTED", "CONTACTED"].includes(status);
   const canCancel = Boolean(id) && (!status || ["PENDING", "ACCEPTED", "CONTACTED"].includes(status));
+  const requeue = ["PENALTY_AND_REVIEW", "REFUND_AND_REVIEW"].includes(resolution);
   const handleClose = () => {
     setReason("");
     setOrigin("");
     setResolution("");
+    setHidePreviousDriver(true);
     setErr("");
     onClose?.();
   };
@@ -62,6 +65,7 @@ export default function CancelTripDialog({ open, trip, tripId, onClose, onSucces
         },
         body: JSON.stringify({
           cancel_reason: r,
+          ...(requeue ? { hidePreviousDriver } : {}),
           ...(needsDriverSettlement ? { cancel_origin: origin } : {}),
           ...(needsDriverSettlement && ["PENALTY_AND_CANCEL", "REFUND_AND_REVIEW"].includes(resolution)
             ? { cancel_resolution: resolution }
@@ -130,6 +134,10 @@ export default function CancelTripDialog({ open, trip, tripId, onClose, onSucces
             </RadioGroup>
           </FormControl>
         ) : null}
+        {requeue && <FormControlLabel
+          control={<Checkbox checked={hidePreviousDriver} onChange={(_, checked) => setHidePreviousDriver(checked)} />}
+          label="Ẩn chuyến với tài xế vừa gỡ khi duyệt lại"
+        />}
         {status === "PENDING" ? (
           <Typography variant="body2" sx={{ mt: 1, color: "text.secondary" }}>
             Chuyến đang chờ duyệt, chưa có tài xế nhận. Chỉ cần nhập lý do để huỷ chuyến.

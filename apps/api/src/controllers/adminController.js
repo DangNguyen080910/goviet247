@@ -1,3 +1,4 @@
+import { addApprovedDriverToPendingTrips } from "../services/newDriverTripAudience.js";
 import {adminTripPage, adminTripPageMeta} from "../services/adminTripPage.js";
 import { ACCOUNT_EXIT_FILTERS, matchesAccountExit, compareAccountExitDates } from "../shared/accountExitAdmin.js";
 import { getCommissionPeriod } from "../services/commissionInvoiceTracking.js";
@@ -3744,26 +3745,42 @@ export function makeAdminController(prisma) {
                 suspendReason: null,
               };
 
-        const updated = await prisma.driverProfile.update({
-          where: { id },
-          data,
-          include: {
-            user: { select: { id: true, displayName: true } },
-            documents: true,
-          },
+        const { updated, addedTrips } = await prisma.$transaction(async (tx) => {
+          const updated = await tx.driverProfile.update({
+            where: { id },
+            data,
+            include: {
+              user: { select: { id: true, displayName: true } },
+              documents: true,
+            },
+          });
+          await tx.adminDriverActionLog.create({
+            data: {
+              driverProfileId: id,
+              actorId,
+              actorUsername,
+              action: action === "APPROVE" ? "APPROVE_KYC" : "REJECT_KYC",
+              fromStatus: profile.status,
+              toStatus: updated.status,
+              note: action === "REJECT" ? reason.trim() : null,
+            },
+          });
+          const addedTrips = action === "APPROVE"
+            ? await addApprovedDriverToPendingTrips(tx, updated, now)
+            : 0;
+          return { updated, addedTrips };
         });
 
-        await prisma.adminDriverActionLog.create({
-          data: {
-            driverProfileId: id,
-            actorId,
-            actorUsername,
-            action: action === "APPROVE" ? "APPROVE_KYC" : "REJECT_KYC",
-            fromStatus: profile.status,
-            toStatus: updated.status,
-            note: action === "REJECT" ? reason.trim() : null,
-          },
-        });
+        if (addedTrips) {
+          try {
+            req.app?.get?.("io")?.to(`driver:${updated.userId}`).emit("trip:changed", {
+              silent: true,
+              reason: "audience_refresh",
+            });
+          } catch (socketError) {
+            console.error("updateDriverKyc trip refresh error:", socketError);
+          }
+        }
 
         // Gửi notification đúng tài xế vừa được duyệt / từ chối
         try {

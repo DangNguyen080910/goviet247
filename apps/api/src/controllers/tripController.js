@@ -825,7 +825,7 @@ export async function getTripById(req, res) {
 
     const partnerContext=await getPartnerRiderContext(prisma,trip,phoneNumbers);
     if (!trip || (trip.riderId !== userId && !canViewAsPassenger && !partnerContext && trip.driverId !== userId)) return res.status(404).json({ error: "Trip not found" });
-    const { dispatcherNote, verifiedNote, autoApprovalReviewReason, partnerAssignedTo, ...publicTrip } = trip;
+    const { dispatcherNote, verifiedNote, autoApprovalReviewReason, partnerAssignedTo, hiddenDriverIds, ...publicTrip } = trip;
     const data = trip.driverId === userId ? serializeDriverTrip({ ...publicTrip, dispatcherNote, partnerAssignedTo }, ["COMPLETED", "CANCELLED"].includes(trip.status) ? "history" : "active") : {...publicTrip,...(partnerContext ? {riderName:trip.partnerBookerName,riderPhone:trip.partnerBookerPhone,creatorName:trip.partnerManagerName,creatorPhone:trip.partnerManagerPhone,canManage:true}: {})};
     return res.json({ success: true, data });
   } catch (err) {
@@ -1478,6 +1478,7 @@ export async function cancelDriverTrip(req, res) {
           version: { increment: 1 },
           status: "PENDING",
           driverId: null,
+          hiddenDriverIds: [...new Set([...(trip.hiddenDriverIds || []), driverUserId])],
           chatVisibleFrom: new Date(),
           acceptedAt: null, walletHoldId: null,
 
@@ -1921,7 +1922,7 @@ export async function getDriverCancelHistory(req, res) {
         destinationService: trip?.destinationService ? { ...trip.destinationService, anchorAddress: maskAddress(trip.destinationService.anchorAddress) } : null,
         holidaySurcharge: trip?.holidaySurcharge || null,
         totalPrice: Number(trip?.totalPrice || 0),
-        cancelReason: trip?.cancelReason || "Driver huỷ chuyến",
+        cancelReason: "Đã hủy chuyến",
         stops: Array.isArray(trip?.stops)
           ? trip.stops.map((stop) => ({
               id: stop.id,
@@ -3093,6 +3094,19 @@ async function approveOrResendTrip(req, res, resend) {
       try { audienceDriverIds = parseAudience(req.body?.driverIds, ["CAR_TYPE", "FUEL_TYPE", "VEHICLE_FILTER", "AUDIENCE_FILTER"].includes(audienceMode) ? 10000 : 100); }
       catch (error) { return res.status(400).json({ success: false, message: error.message }); }
     }
+    const hiddenDriverIds = trip.hiddenDriverIds || [];
+    const reinviteDriverId = req.body?.reinviteDriverId;
+    if (reinviteDriverId !== undefined &&
+        (audienceMode !== "SELECTED" || audienceDriverIds.length !== 1 ||
+          audienceDriverIds[0] !== reinviteDriverId || !hiddenDriverIds.includes(reinviteDriverId))) {
+      return res.status(400).json({ success: false, message: "Chỉ có thể mời lại riêng một tài xế đang bị ẩn chuyến." });
+    }
+    if (!preserveAudience && audienceDriverIds.length && !reinviteDriverId) {
+      audienceDriverIds = audienceDriverIds.filter(driverId => !hiddenDriverIds.includes(driverId));
+      if (!audienceDriverIds.length) {
+        return res.status(409).json({ success: false, message: "Nhóm đã chọn không còn tài xế được phép thấy chuyến." });
+      }
+    }
     if (trip.isVerified && !resend) {
       const currentAudience = Array.isArray(trip.audienceDriverIds) ? trip.audienceDriverIds : [];
       if (currentAudience.length !== audienceDriverIds.length ||
@@ -3134,12 +3148,16 @@ async function approveOrResendTrip(req, res, resend) {
       audienceRegionsForApproval(audienceMode, selectedRegions, req.body?.driverIds !== undefined);
     const driverAcceptOpenAt = resend ? new Date() : await buildDriverAcceptOpenAt();
 
+    const audienceRules = quickCarType || combinedFilter || ["CAR_TYPE", "FUEL_TYPE"].includes(audienceMode)
+      ? { kind: "MANUAL_FILTER", carType: selectedCarType || null, fuelType: selectedFuelType || null }
+      : {};
+
     const updated = await prisma.$transaction(async tx => {
       const changed = await tx.trip.update({
-      where: { id, status: "PENDING", driverId: null, isVerified: resend, cancelledAt: null, ...(resend ? {verifiedAt: trip.verifiedAt, version: trip.version} : {}) },
+      where: { id, status: "PENDING", driverId: null, isVerified: resend, cancelledAt: null, version: trip.version, ...(resend ? { verifiedAt: trip.verifiedAt } : {}) },
       data: {
-        audienceDriverIds,
-        audienceRegions,
+        ...(!preserveAudience ? { audienceDriverIds, audienceRegions, audienceRules } : {}),
+        ...(reinviteDriverId ? { hiddenDriverIds: hiddenDriverIds.filter(id => id !== reinviteDriverId) } : {}),
         isVerified: true,
         verifiedAt: new Date(),
         ...(!resend ? {
@@ -3152,7 +3170,7 @@ async function approveOrResendTrip(req, res, resend) {
     });
       await recordTripEvent(tx, changed, {kind:resend?"RESENT":"APPROVED",fromStatus:trip.status,toStatus:changed.status,
         actorRole:req.admin?.role || "ADMIN",actorId:req.admin?.id,actorName:req.admin?.username || "Admin",
-        reason:note || (resend ? "Phát lại thông báo chuyến cho tài xế." : "Duyệt và phát chuyến cho tài xế."), changes:[{label:"Phạm vi tài xế (mã)",before:trip.audienceDriverIds || [],after:changed.audienceDriverIds || []},{label:"Miền nhận chuyến",before:trip.audienceRegions || [],after:changed.audienceRegions || []}]});
+        reason:reinviteDriverId ? "Admin xác nhận mời lại tài xế đã bị ẩn chuyến." : note || (resend ? "Phát lại thông báo chuyến cho tài xế." : "Duyệt và phát chuyến cho tài xế."), changes:[{label:"Phạm vi tài xế (mã)",before:trip.audienceDriverIds || [],after:changed.audienceDriverIds || []},{label:"Miền nhận chuyến",before:trip.audienceRegions || [],after:changed.audienceRegions || []}]});
       return changed;
     });
 

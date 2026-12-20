@@ -26,7 +26,7 @@ export async function notifyBlockedTripAttempt({ io, driverId, tripId }) {
       }),
       prisma.trip.findUnique({
         where: { id: tripId },
-        select: { id: true, status: true, driverId: true, isVerified: true, verifiedAt: true, cancelledAt: true, audienceDriverIds: true },
+        select: { id: true, status: true, driverId: true, isVerified: true, verifiedAt: true, cancelledAt: true, audienceDriverIds: true, hiddenDriverIds: true },
       }),
     ]);
     if (!profile?.tripAcceptBlocked || !trip || trip.status !== "PENDING" || trip.driverId ||

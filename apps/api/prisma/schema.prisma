@@ -420,8 +420,10 @@ model Trip {
   destinationService Json?
   // Empty means public; retained across cancellation, resend and reapproval.
   audienceDriverIds String[] @default([])
+  hiddenDriverIds String[] @default([])
   // Approval scope for display only; visibility continues to use audienceDriverIds.
   audienceRegions String[] @default([])
+  audienceRules Json?
   @@index([audienceDriverIds], type: Gin)
   id       String  @id @default(cuid())
   riderId  String?

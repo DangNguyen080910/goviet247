@@ -59,3 +59,25 @@ test('invalid audience, wrong region, concurrent acceptance and ineligible statu
     assert.ok((await f.submit(body)).statusCode>=400);assert.equal(f.writes.length,0);assert.equal(f.events.length,0);assert.equal(f.pushes.length,0);
   }
 });
+
+test('a hidden former driver stays excluded on public and filtered resend', async () => {
+  const f = fixture({ hiddenDriverIds: ['new'] });
+  const filtered = await f.submit({ audienceMode:'AUDIENCE_FILTER', regions:['SOUTH'], driverIds:['new'] });
+  assert.equal(filtered.statusCode, 409);
+  assert.deepEqual(f.trip.audienceDriverIds, ['old']);
+  assert.equal((await f.submit({ audienceMode:'ALL' })).statusCode, 200);
+  assert.equal(policy.canDriverSeeTrip(f.trip, 'new'), false);
+  assert.equal(policy.canDriverSeeTrip(f.trip, 'another'), true);
+  assert.deepEqual(policy.audienceWhere('new').NOT, { hiddenDriverIds: { has: 'new' } });
+});
+
+test('admin can explicitly reinvite one hidden driver without exposing the trip to others', async () => {
+  const f = fixture({ hiddenDriverIds: ['new', 'another'] });
+  assert.equal((await f.submit({ audienceMode:'SELECTED', driverIds:['new'] })).statusCode, 409);
+  assert.equal((await f.submit({ audienceMode:'SELECTED', driverIds:['new', 'another'], reinviteDriverId:'new' })).statusCode, 400);
+  assert.equal((await f.submit({ audienceMode:'SELECTED', driverIds:['new'], reinviteDriverId:'new' })).statusCode, 200);
+  assert.equal(policy.canDriverSeeTrip(f.trip, 'new'), true);
+  assert.equal(policy.canDriverSeeTrip(f.trip, 'another'), false);
+  assert.deepEqual(f.trip.hiddenDriverIds, ['another']);
+  assert.deepEqual(f.trip.audienceDriverIds, ['new']);
+});

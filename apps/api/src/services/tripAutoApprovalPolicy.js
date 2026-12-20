@@ -73,6 +73,6 @@ export function dispatchRegions(config,pickupRegion,nationwide=false) {
   return [pickupRegion];
 }
 export function eligibleDispatchIds(trip,profiles,config,regions) {
-  return [...new Set(profiles.filter(driver=>regions.includes(driverAudienceRegion(driver)) &&
+  return [...new Set(profiles.filter(driver=>!trip.hiddenDriverIds?.includes(driver.userId) && regions.includes(driverAudienceRegion(driver)) &&
     canVehicleServeTrip(trip,driver) && (config.seatMode!=='EXACT' || audienceCarType(driver.vehicleType)===trip.carType)).map(driver=>driver.userId))];
 }

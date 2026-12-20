@@ -80,7 +80,7 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       const scopeLabel=regions.includes("NORTH")&&regions.includes("CENTRAL")&&regions.includes("SOUTH")?"toàn quốc":regions.map(region=>({NORTH:"Miền Bắc",CENTRAL:"Miền Trung",SOUTH:"Miền Nam",UNCONFIRMED:"Chưa xác nhận khu vực"}[region])).join(", ");
       const reason = `${job.source === 'NEW' ? 'Tự duyệt chuyến mới' : 'Tự duyệt lại sau tài xế huỷ'}: phát cho tài xế ${scopeLabel}, đúng số chỗ và nhiên liệu khách yêu cầu.`;
       const changed = await tx.trip.update({where:{id:current.id,status:'PENDING',driverId:null,isVerified:false,cancelledAt:null},data:{
-        audienceDriverIds:driverIds,audienceRegions:regions,isVerified:true,verifiedAt,verifiedById:null,verifiedNote:reason,
+        audienceDriverIds:driverIds,audienceRegions:regions,audienceRules:{kind:"AUTO",seatMode:dispatch.seatMode},isVerified:true,verifiedAt,verifiedById:null,verifiedNote:reason,
         autoApprovalReviewReason:null,driverAcceptOpenAt:new Date(verifiedAt.getTime()+delay*1000),
       }});
       await recordTripEvent(tx,changed,{kind:'APPROVED',fromStatus:current.status,toStatus:changed.status,
@@ -139,7 +139,7 @@ export async function publishTripAutoApproval(io, job, db=prisma) {
   io.to('admins').emit('admin:dashboard_changed',payload);
   if (!job.review && trip.audienceDriverIds.length) {
     const mask = value => { const parts=String(value || '').split(',').map(part=>part.trim()).filter(Boolean); return parts.length >= 3 ? parts.slice(-2).join(', ') : parts.length === 2 ? parts[1] : 'Địa điểm đã xác nhận'; };
-    const recipients=Array.isArray(job.recipientIds)?trip.audienceDriverIds.filter(id=>job.recipientIds.includes(id)):trip.audienceDriverIds;
+    const recipients=trip.audienceDriverIds.filter(id=>!trip.hiddenDriverIds?.includes(id) && (!Array.isArray(job.recipientIds) || job.recipientIds.includes(id)));
     if(recipients.length)io.to(recipients.map(id=>'driver:'+id)).emit('trip:new',{id:trip.id,pickupAddressMasked:mask(trip.pickupAddress),
       dropoffAddressMasked:mask(trip.dropoffAddress),pickupTime:trip.pickupTime,carType:trip.carType,direction:trip.direction,
       totalPrice:trip.totalPrice,distanceKm:trip.distanceKm,createdAt:trip.createdAt,driverAcceptOpenAt:trip.driverAcceptOpenAt});

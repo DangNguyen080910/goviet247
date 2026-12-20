@@ -91,6 +91,9 @@ export async function adminDriverCancelToReview(req, res) {
         where: { id: tripId, driverId: trip.driverId, status: trip.status, cancelledAt: null },
         data: {
           version: { increment: 1 }, status: "PENDING", driverId: null,
+          ...(req.body?.hidePreviousDriver === true ? {
+            hiddenDriverIds: [...new Set([...(trip.hiddenDriverIds || []), trip.driverId])],
+          } : {}),
           chatVisibleFrom: new Date(),
           acceptedAt: null, walletHoldId: null, isVerified: false, verifiedAt: null,
           autoApprovalReviewReason: null, verifiedById: null, verifiedNote: `Tài xế huỷ, admin đưa về chờ duyệt: ${reason.slice(0, 300)}`,

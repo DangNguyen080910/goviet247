@@ -48,13 +48,14 @@ export async function fetchUnverifiedTrips(query = "") {
 }
 
 // ✅ Duyệt chuyến (set isVerified=true)
-export async function verifyTrip(tripId, note, driverIds, carType, fuelType, regions = [], resend = false) {
+export async function verifyTrip(tripId, note, driverIds, carType, fuelType, regions = [], resend = false, reinviteDriverId) {
   await flushDriverNoteDraft(tripId);
   const data = await request(`/api/trips/admin/trips/${tripId}/${resend ? "resend" : "verify"}`, {
     method: "POST",
     body: JSON.stringify({
       note,
       ...(regions.length ? { regions } : {}),
+      ...(reinviteDriverId ? { reinviteDriverId } : {}),
       audienceMode: regions.length ? "AUDIENCE_FILTER" : fuelType ? "VEHICLE_FILTER" : ["ELECTRIC", "GASOLINE"].includes(carType) ? "FUEL_TYPE" : carType ? (driverIds === undefined ? "QUICK_CAR_TYPE" : "CAR_TYPE") : driverIds !== undefined ? "SELECTED" : "ALL",
       ...(["ELECTRIC", "GASOLINE"].includes(carType) ? { fuelType: carType } : carType ? { carType } : {}),
       ...(fuelType ? { fuelType } : {}),

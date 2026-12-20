@@ -1,8 +1,8 @@
 export function audienceWhere(userId) {
-  return { OR: [{ audienceDriverIds: { isEmpty: true } }, { audienceDriverIds: { has: userId } }] };
+  return { NOT: { hiddenDriverIds: { has: userId } }, OR: [{ audienceDriverIds: { isEmpty: true } }, { audienceDriverIds: { has: userId } }] };
 }
 export function canDriverSeeTrip(trip, userId) {
-  return Array.isArray(trip.audienceDriverIds) && (trip.audienceDriverIds.length === 0 || trip.audienceDriverIds.includes(userId));
+  return !trip.hiddenDriverIds?.includes(userId) && Array.isArray(trip.audienceDriverIds) && (trip.audienceDriverIds.length === 0 || trip.audienceDriverIds.includes(userId));
 }
 export function parseAudience(value, maxCount = 100) {
   if (!Array.isArray(value) || !value.length || value.length > maxCount || value.some(id => typeof id !== 'string' || !id.trim())) {

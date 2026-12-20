@@ -446,6 +446,7 @@ export async function cancelAssignedTrip(
   reason: string,
   origin: "CUSTOMER" | "DRIVER",
   resolution?: "PENALTY_AND_CANCEL" | "REFUND_AND_REVIEW",
+  hidePreviousDriver?: boolean,
 ) {
   return adminRequest(`/api/admin/trips/${tripId}/cancel`, {
     method: "POST",
@@ -453,6 +454,7 @@ export async function cancelAssignedTrip(
       cancel_reason: reason,
       cancel_origin: origin,
       ...(resolution ? { cancel_resolution: resolution } : {}),
+      ...(hidePreviousDriver !== undefined ? { hidePreviousDriver } : {}),
     }),
   });
 }

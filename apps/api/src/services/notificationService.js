@@ -211,7 +211,7 @@ async function sendExpoPushMessages(messages) {
 export async function sendNewTripToDrivers(trip, recipientIds) {
   if(!isDeliveringNotification())return notificationOutbox.enqueue('sendNewTripToDrivers',recipientIds===undefined?[trip]:[trip,recipientIds],()=>sendNewTripToDrivers(trip,recipientIds));
   try {
-    const audience = await prisma.trip.findUnique({ where: { id: trip.id }, select: { audienceDriverIds: true, partnerCompanyId: true, status:true, isVerified:true, driverId:true, cancelledAt:true, verifiedAt:true,carType:true,fuelPreference:true } });
+    const audience = await prisma.trip.findUnique({ where: { id: trip.id }, select: { audienceDriverIds: true, hiddenDriverIds: true, partnerCompanyId: true, status:true, isVerified:true, driverId:true, cancelledAt:true, verifiedAt:true,carType:true,fuelPreference:true } });
     if (!audience || !Array.isArray(audience.audienceDriverIds)) return;
     if(audience.status!=='PENDING' || !audience.isVerified || audience.driverId || audience.cancelledAt)return;
     if(trip.verifiedAt && audience.verifiedAt && new Date(trip.verifiedAt).getTime()!==new Date(audience.verifiedAt).getTime())return;
@@ -220,6 +220,7 @@ export async function sendNewTripToDrivers(trip, recipientIds) {
     let devices = await prisma.device.findMany({
       where: {
         ...(scopedIds ? {userId:{in:scopedIds}} : audience.audienceDriverIds.length ? { userId: { in: audience.audienceDriverIds } } : {}),
+        ...(audience.hiddenDriverIds?.length ? { NOT: { userId: { in: audience.hiddenDriverIds } } } : {}),
         role: {
           in: ["driver", "DRIVER"],
         },

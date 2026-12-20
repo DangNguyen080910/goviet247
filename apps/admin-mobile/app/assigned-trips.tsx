@@ -306,6 +306,7 @@ export default function AssignedTripsScreen() {
   const [statusNote, setStatusNote] = useState("");
 
   const [cancelSubmitting, setCancelSubmitting] = useState(false);
+  const [hidePreviousDriver, setHidePreviousDriver] = useState(true);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelOrigin, setCancelOrigin] = useState<"CUSTOMER" | "DRIVER" | "">("");
   const [cancelResolution, setCancelResolution] = useState<
@@ -371,6 +372,7 @@ export default function AssignedTripsScreen() {
       setCancelOrigin("");
       setCancelReason("");
       setCancelResolution("");
+      setHidePreviousDriver(true);
       setSelectedTripId(tripId);
       setDetailOpen(true);
       setDetailLoading(true);
@@ -455,6 +457,7 @@ export default function AssignedTripsScreen() {
     setCancelOrigin("");
     setCancelReason("");
     setCancelResolution("");
+    setHidePreviousDriver(true);
     detailLoadVersion.current++;
     setDetailOpen(false);
     setDetailLoading(false);
@@ -564,6 +567,9 @@ export default function AssignedTripsScreen() {
         currentCancelResolution === "PENALTY_AND_CANCEL" || currentCancelResolution === "REFUND_AND_REVIEW"
           ? currentCancelResolution
           : undefined,
+        currentCancelResolution === "PENALTY_AND_REVIEW" || currentCancelResolution === "REFUND_AND_REVIEW"
+          ? hidePreviousDriver
+          : undefined,
       );
 
       setItems((prev) => removeTripFromList(prev, currentTripId));
@@ -572,6 +578,7 @@ export default function AssignedTripsScreen() {
       setCancelReason("");
       setCancelOrigin("");
       setCancelResolution("");
+      setHidePreviousDriver(true);
 
       if (detailOpen && currentTripId) {
         closeTripDetail();
@@ -1331,6 +1338,11 @@ export default function AssignedTripsScreen() {
                         {cancelOrigin === "DRIVER" && cancelResolution === "PENALTY_AND_CANCEL" ? "●" : "○"} Tài xế huỷ — ghi phạt và huỷ chuyến
                       </Text>
                     </Pressable>
+                    {(cancelResolution === "PENALTY_AND_REVIEW" || cancelResolution === "REFUND_AND_REVIEW") &&
+                      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: hidePreviousDriver }}
+                        disabled={cancelSubmitting} onPress={() => setHidePreviousDriver(value => !value)}>
+                        <Text>{hidePreviousDriver ? "☑" : "☐"} Ẩn chuyến với tài xế vừa gỡ khi duyệt lại</Text>
+                      </Pressable>}
                     <TextInput
                       value={cancelReason}
                       onChangeText={setCancelReason}

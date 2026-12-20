@@ -1,0 +1,1 @@
+ALTER TABLE "Trip" ADD COLUMN "hiddenDriverIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

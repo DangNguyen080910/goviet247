@@ -10,7 +10,7 @@ import provinces from '../../api/src/data/vietnam-provinces.json';
 const CARS:Record<string,string>={CAR_5:'Xe 5 chỗ',CAR_7:'Xe 7 chỗ',CAR_16:'Xe 16 chỗ'};
 const FUELS:Record<string,string>={ELECTRIC:'Xe điện',GASOLINE:'Xe xăng'};
 const ALL_REGIONS:string[]=AUDIENCE_REGIONS.map((region:{value:string})=>region.value);
-type Candidate={userId:string;name:string;phone:string;plateNumber?:string;vehicleType?:string;carType?:string|null;vehicleFuelType?:string|null;operatingProvinceCode?:string;operatingProvinceConfirmedAt?:string|null;suggestion?:{distanceKm:number;tripId:string}|null};
+type Candidate={userId:string;hiddenForTrip?:boolean;name:string;phone:string;plateNumber?:string;vehicleType?:string;carType?:string|null;vehicleFuelType?:string|null;operatingProvinceCode?:string;operatingProvinceConfirmedAt?:string|null;suggestion?:{distanceKm:number;tripId:string}|null};
 export default function TripAudiencePicker({tripId,onDone,disabled,onBusy,resend=false}:{resend?:boolean;tripId:string;onDone:()=>void;disabled:boolean;onBusy:(busy:boolean)=>void}) {
   const [open,setOpen]=useState(false),[items,setItems]=useState<Candidate[]>([]),[selected,setSelected]=useState<string[]>([]),[q,setQ]=useState('');
   const [carType,setCarType]=useState(''),[fuelType,setFuelType]=useState(''),[regions,setRegions]=useState<string[]>([]);
@@ -24,7 +24,7 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy,resend
     return()=>{active=false;};
   },[tripId,open]);
   const locked=busy||disabled||loading;
-  function selectFilters(car:string,fuel:string,nextRegions:string[]=regions){setCarType(car);setFuelType(fuel);setRegions(nextRegions);setQ('');setError('');setSelected(audienceFilterIds(items,car,fuel,nextRegions));}
+  function selectFilters(car:string,fuel:string,nextRegions:string[]=regions){setCarType(car);setFuelType(fuel);setRegions(nextRegions);setQ('');setError('');setSelected(audienceFilterIds(items.filter(driver=>!driver.hiddenForTrip),car,fuel,nextRegions));}
   function toggleRegion(value:string){selectFilters(carType,fuelType,regions.includes(value)?regions.filter(region=>region!==value):[...regions,value]);}
   const filtered=items.filter(d=>matchesAudienceFilters(d,carType,fuelType,regions));
   const visible=filtered.filter(d=>`${d.name} ${d.phone} ${d.plateNumber}`.toLocaleLowerCase('vi').includes(q.toLocaleLowerCase('vi')));
@@ -42,10 +42,27 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy,resend
     const name = provinces.find(province => province.code === code)?.name || code;
     return `${name} (${provinceCounts[code] || 0})`;
   }
-  async function submit(){
+  function submit(){
+    const previous = items.find(driver => driver.hiddenForTrip && selected.includes(driver.userId));
+    if (!previous) return sendSelection();
+    if (hasFilters || selected.length !== 1) {
+      setError("Bỏ bộ lọc và chỉ chọn một tài xế đã bị ẩn để mời lại.");
+      return;
+    }
+    const message = `Cho ${previous.name} thấy và nhận lại chuyến này?`;
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      if (window.confirm(message)) void sendSelection(previous.userId);
+      return;
+    }
+    Alert.alert("Mời lại tài xế", message, [
+      {text:"Huỷ",style:"cancel"},
+      {text:"Mời lại",onPress:()=>void sendSelection(previous.userId)},
+    ]);
+  }
+  async function sendSelection(reinviteDriverId?: string){
     if(locked||!selected.length||selected.length>limit)return;setBusy(true);onBusy(true);setError('');
     try{
-      await adminRequest(`/api/trips/admin/trips/${tripId}/${resend?"resend":"verify"}`,{method:'POST',body:JSON.stringify({audienceMode:regions.length?'AUDIENCE_FILTER':carType||fuelType?'VEHICLE_FILTER':'SELECTED',driverIds:selected,...(carType?{carType}:{}),...(fuelType?{fuelType}:{}),...(regions.length?{regions}:{}),note:label?`${resend?'Gửi lại':'Duyệt'} nhóm ${label}, ${selected.length} tài xế`:resend?'Gửi lại cho tài xế chỉ định':'Duyệt cho tài xế chỉ định'})});
+      await adminRequest(`/api/trips/admin/trips/${tripId}/${resend?"resend":"verify"}`,{method:'POST',body:JSON.stringify({audienceMode:regions.length?'AUDIENCE_FILTER':carType||fuelType?'VEHICLE_FILTER':'SELECTED',driverIds:selected,...(reinviteDriverId?{reinviteDriverId}:{}),...(carType?{carType}:{}),...(fuelType?{fuelType}:{}),...(regions.length?{regions}:{}),note:label?`${resend?'Gửi lại':'Duyệt'} nhóm ${label}, ${selected.length} tài xế`:resend?'Gửi lại cho tài xế chỉ định':'Duyệt cho tài xế chỉ định'})});
       setOpen(false);onDone();
     }catch(e:any){setError(e.message);Alert.alert(resend?'Không thể gửi lại':'Không thể duyệt',e.message);}finally{setBusy(false);onBusy(false);}
   }
@@ -105,7 +122,7 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy,resend
               {choice('Chọn từng tài xế — xoá bộ lọc',!hasFilters,()=>selectFilters('','',[]))}
               {choice('Chọn tất cả tài xế đủ điều kiện',false,()=>selectFilters('','',ALL_REGIONS),!items.length)}
               <Text style={styles.section}>Đã chọn: {selected.length} tài xế{label?' · '+label:''}</Text>
-              {choice('Chọn tất cả trong bộ lọc',false,()=>{if(!hasFilters)selectFilters('','',ALL_REGIONS);else setSelected(filtered.map(d=>d.userId));},!filtered.length)}
+              {choice('Chọn tất cả trong bộ lọc',false,()=>{if(!hasFilters)selectFilters('','',ALL_REGIONS);else setSelected(filtered.filter(d=>!d.hiddenForTrip).map(d=>d.userId));},!filtered.length)}
               {choice('Bỏ chọn hết',false,()=>setSelected([]),!selected.length)}
               {selected.length>limit&&<Text style={styles.error}>Tối đa {limit} tài xế mỗi lần.</Text>}
               {!loading&&!filtered.length&&<Text>Không có tài xế đáp ứng đủ điều kiện.</Text>}
@@ -116,7 +133,7 @@ export default function TripAudiencePicker({tripId,onDone,disabled,onBusy,resend
               </>}
             </View>}
             renderItem={({item:d})=><Pressable disabled={locked} accessibilityRole="checkbox" accessibilityState={{checked:selected.includes(d.userId)}} onPress={()=>setSelected(s=>s.includes(d.userId)?s.filter(id=>id!==d.userId):[...s,d.userId])} style={styles.driver}>
-              <Text>{selected.includes(d.userId)?'☑':'☐'} {d.name} • {provinceLabel(d)} • {CARS[d.carType||'']||d.vehicleType||'Chưa rõ số chỗ'} • {FUELS[d.vehicleFuelType||'']||'Chưa cập nhật nhiên liệu'} • {d.phone} • {d.plateNumber}</Text>
+              <Text>{selected.includes(d.userId)?'☑':'☐'} {d.name} • {provinceLabel(d)} • {CARS[d.carType||'']||d.vehicleType||'Chưa rõ số chỗ'} • {FUELS[d.vehicleFuelType||'']||'Chưa cập nhật nhiên liệu'} • {d.phone} • {d.plateNumber}{d.hiddenForTrip ? " • Đang ẩn chuyến" : ""}</Text>
               {!!d.suggestion&&<View><Text style={{color:'#147348'}}>Gợi ý: cách {d.suggestion.distanceKm} km</Text><TripCode tripId={d.suggestion.tripId}/></View>}
             </Pressable>}
             ListFooterComponent={<Text style={styles.caption}>Danh sách chỉ định được chốt khi gửi; tài xế đăng ký sau không tự được thêm.</Text>}

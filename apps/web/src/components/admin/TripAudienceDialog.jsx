@@ -20,7 +20,7 @@ export default function TripAudienceDialog({tripId,onClose,onDone,resend=false})
   const locked=busy||loading;
   function selectFilters(car,fuel,nextRegions=regions){
     setCarType(car);setFuelType(fuel);setRegions(nextRegions);setQ('');setError('');
-    setSelected(audienceFilterIds(items,car,fuel,nextRegions));
+    setSelected(audienceFilterIds(items.filter(driver=>!driver.hiddenForTrip),car,fuel,nextRegions));
   }
   function toggleRegion(value){selectFilters(carType,fuelType,regions.includes(value)?regions.filter(region=>region!==value):[...regions,value]);}
   const filtered=items.filter(d=>matchesAudienceFilters(d,carType,fuelType,regions));
@@ -41,8 +41,16 @@ export default function TripAudienceDialog({tripId,onClose,onDone,resend=false})
   }
   async function submit(){
     if(locked||!selected.length||selected.length>limit)return;
+    const previous = items.find(driver => driver.hiddenForTrip && selected.includes(driver.userId));
+    if (previous) {
+      if (hasFilters || selected.length !== 1) {
+        setError("Bỏ bộ lọc và chỉ chọn một tài xế đã bị ẩn để mời lại.");
+        return;
+      }
+      if (!window.confirm(`Cho ${previous.name} thấy và nhận lại chuyến này?`)) return;
+    }
     setBusy(true);setError('');
-    try{await verifyTrip(tripId,label?`${resend?'Gửi lại':'Duyệt'} nhóm ${label}, ${selected.length} tài xế`:resend?'Gửi lại cho tài xế chỉ định':'Duyệt cho tài xế chỉ định',selected,carType||undefined,fuelType||undefined,regions,resend);onDone();}
+    try{await verifyTrip(tripId,label?`${resend?'Gửi lại':'Duyệt'} nhóm ${label}, ${selected.length} tài xế`:resend?'Gửi lại cho tài xế chỉ định':'Duyệt cho tài xế chỉ định',selected,carType||undefined,fuelType||undefined,regions,resend,previous?.userId);onDone();}
     catch(e){setError(e.message);}finally{setBusy(false);}
   }
   async function sendCurrent(){
@@ -102,7 +110,7 @@ export default function TripAudienceDialog({tripId,onClose,onDone,resend=false})
       <Button disabled={locked||!items.length} onClick={()=>selectFilters('','',ALL_REGIONS)}>Chọn tất cả tài xế đủ điều kiện</Button>
       <Typography fontWeight={700}>Đã chọn: {selected.length} tài xế{label?' · '+label:''}</Typography>
       <Stack direction="row" spacing={1}>
-        <Button disabled={locked||!filtered.length} onClick={()=>{if(!hasFilters){selectFilters('','',ALL_REGIONS);}else{setSelected(filtered.map(d=>d.userId));}}}>Chọn tất cả trong bộ lọc</Button>
+        <Button disabled={locked||!filtered.length} onClick={()=>{if(!hasFilters){selectFilters('','',ALL_REGIONS);}else{setSelected(filtered.filter(d=>!d.hiddenForTrip).map(d=>d.userId));}}}>Chọn tất cả trong bộ lọc</Button>
         <Button disabled={locked||!selected.length} onClick={()=>setSelected([])}>Bỏ chọn hết</Button>
       </Stack>
       {selected.length>limit&&<Alert severity="warning">Tối đa {limit} tài xế mỗi lần.</Alert>}
@@ -112,7 +120,7 @@ export default function TripAudienceDialog({tripId,onClose,onDone,resend=false})
         <ClearableSearchField onClear={() => setQ("")} disabled={locked} label="Tìm tên, SĐT, biển số" value={q} onChange={e=>setQ(e.target.value)}/>
         {!loading&&!visible.length&&!!filtered.length&&<Typography>Không tìm thấy tài xế.</Typography>}
         <Box sx={{maxHeight:320,overflowY:'auto'}}>
-          {visible.map(d=><FormControlLabel key={d.userId} sx={{display:'flex'}} control={<Checkbox disabled={locked} checked={selected.includes(d.userId)} onChange={(_,checked)=>setSelected(s=>checked?[...new Set([...s,d.userId])]:s.filter(id=>id!==d.userId))}/>} label={`${d.name} • ${provinceLabel(d)} • ${CARS[d.carType]||d.vehicleType||'Chưa rõ số chỗ'} • ${FUELS[d.vehicleFuelType]||'Chưa cập nhật nhiên liệu'} • ${d.phone} • ${d.plateNumber||''}${d.suggestion?' — Gợi ý: cách '+d.suggestion.distanceKm+' km':''}`}/>)}
+          {visible.map(d=><FormControlLabel key={d.userId} sx={{display:'flex'}} control={<Checkbox disabled={locked} checked={selected.includes(d.userId)} onChange={(_,checked)=>setSelected(s=>checked?[...new Set([...s,d.userId])]:s.filter(id=>id!==d.userId))}/>} label={`${d.name} • ${provinceLabel(d)} • ${CARS[d.carType]||d.vehicleType||'Chưa rõ số chỗ'} • ${FUELS[d.vehicleFuelType]||'Chưa cập nhật nhiên liệu'} • ${d.phone} • ${d.plateNumber||''}${d.hiddenForTrip?' • Đang ẩn chuyến':''}${d.suggestion?' — Gợi ý: cách '+d.suggestion.distanceKm+' km':''}`}/>)}
         </Box>
       </>}
       <Typography variant="caption">Danh sách chỉ định được chốt khi gửi; tài xế đăng ký sau không tự được thêm.</Typography>
