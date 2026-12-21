@@ -12,6 +12,171 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "dat-xe-di-bien-hoa": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Biên Hòa | GoViet247",
+    "description": "Xem giá xe riêng TP.HCM đi Biên Hòa. Chọn địa chỉ đón trả, ghé Văn Miếu Trấn Biên theo lịch và đặt chuyến một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Biên Hòa",
+    "intro": [
+      "Đi công tác thì nhập tên công ty và cổng tiếp khách vào địa chỉ trả. Nếu ghé Văn Miếu Trấn Biên trước, thêm cổng văn miếu làm điểm dừng."
+    ],
+    "trip": {
+      "heading": "Chọn cổng đón trả trước khi đi Biên Hòa",
+      "paragraphs": [
+        "Nếu nhà người thân nằm trong hẻm, hẹn tại đầu hẻm có chỗ xe dừng. Chốt điểm đón chiều về khi địa chỉ khác điểm trả."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, địa chỉ trả tại Biên Hòa, giờ đi, loại xe và các điểm ghé để xem giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ đón chiều về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại địa chỉ bạn chọn ở Biên Hòa, có thể thêm Văn Miếu Trấn Biên làm điểm ghé."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Đi họp rồi ghé Văn Miếu được không?",
+        "answer": "Thêm hai địa chỉ theo thứ tự ghé và tính thời gian họp trước khi chọn giờ đón về."
+      }
+    ],
+    "links": [
+      {
+        "path": "/xe-dua-don-san-bay",
+        "label": "Xe đưa đón sân bay"
+      }
+    ],
+    "cta": "Chọn điểm đón và điểm trả tại Biên Hòa để xem giá xe."
+  }),
+  "sai-gon-di-ho-coc": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Hồ Cốc | GoViet247",
+    "description": "Xem giá xe riêng TP.HCM đi Hồ Cốc. Chọn địa chỉ đón trả, ghé bãi biển Hồ Cốc theo lịch và đặt chuyến một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Hồ Cốc",
+    "intro": [
+      "Nếu đi tắm biển trong ngày, chọn đúng lối vào bãi hoặc khu du lịch nơi cả nhóm hẹn gặp. Nếu lưu trú, dùng tên và địa chỉ resort theo xác nhận đặt phòng."
+    ],
+    "trip": {
+      "heading": "Đi biển trong ngày hay nghỉ tại resort?",
+      "paragraphs": [
+        "Nếu ghé Bình Châu sau khi tắm biển, nhập điểm ghé theo thứ tự và tính thời gian thay đồ, ăn uống trước giờ đón chiều về."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, địa chỉ trả tại Hồ Cốc, giờ đi, loại xe và các điểm ghé để xem giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ đón chiều về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại địa chỉ bạn chọn ở Hồ Cốc, có thể thêm bãi biển Hồ Cốc làm điểm ghé."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Ghim bãi biển hay sảnh resort khi đặt xe?",
+        "answer": "Chọn sảnh nếu đến nhận phòng. Nếu gặp bạn ở bãi biển, chọn đúng cổng hoặc nơi xe được phép dừng."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-ho-tram",
+        "label": "Xe TP.HCM đi Hồ Tràm"
+      }
+    ],
+    "cta": "Chọn điểm đón và điểm trả tại Hồ Cốc để xem giá xe."
+  }),
+  "thue-xe-tp-hcm-di-phan-rang-thap-cham": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Phan Rang – Tháp Chàm | GoViet247",
+    "description": "Xem giá xe riêng TP.HCM đi Phan Rang – Tháp Chàm. Chọn địa chỉ đón trả, ghé tháp Pô Klông Garai theo lịch và đặt chuyến một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Phan Rang – Tháp Chàm",
+    "intro": [
+      "Nếu ghé tháp Pô Klông Garai trước khi nhận phòng, thêm điểm xuống gần cổng khu tham quan. Chọn đúng khách sạn làm điểm trả nếu nghỉ ở khu Ninh Chữ."
+    ],
+    "trip": {
+      "heading": "Chọn điểm trả ở trung tâm, khu tháp hay Ninh Chữ",
+      "paragraphs": [
+        "Nếu xuống ga để nối tàu, chọn ga Tháp Chàm và tính ngược giờ xe đón theo giờ tàu. Chừa thời gian nghỉ dọc đường và làm thủ tục tại ga."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, địa chỉ trả tại Phan Rang – Tháp Chàm, giờ đi, loại xe và các điểm ghé để xem giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ đón chiều về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại địa chỉ bạn chọn ở Phan Rang – Tháp Chàm, có thể thêm tháp Pô Klông Garai làm điểm ghé."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Muốn ghé tháp rồi ra ga thì nhập thế nào?",
+        "answer": "Chọn tháp làm điểm ghé và ga Tháp Chàm làm điểm trả. Dự phòng thời gian tham quan và đến ga trước giờ tàu."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-nha-trang",
+        "label": "Xe TP.HCM đi Nha Trang"
+      }
+    ],
+    "cta": "Chọn điểm đón và điểm trả tại Phan Rang – Tháp Chàm để xem giá xe."
+  }),
+  "xe-di-buon-ma-thuot": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Buôn Ma Thuột | GoViet247",
+    "description": "Xem giá xe riêng TP.HCM đi Buôn Ma Thuột. Chọn địa chỉ đón trả, ghé Ngã Sáu Ban Mê theo lịch và đặt chuyến một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Buôn Ma Thuột",
+    "intro": [
+      "Nếu đi công tác ở trung tâm, nhập địa chỉ văn phòng thay vì chọn chung tên thành phố. Nếu ghé Bảo tàng Thế giới Cà phê, thêm địa chỉ bảo tàng theo thứ tự bạn muốn đi."
+    ],
+    "trip": {
+      "heading": "Chốt lịch trả khách ở trung tâm và các điểm ghé",
+      "paragraphs": [
+        "Nếu tiếp tục đến Buôn Đôn, nhập điểm đến cụ thể trong khu du lịch hoặc chỗ lưu trú. Với nhóm mang nhiều vali, báo trước để chọn xe đủ chỗ cho người và hành lý."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, địa chỉ trả tại Buôn Ma Thuột, giờ đi, loại xe và các điểm ghé để xem giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ đón chiều về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại địa chỉ bạn chọn ở Buôn Ma Thuột, có thể thêm Ngã Sáu Ban Mê làm điểm ghé."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Có nên đặt điểm trả ở Buôn Ma Thuột nếu ở Buôn Đôn?",
+        "answer": "Nhập đúng chỗ lưu trú tại Buôn Đôn nếu muốn xe đưa tới đó. Dùng điểm trả ở trung tâm khi hành trình xe kết thúc tại trung tâm."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-da-lat",
+        "label": "Xe TP.HCM đi Đà Lạt"
+      }
+    ],
+    "cta": "Chọn điểm đón và điểm trả tại Buôn Ma Thuột để xem giá xe."
+  }),
+  "xe-di-quy-nhon": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Quy Nhơn | GoViet247",
+    "description": "Xem giá xe riêng TP.HCM đi Quy Nhơn. Chọn địa chỉ đón trả, ghé bãi biển Quy Nhơn theo lịch và đặt chuyến một chiều hoặc khứ hồi.",
+    "h1": "Thuê xe riêng từ TP.HCM đi Quy Nhơn",
+    "intro": [
+      "Nếu nghỉ gần biển trung tâm, chọn địa chỉ khách sạn. Nếu đi Eo Gió hoặc nối chuyến ra Kỳ Co, xác nhận điểm gặp ở Nhơn Lý với bên tổ chức và nhập đúng điểm xe có thể dừng."
+    ],
+    "trip": {
+      "heading": "Đi thẳng đến khách sạn hay ghé Nhơn Lý?",
+      "paragraphs": [
+        "Chuyến đường dài có thể cần thêm điểm nghỉ cho trẻ nhỏ hoặc người lớn tuổi. Nếu đi về khác ngày, chọn lịch chiều về theo giờ trả phòng và nơi đón thực tế."
+      ]
+    },
+    "price": "Nhập địa chỉ đón, địa chỉ trả tại Quy Nhơn, giờ đi, loại xe và các điểm ghé để xem giá trước khi đặt. Với chuyến khứ hồi, nhập thêm ngày giờ đón chiều về.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại địa chỉ bạn chọn ở Quy Nhơn, có thể thêm bãi biển Quy Nhơn làm điểm ghé."
+    ],
+    "useCases": [],
+    "faqs": [
+      {
+        "question": "Đặt xe đến Quy Nhơn có gồm chặng ra Kỳ Co không?",
+        "answer": "Báo giá áp dụng cho hành trình xe bạn nhập. Nếu đi tiếp bằng ca nô, hỏi bên vận chuyển điểm lên tàu, lịch chạy và chi phí riêng."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-nha-trang",
+        "label": "Xe TP.HCM đi Nha Trang"
+      }
+    ],
+    "cta": "Chọn điểm đón và điểm trả tại Quy Nhơn để xem giá xe."
+  }),
   "sai-gon-di-bao-loc": routeEditorial({
     "title": "Thuê xe Sài Gòn đi Bảo Lộc | GoViet247",
     "description": "Xem giá xe riêng từ Sài Gòn đi Bảo Lộc, ghé thác Đambri hoặc trả tận địa chỉ. Chọn điểm đón trả và lịch một chiều hoặc khứ hồi.",

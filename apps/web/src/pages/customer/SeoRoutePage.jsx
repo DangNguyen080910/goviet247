@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "dat-xe-di-bien-hoa": {
+    "hero": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/V%C4%83n_Mi%E1%BA%BFu_M%C3%B4n.jpg/960px-V%C4%83n_Mi%E1%BA%BFu_M%C3%B4n.jpg",
+      "alt": "Cổng Văn Miếu Trấn Biên ở Biên Hòa",
+      "source": "https://commons.wikimedia.org/wiki/File:V%C4%83n_Mi%E1%BA%BFu_M%C3%B4n.jpg",
+      "author": "Thuydaonguyen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "sai-gon-di-ho-coc": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Doi_c%C3%A1t_ven_bi%E1%BB%83n_H%E1%BB%93_C%E1%BB%91c%2C_th%C3%A1ng_11-2024.png/960px-Doi_c%C3%A1t_ven_bi%E1%BB%83n_H%E1%BB%93_C%E1%BB%91c%2C_th%C3%A1ng_11-2024.png",
+      "alt": "Doi cát bên bờ biển Hồ Cốc",
+      "source": "https://commons.wikimedia.org/wiki/File:Doi_c%C3%A1t_ven_bi%E1%BB%83n_H%E1%BB%93_C%E1%BB%91c%2C_th%C3%A1ng_11-2024.png",
+      "author": "Hoang1708",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-tp-hcm-di-phan-rang-thap-cham": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Po_Klong_Garai%2C_Champa_Hindu_temples_complex_01.jpg/960px-Po_Klong_Garai%2C_Champa_Hindu_temples_complex_01.jpg",
+      "alt": "Cụm tháp Chăm Pô Klông Garai tại Phan Rang – Tháp Chàm",
+      "source": "https://commons.wikimedia.org/wiki/File:Po_Klong_Garai%2C_Champa_Hindu_temples_complex_01.jpg",
+      "author": "Ms Sarah Welch",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "xe-di-buon-ma-thuot": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Buon_Ma_Thuot.jpg/960px-Buon_Ma_Thuot.jpg",
+      "alt": "Ngã Sáu Ban Mê ở trung tâm Buôn Ma Thuột",
+      "source": "https://commons.wikimedia.org/wiki/File:Buon_Ma_Thuot.jpg",
+      "author": "Gorik Francois",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  },
+  "xe-di-quy-nhon": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Quy_Nhon_Beach_Promenade.jpg/960px-Quy_Nhon_Beach_Promenade.jpg",
+      "alt": "Đường dạo ven biển và bờ cát Quy Nhơn",
+      "source": "https://commons.wikimedia.org/wiki/File:Quy_Nhon_Beach_Promenade.jpg",
+      "author": "VeeWin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
   "sai-gon-di-bao-loc": {
     "hero": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Th%C3%A1c_%C4%90%E1%BA%A1m%27ri_B%E1%BA%A3o_L%E1%BB%99c.jpg/960px-Th%C3%A1c_%C4%90%E1%BA%A1m%27ri_B%E1%BA%A3o_L%E1%BB%99c.jpg",
