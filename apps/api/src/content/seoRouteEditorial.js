@@ -12,6 +12,271 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "sai-gon-di-binh-chau": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Bình Châu | GoViet247",
+    "description": "Xe riêng TP.HCM đi Bình Châu, đón tận nơi. Chọn suối khoáng, resort hoặc điểm ghé Hồ Cốc; xem giá trước khi đặt một chiều hay khứ hồi.",
+    "h1": "Thuê xe riêng TP.HCM đi Bình Châu",
+    "intro": [
+      "Nếu đi tắm khoáng ở Bình Châu, hãy dùng đúng cổng khu suối khoáng hoặc sảnh resort ghi trong xác nhận đặt phòng. Hai điểm hẹn có thể khác nhau.",
+      "Nhóm gia đình đi trong ngày nên thống nhất giờ trở về sau khi tắm khoáng, thay đồ và ăn uống. Xe riêng không ghép khách giúp cả nhóm đi cùng nhau."
+    ],
+    "trip": {
+      "heading": "Lên lịch tắm khoáng Bình Châu trong ngày hoặc nghỉ qua đêm",
+      "paragraphs": [
+        "Đi về trong ngày: xác định giờ mở cửa và thời lượng sử dụng dịch vụ với khu du lịch trước khi chọn giờ đón về. Nếu nghỉ qua đêm, chọn đúng resort và lịch trả phòng.",
+        "Nếu muốn kết hợp Hồ Cốc hoặc Hồ Tràm, hãy ghi thứ tự các điểm ghé trước khi xem giá; không mặc định lượt ghé đã nằm trong giá đi thẳng."
+      ],
+      "items": [
+        "Mang đồ tắm và hành lý phù hợp sức chứa của xe.",
+        "Nếu đi cùng người lớn tuổi hoặc trẻ nhỏ, dự phòng thời gian nghỉ trên hành trình."
+      ]
+    },
+    "price": "Xem giá xe đi Bình Châu trực tiếp trên website hoặc app GoViet247 theo địa chỉ đón trả, ngày giờ, loại xe và các điểm ghé. Xe riêng không ghép khách; không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại suối khoáng nóng Bình Châu, sảnh resort hoặc địa chỉ cụ thể."
+    ],
+    "useCases": [
+      "Đi nghỉ dưỡng gia đình, tắm khoáng và du lịch cuối tuần."
+    ],
+    "faqs": [
+      {
+        "question": "Có thể kết hợp Hồ Cốc rồi tới Bình Châu không?",
+        "answer": "Có thể lên hành trình theo thứ tự ghé. Nhập các điểm dừng để báo giá theo cả chuyến."
+      },
+      {
+        "question": "Đi về trong ngày có cần chọn giờ về?",
+        "answer": "Có. Chọn khứ hồi và dự phòng thời gian tắm khoáng, thay đồ và ăn uống trước giờ đón."
+      },
+      {
+        "question": "Giá xe có gồm vé tắm khoáng không?",
+        "answer": "Giá trên trang đặt xe là báo giá hành trình xe. Xác nhận vé và dịch vụ tắm khoáng riêng với khu du lịch."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-ho-tram",
+        "label": "Xe TP.HCM đi Hồ Tràm"
+      },
+      {
+        "path": "/sai-gon-di-ho-coc",
+        "label": "Xe Sài Gòn đi Hồ Cốc"
+      }
+    ],
+    "cta": "Nhập điểm đón, điểm trả tại Bình Châu và lịch đi để xem giá trước khi đặt xe."
+  }),
+  "sai-gon-di-cam-ranh": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Cam Ranh | GoViet247",
+    "description": "Đặt xe riêng TP.HCM đi Cam Ranh, Bãi Dài hoặc sân bay. Chọn điểm đón trả và lịch nghỉ dưỡng, xem giá xe trước khi xác nhận.",
+    "h1": "Thuê xe riêng TP.HCM đi Cam Ranh",
+    "intro": [
+      "Đi Cam Ranh nghỉ dưỡng thường cần phân biệt điểm trả ở khu Bãi Dài, trung tâm Cam Ranh hay sân bay. Chọn chính xác địa chỉ trên xác nhận đặt phòng hoặc vé máy bay.",
+      "Với chuyến đường dài, xe riêng không ghép khách phù hợp gia đình có hành lý và muốn chủ động điểm đón."
+    ],
+    "trip": {
+      "heading": "Đi Cam Ranh nghỉ biển hay nối chuyến tại sân bay?",
+      "paragraphs": [
+        "Nếu đến resort Bãi Dài, ghi tên và vị trí sảnh nhận khách để tránh nhầm với resort khác trên cùng khu vực. Thống nhất giờ check-in và ngày về.",
+        "Nếu điểm trả là sân bay Cam Ranh, chọn đúng nhà ga và tính ngược từ giờ cần làm thủ tục, cộng thời gian dự phòng và nghỉ dọc đường."
+      ],
+      "items": [
+        "Chọn loại xe theo số người, vali và vật dụng đi biển.",
+        "Khi ghé Nha Trang trước hoặc sau Cam Ranh, nhập đúng địa chỉ và thứ tự điểm ghé."
+      ]
+    },
+    "price": "Xem giá xe đi Cam Ranh trực tiếp trên website hoặc app GoViet247 theo địa chỉ đón trả, ngày giờ, loại xe và các điểm ghé. Xe riêng không ghép khách; không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn tại TP.HCM.",
+      "Trả tại resort Bãi Dài, nhà riêng, sân bay hoặc điểm hẹn Cam Ranh."
+    ],
+    "useCases": [
+      "Nghỉ dưỡng nhiều ngày, công tác hoặc nối chuyến bay."
+    ],
+    "faqs": [
+      {
+        "question": "Bãi Dài và sân bay Cam Ranh có cùng giá xe không?",
+        "answer": "Không mặc định. Hai địa chỉ khác nhau nên nhập đúng điểm trả để xem giá."
+      },
+      {
+        "question": "Có thể đặt chiều về sau vài ngày không?",
+        "answer": "Chọn ngày giờ về nếu đã biết lịch, hoặc đặt riêng chuyến về."
+      },
+      {
+        "question": "Nếu phải kịp chuyến bay thì làm sao?",
+        "answer": "Ghi đúng nhà ga, giờ cần có mặt và chừa thời gian dự phòng trước khi chọn giờ đón."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-nha-trang",
+        "label": "Xe TP.HCM đi Nha Trang"
+      },
+      {
+        "path": "/thue-xe-tp-hcm-di-phan-rang-thap-cham",
+        "label": "Xe TP.HCM đi Phan Rang"
+      }
+    ],
+    "cta": "Nhập điểm đón, điểm trả tại Cam Ranh và lịch đi để xem giá trước khi đặt xe."
+  }),
+  "thue-xe-tphcm-di-cao-lanh-dong-thap": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Cao Lãnh, Đồng Tháp | GoViet247",
+    "description": "Thuê xe riêng TP.HCM đi Cao Lãnh, Đồng Tháp để về quê, công tác hoặc tham quan. Xem giá theo địa chỉ, loại xe và lịch về.",
+    "h1": "Thuê xe riêng TP.HCM đi Cao Lãnh, Đồng Tháp",
+    "intro": [
+      "Đi Cao Lãnh để về thăm người thân, công tác hoặc tham quan, nên chọn địa chỉ cụ thể thay vì chỉ nhập tên khu vực Đồng Tháp. Với chuyến dự tiệc, dùng ghim vị trí nhà hàng hoặc địa chỉ trên thiệp.",
+      "Xe riêng không ghép khách phù hợp khi cả gia đình cùng đi hoặc cần đến đúng giờ hẹn."
+    ],
+    "trip": {
+      "heading": "Chọn đúng địa chỉ tại Cao Lãnh và điểm ghé",
+      "paragraphs": [
+        "Nếu muốn tham quan Văn Thánh miếu hoặc khu di tích Nguyễn Sinh Sắc, hãy xác nhận lịch tham quan và ghi từng địa chỉ theo thứ tự.",
+        "Chuyến về quê có thể kết thúc ngoài trung tâm Cao Lãnh; gửi ghim vị trí chính xác và thống nhất điểm xe có thể dừng nếu đường nhỏ."
+      ],
+      "items": [
+        "Chừa thời gian dự phòng cho giờ hẹn hoặc buổi tiệc.",
+        "Với chuyến khứ hồi, thống nhất địa chỉ và giờ đón chiều về."
+      ]
+    },
+    "price": "Xem giá xe đi Cao Lãnh, Đồng Tháp trực tiếp trên website hoặc app GoViet247 theo địa chỉ đón trả, ngày giờ, loại xe và các điểm ghé. Xe riêng không ghép khách; không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, văn phòng hoặc khách sạn tại TP.HCM.",
+      "Trả tại Cao Lãnh, Văn Thánh miếu hoặc địa chỉ nhà người thân đã chọn."
+    ],
+    "useCases": [
+      "Về quê, dự tiệc, công tác và tham quan Đồng Tháp."
+    ],
+    "faqs": [
+      {
+        "question": "Đi Cao Lãnh rồi ghé Sa Đéc trong ngày được không?",
+        "answer": "Nhập cả hai địa chỉ theo thứ tự để xem giá và dự trù thời gian ở mỗi nơi."
+      },
+      {
+        "question": "Nhà ở ngoài trung tâm thì đặt thế nào?",
+        "answer": "Chọn ghim vị trí chính xác và cung cấp hướng dẫn nếu đường vào khó tìm."
+      },
+      {
+        "question": "Có thể đặt khứ hồi khi đi dự tiệc không?",
+        "answer": "Có thể chọn khứ hồi và giờ đón về dự kiến; trao đổi hỗ trợ nếu lịch thay đổi."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-sa-dec-dong-thap",
+        "label": "Xe TP.HCM đi Sa Đéc"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-thanh-pho-vinh-long",
+        "label": "Xe TP.HCM đi Vĩnh Long"
+      }
+    ],
+    "cta": "Nhập điểm đón, điểm trả tại Cao Lãnh, Đồng Tháp và lịch đi để xem giá trước khi đặt xe."
+  }),
+  "thue-xe-di-nui-ba-den-tay-ninh": routeEditorial({
+    "title": "Thuê xe đi Núi Bà Đen, Tây Ninh | GoViet247",
+    "description": "Đặt xe riêng đi Núi Bà Đen, Tây Ninh. Chọn cổng khu du lịch, giờ đón về hoặc ghé Tòa Thánh; xem giá trước khi đặt.",
+    "h1": "Thuê xe riêng đi Núi Bà Đen, Tây Ninh",
+    "intro": [
+      "Khi đặt xe đi Núi Bà Đen, chọn cổng hoặc điểm đón trả được phép tại khu du lịch, không chọn đỉnh núi làm địa chỉ xe đến. Nếu đi lễ theo nhóm, thống nhất điểm tập trung và số người trước chuyến.",
+      "Xe riêng không ghép khách giúp gia đình chủ động lịch xuất phát và lịch về theo kế hoạch tham quan."
+    ],
+    "trip": {
+      "heading": "Lên lịch đi lễ và tham quan Núi Bà Đen",
+      "paragraphs": [
+        "Kiểm tra giờ hoạt động và vé cáp treo với đơn vị vận hành trước chuyến đi. Nếu có người lớn tuổi hoặc trẻ nhỏ, dự trù thời gian nghỉ, ăn uống và di chuyển trong khu du lịch.",
+        "Nếu kết hợp Tòa Thánh Tây Ninh, nhập địa chỉ điểm ghé trước khi xác nhận. Chuyến đi nhiều điểm có quãng đường và thời gian khác tuyến đi thẳng."
+      ],
+      "items": [
+        "Hẹn giờ đón sau khi cả nhóm đã xuống khu vực xe được phép đón.",
+        "Không mặc định xe chờ cả ngày; chọn lịch khứ hồi hoặc trao đổi nhu cầu chờ trước khi đặt."
+      ]
+    },
+    "price": "Xem giá xe đi Núi Bà Đen, Tây Ninh trực tiếp trên website hoặc app GoViet247 theo địa chỉ đón trả, ngày giờ, loại xe và các điểm ghé. Xe riêng không ghép khách; không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tận địa chỉ nhà hoặc điểm hẹn đã chọn.",
+      "Trả tại khu vực cổng, bãi đón trả hoặc điểm hẹn phù hợp của khu du lịch Núi Bà Đen."
+    ],
+    "useCases": [
+      "Đi lễ, du lịch cuối tuần và chuyến gia đình."
+    ],
+    "faqs": [
+      {
+        "question": "Giá xe có gồm cáp treo không?",
+        "answer": "Giá hiển thị là cho hành trình xe. Kiểm tra vé cáp treo và dịch vụ tham quan riêng."
+      },
+      {
+        "question": "Xe có đưa lên đỉnh núi không?",
+        "answer": "Hẹn xe tại khu vực được phép đón trả; việc lên núi theo phương án của khu du lịch."
+      },
+      {
+        "question": "Ghé Tòa Thánh rồi đi Núi Bà Đen được không?",
+        "answer": "Nhập hai địa chỉ theo thứ tự và chọn giờ đi, giờ về phù hợp."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-tay-ninh",
+        "label": "Xe TP.HCM đi Tây Ninh"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-vung-tau",
+        "label": "Xe TP.HCM đi Vũng Tàu"
+      }
+    ],
+    "cta": "Nhập điểm đón, điểm trả tại Núi Bà Đen, Tây Ninh và lịch đi để xem giá trước khi đặt xe."
+  }),
+  "thue-xe-di-vuon-quoc-gia-cat-tien": routeEditorial({
+    "title": "Thuê xe đi Vườn quốc gia Cát Tiên | GoViet247",
+    "description": "Đặt xe riêng đi Vườn quốc gia Cát Tiên. Chọn cổng vườn hoặc nơi lưu trú, số khách và lịch về; xem giá trước khi đặt.",
+    "h1": "Thuê xe riêng đi Vườn quốc gia Cát Tiên",
+    "intro": [
+      "Đi Vườn quốc gia Cát Tiên để nghỉ dưỡng hoặc khám phá thiên nhiên cần xác định nơi tập trung: cổng vườn, bến đón khách hoặc chỗ lưu trú bên ngoài vườn. Hỏi nơi lưu trú về điểm xe ô tô được phép tới trước khi đặt.",
+      "Xe riêng không ghép khách phù hợp với nhóm mang ba lô, đồ đi bộ và muốn chủ động giờ đến."
+    ],
+    "trip": {
+      "heading": "Đặt xe đến đúng cổng vườn hoặc nơi lưu trú",
+      "paragraphs": [
+        "Nếu đã đăng ký hoạt động khám phá thiên nhiên, xác nhận giờ tập trung và phương án di chuyển bên trong vườn với ban quản lý. Chọn điểm trả ở nơi ô tô được phép vào, không dùng điểm tham quan sâu trong rừng làm địa chỉ trả.",
+        "Khi nghỉ qua đêm, dùng tên và ghim vị trí nơi lưu trú để đặt chiều về; chừa thời gian từ điểm tham quan quay lại khu vực xe đón."
+      ],
+      "items": [
+        "Ghi số người và lượng ba lô để chọn xe phù hợp.",
+        "Kiểm tra lịch hoạt động, điều kiện tham quan và vé trực tiếp với đơn vị quản lý."
+      ]
+    },
+    "price": "Xem giá xe đi Vườn quốc gia Cát Tiên trực tiếp trên website hoặc app GoViet247 theo địa chỉ đón trả, ngày giờ, loại xe và các điểm ghé. Xe riêng không ghép khách; không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn đã chọn.",
+      "Trả tại cổng vườn hoặc nơi lưu trú đã xác nhận xe có thể tiếp cận."
+    ],
+    "useCases": [
+      "Du lịch sinh thái, đi bộ khám phá thiên nhiên và nghỉ cuối tuần."
+    ],
+    "faqs": [
+      {
+        "question": "Xe riêng có chạy vào mọi điểm trong rừng không?",
+        "answer": "Không mặc định. Chọn điểm đến xe được phép tiếp cận và sử dụng phương án tham quan của vườn."
+      },
+      {
+        "question": "Có thể đón lại sau hai ngày không?",
+        "answer": "Chọn ngày giờ và vị trí đón chiều về nếu biết lịch."
+      },
+      {
+        "question": "Giá xe có gồm vé tham quan vườn không?",
+        "answer": "Báo giá dành cho chuyến xe. Kiểm tra phí vào vườn và hoạt động riêng với nơi tổ chức."
+      }
+    ],
+    "links": [
+      {
+        "path": "/dat-xe-di-bien-hoa",
+        "label": "Xe đi Biên Hòa"
+      },
+      {
+        "path": "/sai-gon-di-bao-loc",
+        "label": "Xe Sài Gòn đi Bảo Lộc"
+      }
+    ],
+    "cta": "Nhập điểm đón, điểm trả tại Vườn quốc gia Cát Tiên và lịch đi để xem giá trước khi đặt xe."
+  }),
   "dat-xe-di-bien-hoa": routeEditorial({
     "title": "Thuê xe TP.HCM đi Biên Hòa | GoViet247",
     "description": "Xem giá xe riêng TP.HCM đi Biên Hòa. Chọn địa chỉ đón trả, ghé Văn Miếu Trấn Biên theo lịch và đặt chuyến một chiều hoặc khứ hồi.",

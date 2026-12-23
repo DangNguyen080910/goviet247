@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "sai-gon-di-binh-chau": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Su%E1%BB%91i_kho%C3%A1ng_n%C3%B3ng_B%C3%ACnh_Ch%C3%A2u.jpg/960px-Su%E1%BB%91i_kho%C3%A1ng_n%C3%B3ng_B%C3%ACnh_Ch%C3%A2u.jpg",
+      "alt": "Khu suối khoáng nóng Bình Châu trong ảnh tư liệu",
+      "source": "https://commons.wikimedia.org/wiki/File:Su%E1%BB%91i_kho%C3%A1ng_n%C3%B3ng_B%C3%ACnh_Ch%C3%A2u.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "sai-gon-di-cam-ranh": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Bi%E1%BB%83n_Cam_Ranh.jpg/960px-Bi%E1%BB%83n_Cam_Ranh.jpg",
+      "alt": "Khung cảnh biển Cam Ranh, Khánh Hòa",
+      "source": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_Cam_Ranh.jpg",
+      "author": "GDAE",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-tphcm-di-cao-lanh-dong-thap": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/V%C4%83n_mi%E1%BA%BFu_Cao_L%C3%A3nh.jpg/960px-V%C4%83n_mi%E1%BA%BFu_Cao_L%C3%A3nh.jpg",
+      "alt": "Văn Thánh miếu Cao Lãnh, Đồng Tháp",
+      "source": "https://commons.wikimedia.org/wiki/File:V%C4%83n_mi%E1%BA%BFu_Cao_L%C3%A3nh.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "thue-xe-di-nui-ba-den-tay-ninh": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/N%C3%BAi_B%C3%A0_%C4%90en_%2801%29.jpg/960px-N%C3%BAi_B%C3%A0_%C4%90en_%2801%29.jpg",
+      "alt": "Một góc Núi Bà Đen, Tây Ninh",
+      "source": "https://commons.wikimedia.org/wiki/File:N%C3%BAi_B%C3%A0_%C4%90en_%2801%29.jpg",
+      "author": "Vietic2",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "thue-xe-di-vuon-quoc-gia-cat-tien": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Cat_Tien_Park%2C_Vietnam%2C_lowland_tropical_forest.jpg/960px-Cat_Tien_Park%2C_Vietnam%2C_lowland_tropical_forest.jpg",
+      "alt": "Rừng nhiệt đới vùng thấp tại Vườn quốc gia Cát Tiên",
+      "source": "https://commons.wikimedia.org/wiki/File:Cat_Tien_Park%2C_Vietnam%2C_lowland_tropical_forest.jpg",
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
   "dat-xe-di-bien-hoa": {
     "hero": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/V%C4%83n_Mi%E1%BA%BFu_M%C3%B4n.jpg/960px-V%C4%83n_Mi%E1%BA%BFu_M%C3%B4n.jpg",
