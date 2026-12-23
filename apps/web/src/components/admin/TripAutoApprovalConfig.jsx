@@ -41,11 +41,12 @@ export default function TripAutoApprovalConfig() {
     {dispatch&&<Stack spacing={2} sx={{border:'1px solid',borderColor:'divider',p:2,borderRadius:2}}>
       <Typography fontWeight={700}>Phạm vi phát chuyến</Typography>
       <TextField select fullWidth label="Chế độ" value={dispatch.mode} disabled={busy} onChange={e=>changeDispatch('mode',e.target.value)}>
-        <MenuItem value="LOCAL">Theo miền điểm đón</MenuItem><MenuItem value="ALL">Toàn quốc</MenuItem>
-        <MenuItem value="EXPAND">Theo miền, sau đó mở rộng toàn quốc</MenuItem><MenuItem value="CUSTOM">Theo miền Admin chỉ định</MenuItem>
+        <MenuItem value="LOCAL">Theo vùng điểm đón</MenuItem><MenuItem value="ALL">Toàn quốc</MenuItem>
+        <MenuItem value="EXPAND">Theo vùng, sau đó mở rộng toàn quốc</MenuItem><MenuItem value="CUSTOM">Theo vùng Admin chỉ định</MenuItem>
       </TextField>
       {dispatch.mode==='EXPAND'&&<TextField select label="Mở rộng sau" value={dispatch.expandAfterMinutes} disabled={busy} onChange={e=>changeDispatch('expandAfterMinutes',Number(e.target.value))}>{[...new Set([5,10,15,30,60,dispatch.expandAfterMinutes])].sort((a,b)=>a-b).map(n=><MenuItem key={n} value={n}>{n} phút</MenuItem>)}</TextField>}
-      {dispatch.mode==='CUSTOM'&&<Box>{[['NORTH','Miền Bắc'],['CENTRAL','Miền Trung'],['SOUTH','Miền Nam']].map(([id,label])=><FormControlLabel key={id} label={label} control={<Checkbox checked={dispatch.regions.includes(id)} disabled={busy||(dispatch.regions.length===1&&dispatch.regions.includes(id))} onChange={(_,checked)=>changeDispatch('regions',checked?[...dispatch.regions,id]:dispatch.regions.filter(v=>v!==id))}/>}/>)}</Box>}
+      {dispatch.mode==='CUSTOM'&&<Box>{[['NORTH','Miền Bắc'],['CENTRAL','Miền Trung (trừ Lâm Đồng, Khánh Hòa)'],['SOUTH_LINK','Nam Trung Bộ kết nối miền Nam'],['SOUTH','Miền Nam']].map(([id,label])=><FormControlLabel key={id} label={label} control={<Checkbox checked={dispatch.regions.includes(id)} disabled={busy||(dispatch.regions.length===1&&dispatch.regions.includes(id))} onChange={(_,checked)=>changeDispatch('regions',checked?[...dispatch.regions,id]:dispatch.regions.filter(v=>v!==id))}/>}/>)}</Box>}
+      <Alert severity="info">Chuyến nối miền Nam với Lâm Đồng/Khánh Hòa: chế độ theo vùng hoặc mở rộng sẽ ưu tiên cả hai vùng ngay, vẫn lọc số chỗ và nhiên liệu. Chế độ chỉ định tuân theo vùng đã chọn.</Alert>
       <FormControlLabel label="Bao gồm tài xế chưa xác nhận khu vực khi phát rộng" control={<Checkbox checked={dispatch.includeUnconfirmed} disabled={busy||(dispatch.mode==='LOCAL'&&!dispatch.fallbackAll)} onChange={(_,v)=>changeDispatch('includeUnconfirmed',v)}/>}/>
       <TextField select label="Điều kiện số chỗ" value={dispatch.seatMode} disabled={busy} onChange={e=>changeDispatch('seatMode',e.target.value)}><MenuItem value="MINIMUM">Bằng hoặc lớn hơn yêu cầu khách</MenuItem><MenuItem value="EXACT">Đúng số chỗ khách yêu cầu</MenuItem></TextField>
       <FormControlLabel label="Đúng nhiên liệu khách yêu cầu (bắt buộc)" control={<Checkbox checked disabled/>}/>

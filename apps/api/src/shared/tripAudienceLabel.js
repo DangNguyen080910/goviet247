@@ -1,4 +1,5 @@
 import { AUDIENCE_REGIONS } from './audienceFilters.js';
+import { OPERATIONAL_REGION_SCHEME, OPERATIONAL_REGION_KEYS, OPERATIONAL_REGIONS, operationalAudienceLabel } from './operationalRegions.js';
 
 const GEOGRAPHIC_REGIONS = AUDIENCE_REGIONS.filter(region => region.provinceCodes.length);
 
@@ -13,6 +14,12 @@ export function audienceRegionsForApproval(mode, regions = [], hasDriverIds = fa
 
 export function tripAudienceLabel(trip) {
   const regions = Array.isArray(trip.audienceRegions) ? trip.audienceRegions : [];
+  if (trip.audienceRules?.kind === 'AUTO' && trip.audienceRules.regionScheme === OPERATIONAL_REGION_SCHEME &&
+      regions.length && regions.every(value => OPERATIONAL_REGIONS.some(region => region.value === value))) {
+    if (OPERATIONAL_REGION_KEYS.every(key => regions.includes(key))) return 'Toàn quốc';
+    if (regions.includes('UNCONFIRMED')) return 'Tài xế chỉ định';
+    return operationalAudienceLabel(regions);
+  }
   const validRegions = regions.every(value => AUDIENCE_REGIONS.some(region => region.value === value));
   if (regions.length && validRegions) {
     if (GEOGRAPHIC_REGIONS.every(region => regions.includes(region.value))) return 'Toàn quốc';

@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {prisma} from '../utils/db.js';
 import {bookingQuotes} from './bookingQuotes.js';
 import {assessAutoApproval, autoApprovalField, autoDispatchConfig, dispatchRegions, eligibleDispatchIds} from './tripAutoApprovalPolicy.js';
+import {OPERATIONAL_REGION_SCHEME, operationalAudienceLabel} from '../shared/operationalRegions.js';
 import {recordTripEvent} from './tripHistory.js';
 import {emitRiderTripUpdate} from './riderTripAccess.js';
 
@@ -53,7 +54,7 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       let driverIds = [], regions = [], dispatch, expandedImmediately=false;
       if (decision.ok) {
         dispatch=autoDispatchConfig(latestConfig);
-        regions=dispatchRegions(dispatch,decision.region);
+        regions=dispatchRegions(dispatch,decision.region,false,decision.routeRegions);
         const drivers=await tx.driverProfile.findMany({where:{status:'VERIFIED'},select:{userId:true,vehicleType:true,vehicleFuelType:true,operatingProvinceCode:true,operatingProvinceConfirmedAt:true}});
         driverIds=eligibleDispatchIds(current,drivers,dispatch,regions);
         if (!driverIds.length && dispatch.fallbackAll && dispatch.mode!=='ALL') {
@@ -77,10 +78,10 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       const configuredDelay = Number(driverConfig?.newTripAcceptDelaySeconds ?? 10);
       const delay = Number.isFinite(configuredDelay) && configuredDelay >= 0 ? configuredDelay : 10;
       const verifiedAt = clock();
-      const scopeLabel=regions.includes("NORTH")&&regions.includes("CENTRAL")&&regions.includes("SOUTH")?"toàn quốc":regions.map(region=>({NORTH:"Miền Bắc",CENTRAL:"Miền Trung",SOUTH:"Miền Nam",UNCONFIRMED:"Chưa xác nhận khu vực"}[region])).join(", ");
+      const scopeLabel=operationalAudienceLabel(regions);
       const reason = `${job.source === 'NEW' ? 'Tự duyệt chuyến mới' : 'Tự duyệt lại sau tài xế huỷ'}: phát cho tài xế ${scopeLabel}, đúng số chỗ và nhiên liệu khách yêu cầu.`;
       const changed = await tx.trip.update({where:{id:current.id,status:'PENDING',driverId:null,isVerified:false,cancelledAt:null},data:{
-        audienceDriverIds:driverIds,audienceRegions:regions,audienceRules:{kind:"AUTO",seatMode:dispatch.seatMode},isVerified:true,verifiedAt,verifiedById:null,verifiedNote:reason,
+        audienceDriverIds:driverIds,audienceRegions:regions,audienceRules:{kind:"AUTO",seatMode:dispatch.seatMode,regionScheme:OPERATIONAL_REGION_SCHEME},isVerified:true,verifiedAt,verifiedById:null,verifiedNote:reason,
         autoApprovalReviewReason:null,driverAcceptOpenAt:new Date(verifiedAt.getTime()+delay*1000),
       }});
       await recordTripEvent(tx,changed,{kind:'APPROVED',fromStatus:current.status,toStatus:changed.status,
@@ -90,7 +91,7 @@ export function createTripAutoApprovalProcessor({db=prisma,resolveAddresses=addr
       await queue(tx,'sendNewTripToDrivers',[changed,driverIds]);
       if(dispatch.mode==='EXPAND'&&!expandedImmediately){
         const runAt=new Date(verifiedAt.getTime()+dispatch.expandAfterMinutes*60000);
-        if(runAt<new Date(changed.pickupTime))await queue(tx,'tripAutoApprovalExpand',[{id:changed.id,source:job.source,version:changed.version,verifiedAt:changed.verifiedAt,region:decision.region,dispatch}],runAt);
+        if(runAt<new Date(changed.pickupTime))await queue(tx,'tripAutoApprovalExpand',[{id:changed.id,source:job.source,version:changed.version,verifiedAt:changed.verifiedAt,region:decision.region,initialRegions:regions,dispatch}],runAt);
       }
       await queue(tx,'sendAdminPushNotification',[{title:job.source === 'NEW' ? '✅ Đã tự duyệt chuyến mới' : '🔄 Đã tự duyệt lại chuyến',
         body:`Chuyến #${changed.id.slice(-8).toUpperCase()} đang tìm tài xế ${scopeLabel}.`,
@@ -109,7 +110,13 @@ export function createTripAutoExpansionProcessor({db=prisma,clock=()=>new Date()
       const trip=await tx.trip.findUnique({where:{id:job.id}});
       if(!trip || trip.status!=='PENDING' || !trip.isVerified || trip.driverId || trip.cancelledAt ||
         trip.version!==job.version || new Date(trip.verifiedAt).getTime()!==new Date(job.verifiedAt).getTime() ||
-        new Date(trip.pickupTime)<=clock() || trip.audienceRegions?.length!==1 || trip.audienceRegions[0]!==job.region)return;
+        new Date(trip.pickupTime)<=clock())return;
+      const initialRegions=job.initialRegions || [job.region];
+      const operational=job.dispatch?.regionScheme===OPERATIONAL_REGION_SCHEME;
+      if(trip.audienceRules?.kind!=='AUTO' ||
+        (operational ? trip.audienceRules.regionScheme!==OPERATIONAL_REGION_SCHEME : !!trip.audienceRules.regionScheme) ||
+        !Array.isArray(trip.audienceRegions) || trip.audienceRegions.length!==initialRegions.length ||
+        !initialRegions.every((region,index)=>trip.audienceRegions[index]===region))return;
       const configRow=await tx.tripConfig.findFirst({orderBy:{id:'asc'}});
       if(configRow)await tx.$queryRawUnsafe('SELECT "id" FROM "TripConfig" WHERE "id"=$1 FOR SHARE',configRow.id);
       const config=await tx.tripConfig.findFirst({orderBy:{id:'asc'}});
@@ -118,10 +125,10 @@ export function createTripAutoExpansionProcessor({db=prisma,clock=()=>new Date()
       const drivers=await tx.driverProfile.findMany({where:{status:'VERIFIED'},select:{userId:true,vehicleType:true,vehicleFuelType:true,operatingProvinceCode:true,operatingProvinceConfirmedAt:true}});
       const ids=eligibleDispatchIds(trip,drivers,dispatch,regions);
       const added=ids.filter(id=>!trip.audienceDriverIds.includes(id));
-      if(!added.length)return;
+      if(regions.length===initialRegions.length && regions.every(region=>initialRegions.includes(region)))return;
       const changed=await tx.trip.update({where:{id:trip.id,status:'PENDING',driverId:null,isVerified:true,cancelledAt:null},data:{audienceDriverIds:[...new Set([...trip.audienceDriverIds,...added])],audienceRegions:regions}});
       await recordTripEvent(tx,changed,{kind:'RESENT',fromStatus:trip.status,toStatus:changed.status,actorRole:'SYSTEM',actorName:'Duyệt tự động',reason:'Mở rộng toàn quốc sau thời gian chờ chưa có tài xế nhận.',changes:[{label:'Miền nhận chuyến',before:trip.audienceRegions,after:regions},{label:'Phạm vi tài xế (mã)',before:trip.audienceDriverIds,after:changed.audienceDriverIds}]});
-      await queue(tx,'sendNewTripToDrivers',[changed,added]);
+      if(added.length)await queue(tx,'sendNewTripToDrivers',[changed,added]);
       await queue(tx,'tripAutoApprovalRealtime',[{id:changed.id,verifiedAt:changed.verifiedAt,autoApprovalSource:job.source,expansion:true,recipientIds:added}]);
     });
   };

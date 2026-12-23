@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { driverAudienceRegion, matchesAudienceFilters } from "../shared/audienceFilters.js";
+import { OPERATIONAL_REGION_SCHEME, driverOperationalRegion } from "../shared/operationalRegions.js";
 import { audienceCarType } from "./tripAudiencePolicy.js";
 import { canVehicleServeTrip } from "./tripVehiclePolicy.js";
 
@@ -14,7 +15,7 @@ export function matchesNewDriverTrip(trip, profile) {
     );
   }
   if (rules?.kind === "AUTO") {
-    return trip.audienceRegions.includes(driverAudienceRegion(profile)) &&
+    return trip.audienceRegions.includes(rules.regionScheme === OPERATIONAL_REGION_SCHEME ? driverOperationalRegion(profile) : driverAudienceRegion(profile)) &&
       (rules.seatMode !== "EXACT" || carType === trip.carType);
   }
   return false;

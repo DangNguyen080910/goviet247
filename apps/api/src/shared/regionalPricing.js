@@ -1,4 +1,4 @@
-const labels = { NORTH: 'Miền Bắc', CENTRAL: 'Miền Trung', SOUTH: 'Miền Nam' };
+const labels = { NORTH: 'Miền Bắc', CENTRAL: 'Miền Trung', SOUTH_LINK: 'Nam Trung Bộ kết nối miền Nam', SOUTH: 'Miền Nam' };
 export function regionalRoutePoints(pickup, destinations) {
   return [pickup, ...destinations].map(place => ({ placeId: String(place?.placeId || ''), address: String(place?.fullAddress || '').trim() }));
 }

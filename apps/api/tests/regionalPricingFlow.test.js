@@ -122,4 +122,12 @@ test('regional config uses guarded partial updates and rejects stale or malforme
   assert.equal(res.statusCode, 200);
   assert.deepEqual(writes[0].data, { regionalPricingConfig: regional });
   assert.equal(writes[0].where.updatedAt, current.updatedAt);
+  const four={...regional,SOUTH_LINK:0};
+  const newer=response();
+  await update({body:{regionalPricingConfig:four,expectedUpdatedAt:current.updatedAt.toISOString()}},newer);
+  assert.equal(newer.statusCode,200);
+  current.regionalPricingConfig=four;
+  const older=response();
+  await update({body:{regionalPricingConfig:regional,expectedUpdatedAt:current.updatedAt.toISOString()}},older);
+  assert.equal(older.statusCode,409);assert.equal(writes.length,2);
 });

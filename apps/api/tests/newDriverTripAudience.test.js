@@ -55,3 +55,13 @@ test("a concurrent claim or prior addition suppresses the push; successful addit
   assert.equal(jobs[0].payload[0].totalPrice, 500000);
   assert.deepEqual(jobs[0].payload[1], [driver.userId]);
 });
+
+test("new driver approval uses the persisted operational scheme, legacy approvals remain geographic", () => {
+  const linked = { ...driver, operatingProvinceCode:"68" };
+  const legacy = { ...trip, audienceRegions:["CENTRAL"], audienceRules:{kind:"AUTO",seatMode:"MINIMUM"} };
+  assert.equal(matchesNewDriverTrip(legacy, linked), true);
+  const operational = {...legacy,audienceRules:{...legacy.audienceRules,regionScheme:"OPERATIONAL_V1"}};
+  assert.equal(matchesNewDriverTrip(operational, linked), false);
+  assert.equal(matchesNewDriverTrip({...operational,audienceRegions:["SOUTH_LINK","SOUTH"]}, linked), true);
+  assert.equal(matchesNewDriverTrip({...operational,audienceRegions:["SOUTH_LINK","SOUTH"]}, {...linked,operatingProvinceCode:"46"}), false);
+});

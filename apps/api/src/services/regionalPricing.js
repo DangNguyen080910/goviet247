@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { AUDIENCE_REGIONS } from '../shared/audienceFilters.js';
+import { OPERATIONAL_REGIONS, OPERATIONAL_REGION_KEYS } from '../shared/operationalRegions.js';
 import { PROVINCES } from './driverOperatingProvince.js';
 import { getPlaceDetail } from './mapService.js';
 
@@ -8,8 +9,10 @@ export const REGIONAL_PRICING_DEFAULT = { NORTH: 0, CENTRAL: 0, SOUTH: 0 };
 const regionKeys = Object.keys(REGIONAL_PRICING_DEFAULT);
 const fail = (message, status = 400) => Object.assign(new Error(message), { status, code: 'REGIONAL_PRICING_ERROR' });
 export function validateRegionalPricingConfig(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).length !== 3 || Object.keys(raw).some(key => !regionKeys.includes(key))) return 'Vui lòng nhập đủ ba mức điều chỉnh giá Bắc, Trung, Nam.';
-  for (const key of regionKeys) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 'Cấu hình giá theo vùng không hợp lệ.';
+  const keys = Object.hasOwn(raw, 'SOUTH_LINK') ? OPERATIONAL_REGION_KEYS : regionKeys;
+  if (Object.keys(raw).length !== keys.length || keys.some(key => !Object.hasOwn(raw, key))) return 'Vui lòng nhập đủ mức điều chỉnh giá theo vùng.';
+  for (const key of keys) {
     if (typeof raw[key] !== 'number' || !Number.isFinite(raw[key]) || raw[key] < 0 || raw[key] > 100 || Math.abs(raw[key] * 100 - Math.round(raw[key] * 100)) > 1e-8) return 'Mức điều chỉnh giá miền phải từ 0 đến 100%, tối đa hai số thập phân.';
   }
   return '';
@@ -18,7 +21,7 @@ export function regionalPricingConfig(raw) {
   if (raw == null) return { ...REGIONAL_PRICING_DEFAULT };
   const error = validateRegionalPricingConfig(raw);
   if (error) throw fail(error);
-  return Object.fromEntries(regionKeys.map(key => [key, raw[key]]));
+  return Object.fromEntries((Object.hasOwn(raw, 'SOUTH_LINK') ? OPERATIONAL_REGION_KEYS : regionKeys).map(key => [key, raw[key]]));
 }
 
 const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -60,8 +63,11 @@ async function trustedPlace(placeId) {
 
 export async function buildRegionalSurcharge(input, rawConfig, baseAmount, resolvePlace = trustedPlace) {
   const config = regionalPricingConfig(rawConfig);
+  // Existing three-region configs keep their exact pricing and quote signatures until an admin explicitly saves the four-region configuration.
+  const operational = Object.hasOwn(config, 'SOUTH_LINK');
+  const version = operational ? 2 : 1;
   // Zero defaults keep older clients working until an admin explicitly enables this feature.
-  if (!regionKeys.some(key => config[key] > 0)) return { version: 1, config, regions: [], provinces: [], appliedRegion: null, percent: 0, baseAmount, amount: 0 };
+  if (!Object.values(config).some(value => value > 0)) return { version, config, regions: [], provinces: [], appliedRegion: null, percent: 0, baseAmount, amount: 0 };
   const points = input.routePricingPoints;
   if (!Array.isArray(points) || points.length < 2 || points.length > 21) throw fail('Vui lòng cập nhật ứng dụng và chọn lại điểm đón, các điểm đến để tính giá.');
   if (points.some(point => !point || typeof point.placeId !== 'string' || !point.placeId.trim() || point.placeId.length > 1000 || typeof point.address !== 'string' || !point.address.trim() || point.address.length > 1000)) throw fail('Vui lòng chọn đầy đủ địa điểm từ gợi ý bản đồ.');
@@ -89,10 +95,10 @@ export async function buildRegionalSurcharge(input, rawConfig, baseAmount, resol
     if (!codes.includes(code)) codes.push(code);
   }
   const provinces = PROVINCES.filter(province => codes.includes(province.code));
-  const regions = AUDIENCE_REGIONS.filter(region => region.provinceCodes.some(code => codes.includes(code))).map(region => region.value);
+  const regions = (operational ? OPERATIONAL_REGIONS : AUDIENCE_REGIONS).filter(region => region.provinceCodes.some(code => codes.includes(code))).map(region => region.value);
   const appliedRegion = regions.reduce((best, region) => best === null || config[region] > config[best] ? region : best, null);
   const percent = appliedRegion ? config[appliedRegion] : 0;
-  return { version: 1, config, regions, provinces, appliedRegion, percent, baseAmount, amount: Math.round(baseAmount * percent / 100) };
+  return { version, config, regions, provinces, appliedRegion, percent, baseAmount, amount: Math.round(baseAmount * percent / 100) };
 }
 
 export const regionalPricingSignature = snapshot => createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');

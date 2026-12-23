@@ -72,6 +72,9 @@ export async function updateTripConfig(req, res) {
       const error = validateRegionalPricingConfig(body.regionalPricingConfig);
       if (error) return res.status(400).json({ success: false, message: error });
       if (typeof body.expectedUpdatedAt !== 'string' || body.expectedUpdatedAt !== current.updatedAt.toISOString()) return res.status(409).json({ success: false, message: 'Cấu hình đã thay đổi. Vui lòng tải lại trước khi lưu giá miền.' });
+      if (Object.hasOwn(current.regionalPricingConfig || {}, 'SOUTH_LINK') && !Object.hasOwn(body.regionalPricingConfig, 'SOUTH_LINK')) {
+        return res.status(409).json({ success: false, message: 'Cần Admin Web mới để lưu đủ bốn vùng giá; chưa thay đổi cấu hình.' });
+      }
       updateData.regionalPricingConfig = body.regionalPricingConfig;
     }
     if (body.destinationServiceConfig !== undefined) {

@@ -1,7 +1,7 @@
 import {createBookingQuoteService} from '../src/services/bookingQuotes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {addressSpecificity,assessAutoApproval,approvalRegion} from '../src/services/tripAutoApprovalPolicy.js';
+import {addressSpecificity,assessAutoApproval,approvalRegion,autoDispatchConfig,dispatchRegions,eligibleDispatchIds} from '../src/services/tripAutoApprovalPolicy.js';
 import {createTripAutoApprovalProcessor,createTripAutoExpansionProcessor,enqueueTripAutoApproval,publishTripAutoApproval} from '../src/services/tripAutoApproval.js';
 import {createTripAutoApprovalConfigController} from '../src/controllers/tripAutoApprovalConfigController.js';
 import {provinceCodeForPricing} from '../src/services/regionalPricing.js';
@@ -170,7 +170,7 @@ test('chosen nationwide preset includes unconfirmed and other regions, retains c
  const f=fixture({flags:{autoApprovalDispatchConfig:nationwide},trip:{carType:'CAR_7',fuelPreference:'ELECTRIC'}});
  assert.equal((await f.processor(f.job)).approved,true);
  assert.deepEqual(f.trip.audienceDriverIds,['south-16','north','unconfirmed','blocked']);
- assert.deepEqual(f.trip.audienceRegions,['NORTH','CENTRAL','SOUTH','UNCONFIRMED']);
+ assert.deepEqual(f.trip.audienceRegions,['NORTH','CENTRAL','SOUTH_LINK','SOUTH','UNCONFIRMED']);
  assert.equal(f.jobs.some(j=>j.kind==='tripAutoApprovalExpand'),false);
 });
 test('custom and exact seats restrict recipients; fallback nationally only when no eligible initial driver',async()=>{
@@ -203,7 +203,7 @@ test('dispatch configuration PATCH validates policy and supports optimistic conc
  let config={id:1,updatedAt:now,autoApproveNewTrips:true,autoApproveRequeuedTrips:true};
  const controller=createTripAutoApprovalConfigController({tripConfig:{findFirst:async()=>config,update:async({data})=>{config={...config,...data,updatedAt:new Date(+config.updatedAt+1)};return config;}}});
  const bad=res();await controller.patch({body:{dispatchConfig:{...nationwide,filterFuel:false},expectedUpdatedAt:now.toISOString()}},bad);assert.equal(bad.statusCode,400);
- const good=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},good);assert.equal(good.statusCode,200);assert.deepEqual(good.body.item.dispatchConfig,nationwide);
+ const good=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},good);assert.equal(good.statusCode,200);assert.deepEqual(good.body.item.dispatchConfig,{...nationwide,regionScheme:'OPERATIONAL_V1',regions:['NORTH','CENTRAL','SOUTH_LINK','SOUTH']});
  const stale=res();await controller.patch({body:{dispatchConfig:nationwide,expectedUpdatedAt:now.toISOString()}},stale);assert.equal(stale.statusCode,409);
 });
 
@@ -224,4 +224,55 @@ test('dispatch config saves a PostgreSQL microsecond revision and rejects concur
  assert.ok(+config.updatedAt>+now);
  const next=res();await controller.patch({body:{expectedUpdatedAt:config.updatedAt.toISOString(),dispatchConfig:{...nationwide,mode:'ALL'}}},next);
  assert.equal(next.statusCode,200);assert.equal(config.autoApprovalDispatchConfig.mode,'ALL');
+});
+
+test('operational regions preserve custom legacy Central scope but allow separate linked areas',()=>{
+ const legacy=autoDispatchConfig({autoApprovalDispatchConfig:{...nationwide,mode:'CUSTOM',regions:['CENTRAL']}});
+ assert.deepEqual(legacy.regions,['CENTRAL','SOUTH_LINK']);
+ const chosen=autoDispatchConfig({autoApprovalDispatchConfig:{...legacy,regions:['CENTRAL']}});
+ assert.deepEqual(dispatchRegions(chosen,'SOUTH_LINK'),['CENTRAL','UNCONFIRMED']);
+ const regional=autoDispatchConfig(null);
+ for(const [pickup,route,expected] of [
+  ['SOUTH',['SOUTH','SOUTH_LINK'],['SOUTH_LINK','SOUTH']],
+  ['SOUTH_LINK',['SOUTH_LINK','SOUTH'],['SOUTH_LINK','SOUTH']],
+  ['SOUTH',['SOUTH','CENTRAL'],['SOUTH']],
+  ['CENTRAL',['CENTRAL','SOUTH_LINK'],['CENTRAL']],
+  ['SOUTH_LINK',['SOUTH_LINK'],['SOUTH_LINK']],
+  ['NORTH',['NORTH','SOUTH_LINK','SOUTH'],['NORTH']],
+ ]) assert.deepEqual(dispatchRegions(regional,pickup,false,route),expected);
+});
+
+test('linked routes use two operational zones before expansion, while retaining vehicle filters and hidden-driver rules',async()=>{
+ const linked='123 Trần Phú, Lâm Đồng';
+ for(const reverse of [false,true]){
+  const a=reverse?linked:pickup,b=reverse?pickup:linked;
+  const f=fixture({trip:{pickupAddress:a,dropoffAddress:b,stops:[{seq:1,address:b}],carType:'CAR_7',fuelPreference:'ELECTRIC',hiddenDriverIds:['hidden']},
+    flags:{autoApprovalDispatchConfig:{...nationwide,mode:'EXPAND'}},
+    resolve:async()=>[proof(a,reverse?'68':'79'),proof(b,reverse?'79':'68')]});
+  const profile={...f.profiles[2],vehicleType:'CAR_7'};
+  f.profiles.push({...profile,userId:'dalat',operatingProvinceCode:'68'},{...profile,userId:'nhatrang',operatingProvinceCode:'56'},
+    {...profile,userId:'hue',operatingProvinceCode:'46'},{...profile,userId:'hidden',operatingProvinceCode:'68'},
+    {...profile,userId:'wrong-fuel',operatingProvinceCode:'56',vehicleFuelType:'GASOLINE'});
+  assert.equal((await f.processor(f.job)).approved,true);
+  assert.deepEqual(f.trip.audienceRegions,['SOUTH_LINK','SOUTH']);
+  assert.equal(f.trip.audienceRules.regionScheme,'OPERATIONAL_V1');
+  assert.deepEqual(f.trip.audienceDriverIds,['south-16','blocked','dalat','nhatrang']);
+  const job=f.jobs.find(j=>j.kind==='tripAutoApprovalExpand').payload[0];
+  await f.expand(job);await f.expand(job);
+  assert.deepEqual(f.trip.audienceRegions,['NORTH','CENTRAL','SOUTH_LINK','SOUTH','UNCONFIRMED']);
+  assert.deepEqual(f.jobs.filter(j=>j.kind==='sendNewTripToDrivers')[1].payload[1],['north','unconfirmed','hue']);
+  assert.equal(f.jobs.filter(j=>j.kind==='sendNewTripToDrivers').length,2);
+ }
+});
+
+test('legacy expansion job retains original geographic scope',async()=>{
+ const f=fixture({flags:{autoApprovalDispatchConfig:{...nationwide,mode:'EXPAND'}}});
+ await f.processor(f.job);
+ const job=f.jobs.find(j=>j.kind==='tripAutoApprovalExpand').payload[0];
+ delete job.initialRegions;
+ delete job.dispatch.regionScheme;
+ job.dispatch.regions=['NORTH','CENTRAL','SOUTH'];
+ f.mutate(t=>{delete t.audienceRules.regionScheme;});
+ await f.expand(job);
+ assert.deepEqual(f.trip.audienceRegions,['NORTH','CENTRAL','SOUTH','UNCONFIRMED']);
 });

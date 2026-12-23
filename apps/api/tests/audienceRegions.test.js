@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AUDIENCE_REGIONS, driverAudienceRegion, parseAudienceRegions, matchesAudienceFilters, audienceFilterIds } from '../src/shared/audienceFilters.js';
+import {OPERATIONAL_REGIONS, operationalRegionForProvince} from '../src/shared/operationalRegions.js';
 import * as policy from '../src/services/tripAudiencePolicy.js';
 const confirmed='2026-11-19T00:00:00Z';
 const drivers=[
@@ -69,4 +70,15 @@ test('region audience can include over 100 drivers without becoming a public bro
   const verify=new Function(...Object.keys(deps),source+';return adminVerifyTrip;')(...Object.values(deps));
   const res=response();await verify({params:{id:'trip'},body:{audienceMode:'AUDIENCE_FILTER',regions:['NORTH'],driverIds:ids},admin:{id:1},app:{get:()=>null}},res);
   assert.equal(res.statusCode,200);assert.deepEqual(written.audienceDriverIds,ids);assert.deepEqual(written.audienceRegions,['NORTH']);
+});
+
+test('four operational regions partition exactly the same 34 provinces without changing geography',()=>{
+  const codes=OPERATIONAL_REGIONS.flatMap(r=>r.provinceCodes);
+  assert.equal(codes.length,34);assert.equal(new Set(codes).size,34);
+  assert.deepEqual([...codes].sort(),AUDIENCE_REGIONS.flatMap(r=>r.provinceCodes).sort());
+  assert.deepEqual(OPERATIONAL_REGIONS.filter(r=>r.provinceCodes.length).map(r=>r.provinceCodes.length),[15,9,2,8]);
+  for(const code of ['56','68']){
+    assert.equal(operationalRegionForProvince(code),'SOUTH_LINK');
+    assert.equal(driverAudienceRegion({operatingProvinceCode:code,operatingProvinceConfirmedAt:confirmed}),'CENTRAL');
+  }
 });

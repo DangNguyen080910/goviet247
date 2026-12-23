@@ -51,3 +51,10 @@ test('available-trips API returns the label without exposing recipient IDs and k
   assert.deepEqual(res.body.items.map(t=>t.audienceLabel),['Miền Trung · Miền Nam','Toàn quốc','Tài xế chỉ định','Toàn quốc']);
   for(const item of res.body.items){assert.equal(item.audienceDriverIds,undefined);assert.equal(item.audienceRegions,undefined);}
 });
+
+test('operational labels distinguish the linked region without relabeling older geographic trips', () => {
+  const scope = {kind:'AUTO',regionScheme:'OPERATIONAL_V1'};
+  assert.equal(tripAudienceLabel({audienceRules:scope,audienceRegions:['SOUTH_LINK','SOUTH'],audienceDriverIds:['d']}),'Nam Trung Bộ kết nối miền Nam · Miền Nam');
+  assert.equal(tripAudienceLabel({audienceRules:scope,audienceRegions:['NORTH','CENTRAL','SOUTH_LINK','SOUTH'],audienceDriverIds:['d']}),'Toàn quốc');
+  assert.equal(tripAudienceLabel({audienceRules:{kind:'AUTO'},audienceRegions:['CENTRAL'],audienceDriverIds:['d']}),'Miền Trung');
+});

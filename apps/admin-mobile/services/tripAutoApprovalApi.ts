@@ -1,5 +1,5 @@
 import {adminRequest} from './adminRequest';
-export type DispatchConfig={mode:"LOCAL"|"ALL"|"EXPAND"|"CUSTOM";expandAfterMinutes:number;regions:string[];seatMode:"MINIMUM"|"EXACT";filterFuel:true;fallbackAll:boolean;includeUnconfirmed:boolean};
+export type DispatchConfig={mode:"LOCAL"|"ALL"|"EXPAND"|"CUSTOM";expandAfterMinutes:number;regions:string[];regionScheme?:"OPERATIONAL_V1";seatMode:"MINIMUM"|"EXACT";filterFuel:true;fallbackAll:boolean;includeUnconfirmed:boolean};
 export type AutoApprovalConfig = {autoApproveNewTrips:boolean;autoApproveRequeuedTrips:boolean;updatedAt:string;dispatchConfig:DispatchConfig};
 export type AutoApprovalField = 'autoApproveNewTrips' | 'autoApproveRequeuedTrips';
 const endpoint='/api/admin/trip-config/auto-approval';

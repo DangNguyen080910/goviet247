@@ -1,6 +1,7 @@
 import {canVehicleServeTrip} from './tripVehiclePolicy.js';
 import {audienceCarType} from './tripAudiencePolicy.js';
 import {AUDIENCE_REGIONS,driverAudienceRegion} from '../shared/audienceFilters.js';
+import {OPERATIONAL_REGION_SCHEME, OPERATIONAL_REGION_KEYS, operationalRegionForProvince, driverOperationalRegion} from '../shared/operationalRegions.js';
 
 export const AUTO_APPROVAL_FIELDS = ['autoApproveNewTrips', 'autoApproveRequeuedTrips'];
 export const autoApprovalField = source => source === 'NEW' ? AUTO_APPROVAL_FIELDS[0] : source === 'REQUEUE' ? AUTO_APPROVAL_FIELDS[1] : null;
@@ -45,34 +46,44 @@ export function assessAutoApproval(trip, evidence, now = new Date()) {
     const result = addressSpecificity(point.address, evidence[index]);
     if (!result.ok) return {ok:false,reason:`${point.label}: ${result.reason}`};
   }
-  const region = approvalRegion(evidence[0].provinceCode);
-  return {ok:true,region:region.value,provinceCode:evidence[0].provinceCode};
+  const region = operationalRegionForProvince(evidence[0].provinceCode);
+  const routeRegions = [...new Set(evidence.map(point => operationalRegionForProvince(point.provinceCode)))];
+  return {ok:true,region,routeRegions,provinceCode:evidence[0].provinceCode};
 }
 
 export const AUTO_DISPATCH_MODES=['LOCAL','ALL','EXPAND','CUSTOM'];
-export const AUTO_DISPATCH_REGIONS=['NORTH','CENTRAL','SOUTH'];
-export const DEFAULT_AUTO_DISPATCH={mode:'LOCAL',expandAfterMinutes:10,regions:AUTO_DISPATCH_REGIONS,seatMode:'MINIMUM',filterFuel:true,fallbackAll:false,includeUnconfirmed:false};
+const LEGACY_DISPATCH_REGIONS=['NORTH','CENTRAL','SOUTH'];
+export const AUTO_DISPATCH_REGIONS=OPERATIONAL_REGION_KEYS;
+export const DEFAULT_AUTO_DISPATCH={mode:'LOCAL',expandAfterMinutes:10,regions:AUTO_DISPATCH_REGIONS,regionScheme:OPERATIONAL_REGION_SCHEME,seatMode:'MINIMUM',filterFuel:true,fallbackAll:false,includeUnconfirmed:false};
 export function validateAutoDispatch(value) {
   if(!value || typeof value!=='object' || Array.isArray(value) ||
     Object.keys(value).some(key=>!(key in DEFAULT_AUTO_DISPATCH)) ||
     !AUTO_DISPATCH_MODES.includes(value.mode) ||
     !Number.isInteger(value.expandAfterMinutes) || value.expandAfterMinutes<1 || value.expandAfterMinutes>120 ||
-    !Array.isArray(value.regions) || !value.regions.length || value.regions.length>3 ||
-    value.regions.some(region=>!AUTO_DISPATCH_REGIONS.includes(region)) ||
+    !Array.isArray(value.regions) || !value.regions.length || value.regions.length>AUTO_DISPATCH_REGIONS.length ||
+    (value.regionScheme !== undefined && value.regionScheme !== OPERATIONAL_REGION_SCHEME) ||
+    value.regions.some(region=>!(value.regionScheme === OPERATIONAL_REGION_SCHEME ? AUTO_DISPATCH_REGIONS : LEGACY_DISPATCH_REGIONS).includes(region)) ||
     !['MINIMUM','EXACT'].includes(value.seatMode) || value.filterFuel!==true ||
     typeof value.fallbackAll!=='boolean' || typeof value.includeUnconfirmed!=='boolean') throw new Error('Cấu hình phạm vi tự duyệt không hợp lệ. Nhiên liệu phải theo yêu cầu khách.');
-  return {...value,regions:[...new Set(value.regions)]};
+  // Legacy CENTRAL meant all of geographic Central, including the two linked provinces.
+  const selected = new Set(value.regions);
+  if (value.regionScheme === undefined && selected.has('CENTRAL')) selected.add('SOUTH_LINK');
+  return {...value,regionScheme:OPERATIONAL_REGION_SCHEME,regions:AUTO_DISPATCH_REGIONS.filter(region=>selected.has(region))};
 }
 export function autoDispatchConfig(config) {
   if(config?.autoApprovalDispatchConfig==null)return {...DEFAULT_AUTO_DISPATCH};
   return validateAutoDispatch(config.autoApprovalDispatchConfig);
 }
-export function dispatchRegions(config,pickupRegion,nationwide=false) {
-  if(nationwide || config.mode==='ALL')return [...AUTO_DISPATCH_REGIONS,...(config.includeUnconfirmed?['UNCONFIRMED']:[])];
+export function dispatchRegions(config,pickupRegion,nationwide=false,routeRegions=[pickupRegion]) {
+  const operational=config.regionScheme===OPERATIONAL_REGION_SCHEME;
+  const all=operational?AUTO_DISPATCH_REGIONS:LEGACY_DISPATCH_REGIONS;
+  if(nationwide || config.mode==='ALL')return [...all,...(config.includeUnconfirmed?['UNCONFIRMED']:[])];
   if(config.mode==='CUSTOM')return [...config.regions,...(config.includeUnconfirmed?['UNCONFIRMED']:[])];
+  // Only a booked route connecting South and the linked provinces expands the initial pool.
+  if(operational && ['SOUTH','SOUTH_LINK'].includes(pickupRegion) && routeRegions.includes('SOUTH') && routeRegions.includes('SOUTH_LINK')) return ['SOUTH_LINK','SOUTH'];
   return [pickupRegion];
 }
 export function eligibleDispatchIds(trip,profiles,config,regions) {
-  return [...new Set(profiles.filter(driver=>!trip.hiddenDriverIds?.includes(driver.userId) && regions.includes(driverAudienceRegion(driver)) &&
+  return [...new Set(profiles.filter(driver=>!trip.hiddenDriverIds?.includes(driver.userId) && regions.includes(config.regionScheme===OPERATIONAL_REGION_SCHEME?driverOperationalRegion(driver):driverAudienceRegion(driver)) &&
     canVehicleServeTrip(trip,driver) && (config.seatMode!=='EXACT' || audienceCarType(driver.vehicleType)===trip.carType)).map(driver=>driver.userId))];
 }

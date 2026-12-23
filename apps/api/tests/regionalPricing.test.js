@@ -127,3 +127,28 @@ test('client route builder retains all booked points; display uses saved amounts
   assert.equal(regionalPricingLine({ appliedRegion: 'NORTH', percent: 10, amount: 100000 }), 'Đã gồm điều chỉnh giá Miền Bắc 10%: 100.000 đ');
   for (const value of [null, {}, { appliedRegion: 'SOUTH', percent: 0, amount: 0 }]) assert.equal(regionalPricingLine(value), null);
 });
+
+test('four-zone pricing separates Lâm Đồng and Khánh Hòa, including legacy provider province names', async()=>{
+ const newConfig={NORTH:10,CENTRAL:15,SOUTH_LINK:0,SOUTH:0};
+ assert.equal(validateRegionalPricingConfig(newConfig),'');
+ assert.ok(validateRegionalPricingConfig({...newConfig,SOUTH_LINK:-1}));
+ assert.ok(validateRegionalPricingConfig({...newConfig,SOUTH_LINK:101}));
+ const linkedPlaces=['Lâm Đồng','Khánh Hòa','Bình Thuận','Ninh Thuận'];
+ for(const name of linkedPlaces){
+  const dest={placeId:'provider-'+name,address:'123 Đường A, '+name};
+  const resolve=async id=>id===south.placeId?places[id]:{fullAddress:dest.address,province:name};
+  for(const points of [[south,dest],[dest,south]]){
+   const legacy=await buildRegionalSurcharge(route(...points),{...config,CENTRAL:15},1000000,resolve);
+   assert.equal(legacy.version,1);assert.equal(legacy.percent,15);
+   const next=await buildRegionalSurcharge(route(...points),newConfig,1000000,resolve);
+   assert.equal(next.version,2);assert.equal(next.percent,0);
+   const adjusted=await buildRegionalSurcharge(route(...points),{...newConfig,SOUTH_LINK:7},1000000,resolve);
+   assert.equal(adjusted.appliedRegion,'SOUTH_LINK');assert.equal(adjusted.amount,70000);
+   assert.match(regionalPricingLine(adjusted),/Nam Trung Bộ kết nối miền Nam/);
+  }
+ }
+ const centralTrip=await buildRegionalSurcharge(route(south,central),newConfig,1000000);
+ assert.equal(centralTrip.percent,15);
+ const mixed=await buildRegionalSurcharge(route(south,central,point('lam-dong')),newConfig,1000000);
+ assert.equal(mixed.percent,15);
+});
