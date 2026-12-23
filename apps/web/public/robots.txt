@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://goviet247.com/sitemap.xml
+Sitemap: https://goviet247.com/sitemap-editorial.xml
