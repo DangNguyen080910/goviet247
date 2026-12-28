@@ -12,6 +12,271 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-di-phuoc-hai": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Phước Hải | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng TP.HCM đi biển Phước Hải, đón tận nơi đến bờ kè, làng chài hoặc resort. Xem giá trước, chọn một chiều hay khứ hồi.",
+    "h1": "Thuê xe riêng TP.HCM đi Phước Hải",
+    "intro": [
+      "Phước Hải phù hợp với một kỳ nghỉ biển ngắn, thưởng thức hải sản và dạo quanh làng chài. Hãy chọn đúng vị trí bờ kè, nhà hàng hoặc resort vì các điểm đón trả dọc bờ biển có thể cách nhau.",
+      "Gia đình có trẻ nhỏ, người lớn tuổi hoặc nhóm mang hành lý đi biển có thể chọn xe riêng 5, 7 hoặc 16 chỗ tùy số người và đồ mang theo."
+    ],
+    "trip": {
+      "heading": "Chọn lịch đi biển Phước Hải phù hợp với nhóm của bạn",
+      "paragraphs": [
+        "Nếu đi trong ngày, nên thống nhất giờ đón về sau khi tắm biển, ăn hải sản và thay đồ. Nếu nghỉ qua đêm, nhập ngày về và vị trí sảnh nơi lưu trú.",
+        "Muốn ghé Long Hải hoặc Hồ Tràm trên cùng hành trình, hãy nhập các điểm dừng theo thứ tự. Báo giá đi thẳng không tự bao gồm các điểm ghé phát sinh."
+      ],
+      "items": [
+        "Chọn vị trí ô tô có thể đón gần bờ kè hoặc nhà hàng.",
+        "Dành thêm thời gian nếu đi cuối tuần, ngày lễ hoặc mang nhiều hành lý."
+      ]
+    },
+    "price": "Giá phụ thuộc điểm đón trả thực tế, loại xe, thời gian và các điểm ghé. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ hẹn ở TP.HCM.",
+      "Trả tại bờ kè Phước Hải, khu vực làng chài, nhà hàng hải sản hoặc sảnh resort."
+    ],
+    "useCases": [
+      "Du lịch biển cuối tuần, nghỉ dưỡng gia đình, nhóm bạn đi ăn hải sản."
+    ],
+    "faqs": [
+      {
+        "question": "Có thể đặt xe đi Phước Hải rồi ghé Long Hải không?",
+        "answer": "Có thể thêm điểm ghé vào hành trình trước khi xem giá để thống nhất lộ trình."
+      },
+      {
+        "question": "Đi Phước Hải trong ngày nên đặt một chiều hay khứ hồi?",
+        "answer": "Nếu đã biết giờ quay lại, chọn khứ hồi. Nếu chưa chốt lịch, có thể xem giá từng chiều riêng."
+      },
+      {
+        "question": "Xe có đón ở resort khi về không?",
+        "answer": "Chọn đúng sảnh hoặc cổng resort mà ô tô có thể vào, kèm giờ đón."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-long-hai",
+        "label": "Xe TP.HCM đi Long Hải"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-ho-tram",
+        "label": "Xe TP.HCM đi Hồ Tràm"
+      }
+    ],
+    "cta": "Chọn điểm đón, địa chỉ tại Phước Hải và lịch đi để xem giá xe riêng."
+  }),
+  "thue-xe-di-hai-dang-ke-ga": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Hải đăng Kê Gà | Xe riêng",
+    "description": "Xe riêng TP.HCM đi Kê Gà, đưa đón tại resort hoặc điểm tập trung ven biển. Xem giá xe trước khi đặt, phù hợp nghỉ dưỡng và tham quan.",
+    "h1": "Thuê xe riêng TP.HCM đi Hải đăng Kê Gà",
+    "intro": [
+      "Hải đăng Kê Gà nằm trên đảo nhỏ ngoài bờ, nổi bật giữa cảnh biển và các bãi đá. Chuyến ô tô chỉ đưa khách tới điểm tiếp cận trên đất liền; việc ra đảo cần phương tiện đường thủy và phụ thuộc điều kiện thực tế.",
+      "Nếu đi nghỉ dưỡng ở khu Kê Gà, hãy chọn đúng tên resort trên xác nhận đặt phòng để tài xế đưa tới sảnh thay vì chỉ ghim vị trí ngọn hải đăng."
+    ],
+    "trip": {
+      "heading": "Lên lịch tham quan Kê Gà và nghỉ dưỡng ven biển",
+      "paragraphs": [
+        "Trước ngày đi, hỏi đơn vị tham quan về khả năng ra đảo, thời tiết, giờ hoạt động và nơi tập trung. Khi không thể ra đảo, bạn vẫn có thể sắp xếp thời gian ngắm cảnh ven bờ.",
+        "Nếu ở resort hoặc muốn kết hợp Phan Thiết, La Gi, hãy xác định các điểm ghé và giờ nhận phòng trước khi xem giá."
+      ],
+      "items": [
+        "Không chọn ghim trên đảo làm điểm trả của ô tô.",
+        "Vé, xuồng và dịch vụ tham quan được xác nhận riêng với bên cung cấp."
+      ]
+    },
+    "price": "Giá xe tùy địa chỉ resort hoặc điểm hẹn, loại xe, lịch đi và lộ trình đã chọn. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tận nơi ở TP.HCM.",
+      "Trả tại địa chỉ resort, điểm hẹn ven biển hoặc vị trí tập trung trên đất liền gần Kê Gà."
+    ],
+    "useCases": [
+      "Chụp ảnh phong cảnh, nghỉ biển, kỳ nghỉ cuối tuần và hành trình gia đình."
+    ],
+    "faqs": [
+      {
+        "question": "Xe có đưa thẳng ra đảo hải đăng không?",
+        "answer": "Không. Xe đưa khách đến nơi có đường ô tô; tuyến ra đảo phải xác nhận riêng với đơn vị đường thủy."
+      },
+      {
+        "question": "Giá xe có bao gồm vé tham quan hoặc xuồng không?",
+        "answer": "Báo giá là chi phí hành trình xe đã chọn; các dịch vụ trên biển cần xác nhận và thanh toán riêng."
+      },
+      {
+        "question": "Có ghé Phan Thiết trên đường về được không?",
+        "answer": "Nhập điểm ghé và lịch về để xem báo giá phù hợp với hành trình thực tế."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-phan-thiet",
+        "label": "Xe TP.HCM đi Phan Thiết"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-la-gi",
+        "label": "Xe TP.HCM đi La Gi"
+      }
+    ],
+    "cta": "Nhập địa chỉ đón trả tại Kê Gà trên đất liền và thời gian đi để nhận báo giá."
+  }),
+  "thue-xe-tphcm-di-vinh-vinh-hy": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Vĩnh Hy | Xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng từ TP.HCM đi vịnh Vĩnh Hy, đón tận nơi đến homestay, resort hoặc bến tàu. Xem giá trước khi chọn lịch đi và về.",
+    "h1": "Thuê xe riêng TP.HCM đi Vịnh Vĩnh Hy",
+    "intro": [
+      "Vịnh Vĩnh Hy là lựa chọn cho chuyến nghỉ biển dài ngày, ngắm cảnh vịnh và trải nghiệm đường ven biển. Với hành trình từ TP.HCM, hãy chọn đúng homestay, resort hoặc bến tàu trên đất liền.",
+      "Nhóm gia đình và bạn bè đi nhiều ngày nên tính cả vali, đồ đi biển và thời gian dừng nghỉ khi chọn loại xe."
+    ],
+    "trip": {
+      "heading": "Đi Vĩnh Hy nhiều ngày: chốt địa chỉ, ngày về và điểm ghé",
+      "paragraphs": [
+        "Nếu có lịch tàu tham quan vịnh, hãy hỏi đơn vị tổ chức về giờ tập trung và tình hình thời tiết, rồi sắp xếp giờ xe tới trước đó.",
+        "Muốn ghé Phan Rang hoặc Cam Ranh, nhập các điểm theo thứ tự mong muốn. Dự phòng thời gian nghỉ dọc đường và tránh xếp quá sát giờ check-in hay chuyến bay."
+      ],
+      "items": [
+        "Chọn ghim cụ thể ở nơi ô tô đến được, không chọn vị trí giữa vịnh.",
+        "Xác nhận riêng vé tàu, trải nghiệm biển và lịch tham quan."
+      ]
+    },
+    "price": "Giá chuyến đường dài được tính theo địa chỉ đón trả, loại xe, chiều đi và điểm ghé đã khai báo. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn tại TP.HCM.",
+      "Trả tại homestay, resort hoặc điểm tập trung ở Vĩnh Hy."
+    ],
+    "useCases": [
+      "Du lịch biển dài ngày, nghỉ dưỡng, chụp ảnh cảnh vịnh và đi cùng gia đình."
+    ],
+    "faqs": [
+      {
+        "question": "Có thể đặt xe từ Sài Gòn đi Vĩnh Hy rồi đón về sau 2–3 ngày không?",
+        "answer": "Có thể chọn ngày giờ chiều về khi xem giá; xác nhận địa chỉ đón lại tại Vĩnh Hy."
+      },
+      {
+        "question": "Có thể ghé Phan Rang trên đường đi không?",
+        "answer": "Hãy thêm điểm ghé trước khi xem báo giá, thay vì chỉ nhập điểm đến cuối."
+      },
+      {
+        "question": "Giá xe gồm vé tàu tham quan vịnh không?",
+        "answer": "Không mặc định. Vé tàu và dịch vụ biển cần mua hoặc xác nhận riêng với nhà cung cấp."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tp-hcm-di-phan-rang-thap-cham",
+        "label": "Xe TP.HCM đi Phan Rang – Tháp Chàm"
+      },
+      {
+        "path": "/sai-gon-di-cam-ranh",
+        "label": "Xe Sài Gòn đi Cam Ranh"
+      }
+    ],
+    "cta": "Chọn địa chỉ ở Vĩnh Hy và lịch đi về để xem giá trước khi đặt xe."
+  }),
+  "thue-xe-di-cho-noi-cai-be": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Cái Bè | Du lịch sông nước",
+    "description": "Xe riêng TP.HCM đi Cái Bè, tham quan sông nước, miệt vườn và khu vực chợ nổi xưa. Đón tận nơi, xem giá trước khi đặt xe.",
+    "h1": "Thuê xe riêng TP.HCM đi Cái Bè – tham quan sông nước",
+    "intro": [
+      "Cái Bè từng nổi tiếng với cảnh ghe thuyền mua bán trên sông. Hoạt động chợ nổi truyền thống đã suy giảm mạnh; không nên kỳ vọng một phiên chợ đông đúc như ảnh tư liệu trước đây.",
+      "Bạn vẫn có thể lên lịch ghé nhà cổ, vườn trái cây hoặc đi thuyền tham quan nếu đã xác nhận dịch vụ tại địa phương. Chọn điểm hẹn trên bờ để xe đưa đón thuận tiện."
+    ],
+    "trip": {
+      "heading": "Gợi ý lịch tham quan Cái Bè trong ngày",
+      "paragraphs": [
+        "Hỏi trước nơi tham quan về giờ mở cửa, điểm hẹn và khả năng phục vụ theo mùa. Nếu đặt tour thuyền, chọn đúng bến tập trung thay vì ghim giữa sông.",
+        "Nếu muốn đi thêm Mỹ Tho hoặc Vĩnh Long, nhập thứ tự điểm ghé và giờ quay về để xem giá theo toàn hành trình."
+      ],
+      "items": [
+        "Không mặc định còn phiên chợ nổi buôn bán thường xuyên.",
+        "Xe đường bộ và vé thuyền, miệt vườn là các dịch vụ riêng."
+      ]
+    },
+    "price": "Báo giá xe dựa trên lộ trình đường bộ, số chỗ và thời gian đi; không mặc định bao gồm dịch vụ du lịch. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả tại khu vực Cái Bè, bến thuyền, nhà cổ hoặc điểm tham quan mà ô tô đến được."
+    ],
+    "useCases": [
+      "Tham quan văn hóa miền Tây, đi miệt vườn, chuyến đi gia đình trong ngày."
+    ],
+    "faqs": [
+      {
+        "question": "Chợ nổi Cái Bè hiện còn hoạt động như trước không?",
+        "answer": "Hoạt động mua bán trên sông đã suy giảm rất mạnh. Hãy xác nhận tour sông nước hoặc hoạt động địa phương trước khi đi; không nên đặt chuyến chỉ vì kỳ vọng chợ đông như xưa."
+      },
+      {
+        "question": "Có thể đi thuyền khi đến Cái Bè không?",
+        "answer": "Tùy dịch vụ và lịch thực tế của nhà tổ chức. Xe đưa tới điểm hẹn trên đất liền, vé thuyền xác nhận riêng."
+      },
+      {
+        "question": "Có thể kết hợp Cái Bè với Mỹ Tho trong ngày không?",
+        "answer": "Có thể thêm điểm ghé và dự phòng thời gian tham quan; xem giá theo hành trình đã nhập."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tu-tphcm-di-my-tho-tien-giang",
+        "label": "Xe TP.HCM đi Mỹ Tho"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-thanh-pho-vinh-long",
+        "label": "Xe TP.HCM đi Vĩnh Long"
+      }
+    ],
+    "cta": "Nhập địa chỉ tại Cái Bè, điểm ghé và lịch đi để xem giá xe riêng."
+  }),
+  "sai-gon-di-duc-trong": routeEditorial({
+    "title": "Thuê xe Sài Gòn đi Đức Trọng | Xe riêng tận nơi",
+    "description": "Đặt xe riêng Sài Gòn đi Đức Trọng, Lâm Đồng, Liên Nghĩa hoặc khu vực sân bay Liên Khương. Xem giá xe trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi Đức Trọng",
+    "intro": [
+      "Đức Trọng là điểm đến cho khách về quê, thăm người thân, công tác hoặc nghỉ dưỡng ở cao nguyên. Nên nhập địa chỉ cụ thể tại khu vực Liên Nghĩa, nơi lưu trú hoặc nhà người thân.",
+      "Nếu đi nối chuyến bay tại Liên Khương hoặc muốn tham quan thác Pongour, hãy phân biệt địa chỉ sân bay, điểm tham quan và nơi ở vì đây là các điểm trả khác nhau."
+    ],
+    "trip": {
+      "heading": "Lựa chọn hành trình Đức Trọng theo mục đích chuyến đi",
+      "paragraphs": [
+        "Với chuyến về quê hoặc công tác, xác nhận giờ đến dự kiến và địa chỉ có đường ô tô. Với chuyến tới sân bay, tính ngược từ thời điểm làm thủ tục và dành thời gian dự phòng.",
+        "Nếu muốn tham quan thác Pongour, hỏi trước giờ mở cửa và điều kiện tham quan. Nếu ghé Bảo Lộc hoặc Đà Lạt, nhập điểm dừng và thời gian theo lịch của mình."
+      ],
+      "items": [
+        "Chọn đúng địa chỉ khu vực Đức Trọng, không chỉ nhập tên địa phương.",
+        "Chuẩn bị thời gian nghỉ dọc đường cho nhóm có người lớn tuổi hoặc trẻ nhỏ."
+      ]
+    },
+    "price": "Giá phụ thuộc địa chỉ đón trả, loại xe, chiều đi, thời gian và điểm ghé thực tế. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tận nơi ở TP.HCM.",
+      "Trả tại khu vực Liên Nghĩa, địa chỉ nhà riêng, nơi lưu trú, sân bay Liên Khương hoặc điểm tham quan đã chọn."
+    ],
+    "useCases": [
+      "Về quê, thăm thân, du lịch cao nguyên, công tác hoặc nối chuyến bay."
+    ],
+    "faqs": [
+      {
+        "question": "Xe có đưa đến sân bay Liên Khương không?",
+        "answer": "Có thể chọn sân bay làm điểm đến nếu có chuyến bay phù hợp; xác nhận lịch bay và chọn giờ khởi hành có dự phòng."
+      },
+      {
+        "question": "Có thể ghé thác Pongour trên đường đi không?",
+        "answer": "Thêm điểm ghé khi nhập hành trình; kiểm tra giờ mở cửa và đường tiếp cận trước khi đi."
+      },
+      {
+        "question": "Về quê vài ngày rồi quay lại Sài Gòn đặt thế nào?",
+        "answer": "Chọn khứ hồi với ngày giờ về hoặc xem giá riêng từng chiều nếu lịch còn thay đổi."
+      }
+    ],
+    "links": [
+      {
+        "path": "/sai-gon-di-bao-loc",
+        "label": "Xe Sài Gòn đi Bảo Lộc"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-da-lat",
+        "label": "Xe TP.HCM đi Đà Lạt"
+      }
+    ],
+    "cta": "Nhập địa chỉ tại Đức Trọng và lịch đi để xem giá chuyến trước khi xác nhận."
+  }),
   "sai-gon-di-binh-chau": routeEditorial({
     "title": "Thuê xe TP.HCM đi Bình Châu | GoViet247",
     "description": "Xe riêng TP.HCM đi Bình Châu, đón tận nơi. Chọn suối khoáng, resort hoặc điểm ghé Hồ Cốc; xem giá trước khi đặt một chiều hay khứ hồi.",

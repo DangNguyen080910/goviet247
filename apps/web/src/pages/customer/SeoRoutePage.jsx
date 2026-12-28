@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "thue-xe-di-phuoc-hai": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Bi%E1%BB%83n_Ph%C6%B0%E1%BB%9Bc_H%E1%BA%A3i_nh%C3%ACn_t%E1%BB%AB_n%C3%BAi_K%E1%BB%B3_V%C3%A2n.png/960px-Bi%E1%BB%83n_Ph%C6%B0%E1%BB%9Bc_H%E1%BA%A3i_nh%C3%ACn_t%E1%BB%AB_n%C3%BAi_K%E1%BB%B3_V%C3%A2n.png",
+      "alt": "Toàn cảnh biển Phước Hải nhìn từ núi Kỳ Vân (Minh Đạm)",
+      "source": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_Ph%C6%B0%E1%BB%9Bc_H%E1%BA%A3i_nh%C3%ACn_t%E1%BB%AB_n%C3%BAi_K%E1%BB%B3_V%C3%A2n.png",
+      "author": "Hoang1708",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-di-hai-dang-ke-ga": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Ke_Ga_Lighthouse_in_early_morning_of_Phan_Thiet%2C_Binh_Thuan%2C_Vietnam.jpg/960px-Ke_Ga_Lighthouse_in_early_morning_of_Phan_Thiet%2C_Binh_Thuan%2C_Vietnam.jpg",
+      "alt": "Hải đăng Kê Gà trên đảo lúc bình minh",
+      "source": "https://commons.wikimedia.org/wiki/File:Ke_Ga_Lighthouse_in_early_morning_of_Phan_Thiet%2C_Binh_Thuan%2C_Vietnam.jpg",
+      "author": "Vietnam Photo Tours | An Bui",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  },
+  "thue-xe-tphcm-di-vinh-vinh-hy": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Vinh_hy_bay.jpg/960px-Vinh_hy_bay.jpg",
+      "alt": "Toàn cảnh vịnh Vĩnh Hy, tàu thuyền neo đậu giữa núi và biển",
+      "source": "https://commons.wikimedia.org/wiki/File:Vinh_hy_bay.jpg",
+      "author": "Karel Bilek",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-di-cho-noi-cai-be": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Cai_Be_2_bridge%2C_January-2022_%28Twilight%29.jpg/960px-Cai_Be_2_bridge%2C_January-2022_%28Twilight%29.jpg",
+      "alt": "Hoàng hôn trên sông Cái Bè nhìn từ cầu Cái Bè 2, ảnh năm 2022",
+      "source": "https://commons.wikimedia.org/wiki/File:Cai_Be_2_bridge%2C_January-2022_%28Twilight%29.jpg",
+      "author": "Khả Vân Đại Hãn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "sai-gon-di-duc-trong": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Pongour_Waterfall%2C_Dalat.jpg/960px-Pongour_Waterfall%2C_Dalat.jpg",
+      "alt": "Thác Pongour với nhiều tầng đá tại khu vực Đức Trọng, Lâm Đồng",
+      "source": "https://commons.wikimedia.org/wiki/File:Pongour_Waterfall%2C_Dalat.jpg",
+      "author": "Rick McCharles",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
   "sai-gon-di-binh-chau": {
     "hero": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Su%E1%BB%91i_kho%C3%A1ng_n%C3%B3ng_B%C3%ACnh_Ch%C3%A2u.jpg/960px-Su%E1%BB%91i_kho%C3%A1ng_n%C3%B3ng_B%C3%ACnh_Ch%C3%A2u.jpg",
