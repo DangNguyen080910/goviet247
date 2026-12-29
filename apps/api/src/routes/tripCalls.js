@@ -16,7 +16,7 @@ router.use((req,res,next)=>{res.set('Cache-Control','no-store');if(!tripCalls())
 const wrap=fn=>async(req,res)=>{try{await fn(req,res);}catch(e){console.error('[TripCall]',e.name);res.status(e.status || 503).json({success:false,code:e.code,message:e.status?e.message:'Không xử lý được cuộc gọi. Vui lòng thử lại.'});}};
 router.post('/devices',wrap(async(req,res)=>res.json(await registerCallDevice(prisma,req.chatActor,req.chatCallSession,req.body))));
 router.delete('/devices/:deviceId',wrap(async(req,res)=>res.json(await unregisterCallDevice(prisma,req.chatActor,req.chatCallSession,req.params.deviceId))));
-router.get('/incoming',wrap(async(req,res)=>res.json({success:true,items:await tripCalls().incoming(req.chatActor,req.query.deviceId)})));
+router.get('/incoming',wrap(async(req,res)=>res.json({success:true,items:await tripCalls().incoming(req.chatActor,req.query.deviceId,{setup:req.query.setup==="1"})})));
 router.get('/trip/:id',wrap(async(req,res)=>res.json({success:true,...await tripCalls().eligibility(req.params.id,req.chatActor)})));
 router.post('/trip/:id',wrap(async(req,res)=>res.status(201).json({success:true,call:await tripCalls().start(req.params.id,req.chatActor,req.body)})));
 router.post('/:id/accept',wrap(async(req,res)=>res.json(await tripCalls().accept(req.params.id,req.chatActor,req.body))));

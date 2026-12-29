@@ -1,3 +1,4 @@
+import { walletVehicleLabel } from "../../../../api/src/shared/walletVehicle.js";
 import CopyTripIdButton from "../../components/common/CopyTripIdButton.jsx";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
@@ -237,6 +238,7 @@ function WalletActionDialog({
               <Typography variant="body2" color="text.secondary">
                 SĐT: {getDriverPhone(driver)}
               </Typography>
+              <Typography variant="body2" color="text.secondary">Xe: {walletVehicleLabel(driver)}</Typography>
               <Typography variant="body2" color="text.secondary">
                 Số dư hiện tại: {formatMoney(driver?.balance)} đ
               </Typography>
@@ -336,6 +338,7 @@ function WalletHistoryDialog({ open, driver, loading, items, onClose }) {
               <Typography variant="body2" color="text.secondary">
                 SĐT: {getDriverPhone(driver)}
               </Typography>
+              <Typography variant="body2" color="text.secondary">Xe: {walletVehicleLabel(driver)}</Typography>
               <Typography variant="body2" color="text.secondary">
                 Số dư hiện tại: {formatMoney(driver?.balance)} đ
               </Typography>
@@ -1173,6 +1176,7 @@ export default function AdminDriverWallets() {
                           <TableCell>{item.id}</TableCell>
                           <TableCell>
                             {getDriverName(item.driverProfile || item)}
+                            <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                           </TableCell>
                           <TableCell>
                             {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}
@@ -1311,6 +1315,7 @@ export default function AdminDriverWallets() {
                           <TableCell>{item.id}</TableCell>
                           <TableCell>
                             {getDriverName(item.driverProfile || item)}
+                            <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                           </TableCell>
                           <TableCell>
                             {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}
@@ -1434,6 +1439,7 @@ export default function AdminDriverWallets() {
                           <TableCell>{item.id}</TableCell>
                           <TableCell>
                             {getDriverName(item.driverProfile || item)}
+                            <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                           </TableCell>
                           <TableCell>
                             {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}
@@ -1735,7 +1741,7 @@ export default function AdminDriverWallets() {
                             {walletSortLabel("balance", "Số dư ví")}
                           </TableCell>
                           <TableCell sx={{ fontWeight: 700 }}>
-                            {walletSortLabel("plateNumber", "Biển số")}
+                            {walletSortLabel("plateNumber", "Thông tin xe")}
                           </TableCell>
                           <TableCell sx={{ fontWeight: 700 }} align="center">
                             Hành động
@@ -1775,7 +1781,7 @@ export default function AdminDriverWallets() {
                               {formatMoney(item.balance)} đ
                             </TableCell>
 
-                            <TableCell>{item.plateNumber || "N/A"}</TableCell>
+                            <TableCell>{walletVehicleLabel(item)}</TableCell>
 
                             <TableCell align="center">
                               <Stack
@@ -2072,6 +2078,7 @@ export default function AdminDriverWallets() {
 
                               <TableCell>
                                 {getDriverName(item.driverProfile || item)}
+                            <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                               </TableCell>
 
                               <TableCell>

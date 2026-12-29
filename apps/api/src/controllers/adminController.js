@@ -4283,6 +4283,12 @@ export function makeAdminController(prisma) {
                 select: {
                   id: true,
                   fullName: true,
+                  vehicleType: true,
+                  vehicleBrand: true,
+                  vehicleModel: true,
+                  vehicleFuelType: true,
+                  vehicleColor: true,
+                  plateNumber: true,
                   balance: true,
                   user: {
                     select: {
@@ -5312,6 +5318,12 @@ export function makeAdminController(prisma) {
               select: {
                 id: true,
                 fullName: true,
+                vehicleType: true,
+                vehicleBrand: true,
+                vehicleModel: true,
+                vehicleFuelType: true,
+                vehicleColor: true,
+                plateNumber: true,
                 user: {
                   select: {
                     displayName: true,

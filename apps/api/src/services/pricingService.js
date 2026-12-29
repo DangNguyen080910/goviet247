@@ -95,7 +95,7 @@ function calculateTieredDistanceCost(distanceKm, rawKmTiers) {
 
 /**
  * Quote giá theo PricingConfig (DB là nguồn sự thật)
- * - ONE_WAY: base + km*perKm + overnight (nếu vượt trigger)
+ * - ONE_WAY: base + km*perKm + overnight theo số ngưỡng km/giờ lái hoàn thành lớn hơn
  * - ROUND_TRIP: mileage, qualifying nights and optional charter for the whole trip.
  */
 export async function quotePrice(input, db = prisma) {
@@ -260,13 +260,19 @@ export async function quotePrice(input, db = prisma) {
       overnightCost = overnightCount * overnightFee;
     }
   } else if (direction === "ONE_WAY") {
-    const dm = driveMinutes == null ? null : Number(driveMinutes);
-    const driveHours = dm != null && Number.isFinite(dm) ? dm / 60 : 0;
+    const dm = driveMinutes == null ? 0 : Number(driveMinutes);
+    const validDriveMinutes = Number.isFinite(dm) && dm >= 0 ? dm : 0;
 
-    const hitKm = km >= triggerKm;
-    const hitHours = driveHours >= triggerHours;
+    // Count completed thresholds; choose the greater count, never add them.
+    // Preserve existing zero-threshold behavior (one fixed overnight), rather
+    // than divide by zero or silently change existing configurations.
+    const countThresholds = (value, threshold) =>
+      threshold === 0 ? 1 : Number.isFinite(threshold) && threshold > 0
+        ? Math.floor(value / threshold) : 0;
+    const nightsByDistance = countThresholds(km, triggerKm);
+    const nightsByDuration = countThresholds(validDriveMinutes, triggerHours * 60);
 
-    overnightCount = hitKm || hitHours ? 1 : 0;
+    overnightCount = Math.max(nightsByDistance, nightsByDuration);
     overnightCost = overnightCount * overnightFee;
   } else {
     return { ok: false, message: "direction không hợp lệ." };

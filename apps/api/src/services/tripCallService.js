@@ -29,6 +29,13 @@ export function createTripCallService(db, aws) {
  }
  async function finish(tx,call,status) {
   if(!live.includes(call.status))return call;
+  // Web clients can receive by polling without a native push registration.
+  // Count an unanswered call as missed only if the recipient polled it or a
+  // native invite was accepted by its push provider. Otherwise delivery is unconfirmed.
+  if(status==='MISSED' && !call.calleeSeenAt){
+   const delivery=await tx.tripCallInvite.findFirst({where:{callId:call.id,sentAt:{not:null}},select:{id:true}});
+   if(!delivery)status='FAILED';
+  }
   const endedAt=new Date();
   const updated=await tx.tripCall.update({where:{id:call.id},data:{status,endedAt}});
   await tx.tripCallReservation.deleteMany({where:{callId:call.id}});
@@ -69,12 +76,17 @@ export function createTripCallService(db, aws) {
     return callView(call);
    });}catch(e){if(e.code==='P2002')throw callError('Tài khoản đang bận trong cuộc gọi khác.',409,'CALL_BUSY');throw e;}
   },
-  async incoming(actor,deviceId) {
+  async incoming(actor,deviceId,{setup=false}={}) {
    validCallDevice(deviceId);
    if(actor.role==='ADMIN')return [];
    const rows=await db.tripCall.findMany({where:{status:{in:live},OR:[{callerAliases:{has:actor.id}},{calleeAliases:{has:actor.id}}]},take:5,orderBy:{createdAt:'desc'}});
    const items=[];
-   for(const c of rows)try{await locked(c.id,actor,deviceId,async(_tx,call,side,device)=>{
+   for(const c of rows)try{await locked(c.id,actor,deviceId,async(tx,call,side,device)=>{
+    // A setup probe is not a ringing acknowledgement. The existing native
+    // and Web ringing pollers, however, explicitly request the active call.
+    if(!setup && side==='callee' && call.status==='RINGING' && !call.calleeSeenAt){
+     await tx.tripCall.update({where:{id:call.id},data:{calleeSeenAt:new Date()}});
+    }
     items.push({...callView(call),side,answeredElsewhere:side==='callee' && Boolean(call.calleeDevice) && call.calleeDevice!==device});
    });}catch(e){if(!e.status)throw e;}
    return items;

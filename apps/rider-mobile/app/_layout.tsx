@@ -34,6 +34,7 @@ import {
 import GlobalSupportButton from "../components/GlobalSupportButton";
 import AppUpdatePrompt from "../components/AppUpdatePrompt";
 import { ensureRiderNotificationPermission } from "../services/pushRegister";
+import { startRiderIncomingCallSync } from "../services/riderIncomingCalls";
 
 configureRiderNotificationHandler();
 
@@ -417,6 +418,11 @@ function RootLayoutInner() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!ready || !isAuthenticated || !riderUserId) return;
+    return startRiderIncomingCallSync();
+  }, [ready, isAuthenticated, riderUserId]);
 
   if (!ready) {
     return null;

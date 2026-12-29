@@ -42,25 +42,25 @@ async function request(path:string,body?:object){
   const data=await response.json();if(!response.ok)throw Object.assign(new Error(data.message||'Không kết nối được cuộc gọi.'),{code:data.code});return data;
  }finally{clearTimeout(timeout);}
 }
-async function ensureConfigured(mode: 'restore' | 'outgoing' | 'automatic' = 'restore'): Promise<boolean> {
+async function ensureConfigured(mode: 'restore' | 'outgoing' | 'automatic' = 'restore', refresh = false, expectedToken?: string): Promise<boolean> {
  if(!native||!config||config.role==='ADMIN')return false;
  const epoch = sessionEpoch;
  const token = await config.getToken();
- if(!token || epoch !== sessionEpoch)return false;
+ if(!token || epoch !== sessionEpoch || (expectedToken && token !== expectedToken))return false;
  const stillCurrent = async () => epoch === sessionEpoch && await config.getToken() === token;
  if(mode==='restore' && !await native.matchesSession(token))return false;
- if(configuredToken===token)return true;
+ if(configuredToken===token && (!refresh || current.call?.id))return true;
  if(configuring)return configuring;
  configuring=(async()=>{
   const deviceIdValue=await deviceId();
-  await request(`/incoming?deviceId=${encodeURIComponent(deviceIdValue)}`);
+  await request(`/incoming?deviceId=${encodeURIComponent(deviceIdValue)}&setup=1`);
   if(!await stillCurrent())return false;
   if(mode==='automatic' && !await requestMicrophone())return false;
   if(!await stillCurrent())return false;
   const androidToken=Platform.OS==='android'?(await Notifications.getExpoPushTokenAsync({projectId:Constants.easConfig?.projectId||Constants.expoConfig?.extra?.eas?.projectId})).data:undefined;
   if(epoch!==sessionEpoch||await config.getToken()!==token)return false;
   await native.configure({...(androidToken?{pushToken:androidToken}:{}),base:config.base.replace(/\/$/,''),token,deviceId:deviceIdValue,appKind:config.role,environment:Platform.OS==='android'?'android-expo':process.env.EXPO_PUBLIC_TRIP_CALL_APNS_ENV||(__DEV__?'sandbox':'production')});
-  if(epoch!==sessionEpoch){await native.clear();return false;}
+  if(!await stillCurrent()){await native.clear();return false;}
   configuredToken=token;return true;
  })().finally(()=>{configuring=null;});
  return configuring;
@@ -68,6 +68,22 @@ async function ensureConfigured(mode: 'restore' | 'outgoing' | 'automatic' = 're
 export async function initializeIncomingCalls() {
  if (await ensureConfigured('restore')) return true;
  return ensureConfigured('automatic');
+}
+// Rider checks microphone/notification permissions separately. This entry point
+// never opens a permission prompt and can restore an existing registration.
+export async function registerRiderIncomingCalls(token: string, refresh = false) {
+ if(config?.role !== 'RIDER')return false;
+ return ensureConfigured('outgoing', refresh, token);
+}
+// If the customer revokes a previously granted permission, remove the stale
+// native delivery binding without touching another account or an active call.
+export async function suspendRiderIncomingCalls(token: string) {
+ if(!native || config?.role !== 'RIDER' || current.call?.id)return;
+ if(configuring)await configuring.catch(()=>false);
+ const epoch=sessionEpoch;
+ if(await config.getToken() !== token || !await native.matchesSession(token))return;
+ if(epoch!==sessionEpoch || await config.getToken()!==token || current.call?.id)return;
+ await clearCallSession();
 }
 export const supportsIncomingCalls = !!native;
 

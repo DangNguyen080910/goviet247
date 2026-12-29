@@ -1,3 +1,4 @@
+import { AvailableTripPresentation } from "../../api/src/shared/availableTripPresentation.js";
 import { PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import NotificationContent from "../../mobile-chat/NotificationContent";
 import { sortNotifications } from "../../api/src/shared/notificationPresentation.js";
@@ -109,6 +110,16 @@ export default function DashboardScreen() {
   const [activeTab, setActiveTab] = useState<DashboardTab>("AVAILABLE");
 
   const [availableTrips, setAvailableTrips] = useState<AvailableTripItem[]>([]);
+  const [availableListUpdating, setAvailableListUpdating] = useState(false);
+  const [availableCount, setAvailableCount] = useState(0);
+  const presentationRef = useRef(new AvailableTripPresentation(
+    (items: AvailableTripItem[], blocked: boolean, count: number) => {
+      setAvailableTrips(items);
+      setAvailableListUpdating(blocked);
+      setAvailableCount(count);
+    },
+  ));
+  useEffect(() => () => presentationRef.current.dispose(), []);
   const [myTrips, setMyTrips] = useState<MyTripItem[]>([]);
 
   const [loadingAvailable, setLoadingAvailable] = useState(true);
@@ -173,7 +184,6 @@ export default function DashboardScreen() {
   const topInset = insets.top;
   const bottomInset = Math.max(insets.bottom, 12);
 
-  const availableCount = useMemo(() => availableTrips.length, [availableTrips]);
 
   const visibleMyTrips = useMemo(() => {
     return myTrips.filter((trip) =>
@@ -512,7 +522,7 @@ export default function DashboardScreen() {
       const items = await getAvailableTrips();
       setCurrentTimeMs(driverServerClock.now());
       const snapshot = availableTripStateRef.current.applySnapshot(request, items);
-      if (snapshot) setAvailableTrips(snapshot);
+      if (snapshot) presentationRef.current.publish(snapshot);
     } catch (error) {
       const message =
         error instanceof Error
@@ -775,7 +785,7 @@ export default function DashboardScreen() {
           console.log("[DriverSocket] trip:new", payload);
 
           const removedId = availableTripStateRef.current.handleEvent(payload);
-          if (removedId) setAvailableTrips((items) => items.filter((trip) => trip.id !== removedId));
+          if (removedId) presentationRef.current.remove(removedId);
           await reloadTripsFromRealtime();
         });
 
@@ -783,9 +793,9 @@ export default function DashboardScreen() {
           console.log("[DriverSocket] trip:changed", payload);
 
           const removedId = availableTripStateRef.current.handleEvent(payload);
-          if (removedId) setAvailableTrips((items) => items.filter((trip) => trip.id !== removedId));
+          if (removedId) presentationRef.current.remove(removedId);
 
-          // Remove the card before any HTTP reload or notification sound.
+          // Invalidate immediately; keep the card position briefly while refreshing.
           const refresh = reloadTripsFromRealtime();
           if (appStateRef.current === "active" && !payload?.silent) {
             void playTripChangedNotify();
@@ -1019,7 +1029,7 @@ export default function DashboardScreen() {
 
   const handleAcceptTrip = useCallback(
     async (tripId: string) => {
-      if (acceptingTripRef.current || !availableTripStateRef.current.canAccept(tripId)) return;
+      if (acceptingTripRef.current || !availableTripStateRef.current.canAccept(tripId) || !presentationRef.current.canAccept(tripId)) return;
       const trip = availableTrips.find((t) => t.id === tripId);
       if (!trip) return;
       const remainingSeconds = getAcceptLockRemainingSeconds(trip, true);
@@ -1033,7 +1043,7 @@ export default function DashboardScreen() {
         setAcceptingTripId(tripId);
         const result = await acceptDriverTrip(tripId);
         availableTripStateRef.current.markUnavailable(tripId);
-        setAvailableTrips((items) => items.filter((item) => item.id !== tripId));
+        presentationRef.current.remove(tripId);
 
         await Promise.allSettled([loadAvailableTrips(), loadMyTrips()]);
         setActiveTab("MY_TRIPS");
@@ -1045,7 +1055,7 @@ export default function DashboardScreen() {
       } catch (error: any) {
         if (confirmsTripUnavailable(error)) {
           availableTripStateRef.current.markUnavailable(tripId);
-          setAvailableTrips((items) => items.filter((item) => item.id !== tripId));
+          presentationRef.current.remove(tripId);
         }
         if (error?.code === "CONTRACT_ACCEPTANCE_REQUIRED") {
           router.replace("/driver-contract?required=1" as Href);
@@ -1343,7 +1353,8 @@ export default function DashboardScreen() {
       const isAccepting = acceptingTripId === trip.id;
       const remainingSeconds = getAcceptLockRemainingSeconds(trip);
       const isLocked = remainingSeconds > 0;
-      const isDisabled = isAccepting || isLocked;
+      const unavailable = !availableTripStateRef.current.canAccept(trip.id) || !presentationRef.current.latest.some((item: AvailableTripItem) => item.id === trip.id);
+      const isDisabled = !!acceptingTripId || isLocked || unavailable || availableListUpdating;
       const routeDisplay = getTripRouteDisplay(trip, "masked");
 
       return (
@@ -1438,9 +1449,13 @@ export default function DashboardScreen() {
               disabled={isDisabled}
             >
               <Text style={styles.acceptButtonText}>
-                {isAccepting
-                  ? "Đang nhận..."
-                  : isLocked
+                {unavailable
+                  ? "Không còn khả dụng"
+                  : isAccepting
+                    ? "Đang nhận..."
+                    : availableListUpdating
+                      ? "Đang cập nhật..."
+                      : isLocked
                     ? `Nhận sau ${remainingSeconds}s`
                     : "Nhận chuyến"}
               </Text>

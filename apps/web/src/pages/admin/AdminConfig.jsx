@@ -570,7 +570,7 @@ function PricingCard({
           label="Phụ phí mỗi đêm"
           value={item?.overnightFee || ""}
           onChange={onFieldChange(carType, "overnightFee")}
-          helperText="Khứ hồi: cộng cho mỗi đêm đủ điều kiện. Một chiều: cộng một lần khi đạt ngưỡng km hoặc giờ lái bên dưới."
+          helperText="Khứ hồi: cộng cho mỗi đêm đủ điều kiện. Một chiều: lấy số ngưỡng km hoặc giờ lái đã hoàn thành lớn hơn, không cộng trùng. Ví dụ 1.600 km với ngưỡng 800 km = 2 đêm."
           fullWidth
           type="number"
           inputProps={{ min: 0 }}
@@ -588,7 +588,8 @@ function PricingCard({
 
 
         <TextField
-          label="Số km kích hoạt phụ phí qua đêm — chỉ một chiều"
+          label="Mỗi bao nhiêu km tính một đêm — chỉ một chiều"
+          helperText="0: giữ cách tính cũ, cộng tối thiểu 1 đêm. Để tắt phụ phí, đặt phụ phí mỗi đêm bằng 0."
           value={item?.overnightTriggerKm || ""}
           onChange={onFieldChange(carType, "overnightTriggerKm")}
           fullWidth
@@ -597,7 +598,8 @@ function PricingCard({
         />
 
         <TextField
-          label="Số giờ lái kích hoạt phụ phí qua đêm — chỉ một chiều"
+          label="Mỗi bao nhiêu giờ lái tính một đêm — chỉ một chiều"
+          helperText="0: giữ cách tính cũ, cộng tối thiểu 1 đêm. Chọn số đêm lớn hơn giữa km và giờ lái."
           value={item?.overnightTriggerHours || ""}
           onChange={onFieldChange(carType, "overnightTriggerHours")}
           fullWidth

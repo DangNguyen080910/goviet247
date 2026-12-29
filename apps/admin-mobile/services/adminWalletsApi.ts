@@ -2,7 +2,27 @@ import { submitWalletOperation } from "./walletOperations";
 // Path: goviet247/apps/admin-mobile/services/adminWalletsApi.ts
 import { adminRequest } from "./adminRequest";
 
-export type DriverWalletListItem = {
+type WalletVehicleFields = {
+  vehicleType?: string | null;
+  vehicleBrand?: string | null;
+  vehicleModel?: string | null;
+  vehicleFuelType?: string | null;
+  vehicleColor?: string | null;
+  plateNumber?: string | null;
+};
+
+function mapWalletVehicle(raw: any): WalletVehicleFields {
+  return {
+    vehicleType: typeof raw?.vehicleType === "string" ? raw.vehicleType : null,
+    vehicleBrand: typeof raw?.vehicleBrand === "string" ? raw.vehicleBrand : null,
+    vehicleModel: typeof raw?.vehicleModel === "string" ? raw.vehicleModel : null,
+    vehicleFuelType: typeof raw?.vehicleFuelType === "string" ? raw.vehicleFuelType : null,
+    vehicleColor: typeof raw?.vehicleColor === "string" ? raw.vehicleColor : null,
+    plateNumber: typeof raw?.plateNumber === "string" ? raw.plateNumber : null,
+  };
+}
+
+export type DriverWalletListItem = WalletVehicleFields & {
   id: string;
   userId: string | null;
   displayName: string | null;
@@ -42,7 +62,7 @@ export type DriverWithdrawRequestItem = {
     accountNumber: string | null;
     accountHolderName: string | null;
   } | null;
-  driverProfile: {
+  driverProfile: (WalletVehicleFields & {
     id: string;
     fullName: string | null;
     balance: number;
@@ -52,7 +72,7 @@ export type DriverWithdrawRequestItem = {
       phone: string | null;
       isPhoneVerified: boolean;
     } | null;
-  } | null;
+  }) | null;
 };
 
 export type DriverTripPenaltyItem = {
@@ -91,7 +111,7 @@ export type LedgerTransactionItem = {
   driverProfileId: string | null;
   withdrawRequestId: string | null;
   tripId: string | null;
-  driverProfile: {
+  driverProfile: (WalletVehicleFields & {
     id: string;
     fullName: string | null;
     user: {
@@ -100,7 +120,7 @@ export type LedgerTransactionItem = {
       phone: string | null;
       isPhoneVerified: boolean;
     } | null;
-  } | null;
+  }) | null;
 };
 
 type ListMeta = {
@@ -196,6 +216,7 @@ function mapDriverWalletItem(raw: any): DriverWalletListItem {
       latestPhone?.isVerified ?? raw?.isPhoneVerified ?? raw?.user?.isVerified,
     ),
     status: typeof raw?.status === "string" ? raw.status : null,
+    ...mapWalletVehicle(raw),
     licensePlate:
       typeof raw?.licensePlate === "string"
         ? raw.licensePlate
@@ -265,6 +286,7 @@ function mapWithdrawRequestItem(raw: any): DriverWithdrawRequestItem {
       : null,
     driverProfile: raw?.driverProfile
       ? {
+          ...mapWalletVehicle(raw.driverProfile),
           id: String(raw.driverProfile?.id || ""),
           fullName: typeof raw.driverProfile?.fullName === "string" ? raw.driverProfile.fullName : null,
           balance: toNumber(raw.driverProfile?.balance),
@@ -326,6 +348,7 @@ function mapLedgerTransactionItem(raw: any): LedgerTransactionItem {
     tripId: raw?.tripId ? String(raw.tripId) : null,
     driverProfile: raw?.driverProfile
       ? {
+          ...mapWalletVehicle(raw.driverProfile),
           id: String(raw.driverProfile?.id || ""),
           fullName: typeof raw.driverProfile?.fullName === "string" ? raw.driverProfile.fullName : null,
           user: raw.driverProfile?.user

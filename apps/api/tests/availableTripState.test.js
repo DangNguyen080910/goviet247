@@ -2,6 +2,7 @@ import ts from "typescript";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { AvailableTripPresentation } from '../src/shared/availableTripPresentation.js';
 import { AvailableTripState, confirmsTripUnavailable } from '../src/shared/availableTripState.js';
 
 const trip = { id: 'trip-1', status: 'PENDING' };
@@ -78,26 +79,34 @@ const dashboard = readFileSync(new URL('../../driver-mobile/app/dashboard.tsx', 
 const availableLoader = dashboard.slice(dashboard.indexOf('  const loadAvailableTrips ='), dashboard.indexOf('  const loadMyTrips ='));
 const changedHandler = dashboard.slice(dashboard.indexOf('        socket.on("trip:changed"'), dashboard.indexOf('        socket.on("admin:dashboard_changed"'));
 
-test('dashboard removes the card before reload finishes, and rejects a late pre-event response', async () => {
+test('dashboard disables the card before reload finishes, keeps positions, and rejects a late pre-event response', async () => {
   let cards = [trip, { id: 'unrelated', status: 'PENDING' }];
   const stateRef = { current: new AvailableTripState() };
   let finishOldRequest;
   const oldResponse = new Promise(resolve => { finishOldRequest = resolve; });
-  const setCards = next => { cards = typeof next === 'function' ? next(cards) : next; };
-  const loader = new Function('useCallback', 'availableTripStateRef', 'getAvailableTrips', 'setAvailableTrips', 'setAvailableError', 'setLoadingAvailable', 'setCurrentTimeMs', 'driverServerClock', `${availableLoader}; return loadAvailableTrips;`)(fn => fn, stateRef, () => oldResponse, setCards, () => {}, () => {}, () => {}, {now:()=>0});
+  const { presentation, advance } = fakePresentation(next => { cards = next; });
+  presentation.publish(cards);
+  const presentationRef = { current: presentation };
+  const loader = new Function('availableFetchRef', 'useCallback', 'availableTripStateRef', 'getAvailableTrips', 'presentationRef', 'setAvailableError', 'setLoadingAvailable', 'setCurrentTimeMs', 'driverServerClock', `${availableLoader}; return loadAvailableTrips;`)({current:{promise:null,pending:false}}, fn => fn, stateRef, () => oldResponse, presentationRef, () => {}, () => {}, () => {}, {now:()=>0});
   let listener;
   let finishRefresh;
   const refresh = new Promise(resolve => { finishRefresh = resolve; });
-  new Function('socket', 'availableTripStateRef', 'setAvailableTrips', 'reloadTripsFromRealtime', 'appStateRef', 'playTripChangedNotify', changedHandler)(
-    { on: (_, fn) => { listener = fn; } }, stateRef, setCards, () => refresh, { current: 'active' }, () => {},
+  new Function('socket', 'availableTripStateRef', 'presentationRef', 'reloadTripsFromRealtime', 'appStateRef', 'playTripChangedNotify', changedHandler)(
+    { on: (_, fn) => { listener = fn; } }, stateRef, presentationRef, () => refresh, { current: 'active' }, () => {},
   );
   const oldLoad = loader();
   const handlingEvent = listener(event);
-  assert.deepEqual(cards.map(card => card.id), ['unrelated']);
+  assert.deepEqual(cards.map(card => card.id), [trip.id, 'unrelated']);
+  assert.equal(presentation.canAccept('unrelated'), false);
   assert.equal(stateRef.current.canAccept(trip.id), false);
   finishOldRequest([trip]);
   await oldLoad;
+  assert.deepEqual(cards.map(card => card.id), [trip.id, 'unrelated']);
+  advance(1200);
   assert.deepEqual(cards.map(card => card.id), ['unrelated']);
+  assert.equal(presentation.canAccept('unrelated'), false);
+  advance(600);
+  assert.equal(presentation.canAccept('unrelated'), true);
   finishRefresh();
   await handlingEvent;
 });
@@ -109,15 +118,17 @@ function acceptanceFixture(accept) {
   let cards = [trip];
   let calls = 0;
   const state = new AvailableTripState();
-  const handler = new Function('deps', `const {useCallback, availableTrips, availableTripStateRef, acceptingTripRef, getAcceptLockRemainingSeconds, setAcceptingTripId, acceptDriverTrip, setAvailableTrips, loadAvailableTrips, loadMyTrips, setActiveTab, showSuccess, confirmsTripUnavailable, tripAcceptFeedback, showTripAcceptError} = deps; ${ts.transpileModule(acceptHandlerSource,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText}; return handleAcceptTrip;`)({
+  const { presentation, advance } = fakePresentation(next => { cards = next; });
+  presentation.publish(cards);
+  const handler = new Function('deps', `const {useCallback, availableTrips, availableTripStateRef, acceptingTripRef, getAcceptLockRemainingSeconds, setAcceptingTripId, acceptDriverTrip, presentationRef, loadAvailableTrips, loadMyTrips, setActiveTab, showSuccess, confirmsTripUnavailable, tripAcceptFeedback, showTripAcceptError} = deps; ${ts.transpileModule(acceptHandlerSource,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText}; return handleAcceptTrip;`)({
     useCallback: fn => fn, availableTrips: cards, availableTripStateRef: { current: state }, acceptingTripRef: { current: null },
     getAcceptLockRemainingSeconds: () => 0, setAcceptingTripId: () => {},
     acceptDriverTrip: async () => { ++calls; return accept(); },
-    setAvailableTrips: next => { cards = typeof next === 'function' ? next(cards) : next; },
+    presentationRef: { current: presentation },
     loadAvailableTrips: async () => {}, loadMyTrips: async () => {}, setActiveTab: () => {}, showSuccess: () => {},
     confirmsTripUnavailable, tripAcceptFeedback: () => 'failure', showTripAcceptError: () => {},
   });
-  return { handler, state, cards: () => cards, calls: () => calls };
+  return { handler, state, advance, cards: () => cards, calls: () => calls };
 }
 
 test('rapid repeated taps send only one acceptance request', async () => {
@@ -129,7 +140,10 @@ test('rapid repeated taps send only one acceptance request', async () => {
   assert.equal(f.calls(), 1);
   finish();
   await first;
+  assert.deepEqual(f.cards(), [trip]);
+  f.advance(1200);
   assert.deepEqual(f.cards(), []);
+  f.advance(600);
   await f.handler(trip.id); // Even the pre-render handler must reject this tap.
   assert.equal(f.calls(), 1);
 });
@@ -137,7 +151,10 @@ test('rapid repeated taps send only one acceptance request', async () => {
 test('another driver acceptance removes the card and stops repeated requests after an error', async () => {
   const f = acceptanceFixture(() => { throw { code: 'TRIP_ALREADY_ACCEPTED' }; });
   await f.handler(trip.id);
+  assert.deepEqual(f.cards(), [trip]);
+  f.advance(1200);
   assert.deepEqual(f.cards(), []);
+  f.advance(600);
   await f.handler(trip.id);
   assert.equal(f.calls(), 1);
 });
@@ -149,4 +166,48 @@ test('an uncertain network error keeps the trip and releases the tap lock', asyn
   assert.equal(f.state.canAccept(trip.id), true);
   await f.handler(trip.id);
   assert.equal(f.calls(), 2);
+});
+
+
+function fakePresentation(onChange) {
+  let now = 0, id = 0;
+  const scheduled = new Map();
+  const presentation = new AvailableTripPresentation(onChange, (fn, delay) => {
+    scheduled.set(++id, { fn, at: now + delay });
+    return id;
+  }, timer => scheduled.delete(timer));
+  function advance(ms) {
+    const end = now + ms;
+    for (;;) {
+      const due = [...scheduled.entries()].filter(([, item]) => item.at <= end).sort((a,b) => a[1].at - b[1].at)[0];
+      if (!due) break;
+      scheduled.delete(due[0]);
+      now = due[1].at;
+      due[1].fn();
+    }
+    now = end;
+  }
+  return { presentation, advance };
+}
+
+test('new trips, simultaneous removals and reorders are coalesced without exposing a tappable moving card', () => {
+  let visible;
+  const { presentation, advance } = fakePresentation(items => { visible = items; });
+  const a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' };
+  presentation.publish([a,b]);
+  assert.equal(presentation.canAccept('a'), true);
+  presentation.remove('a');
+  presentation.publish([c,b]);
+  advance(1199);
+  assert.deepEqual(visible, [a,b]);
+  assert.equal(presentation.canAccept('b'), false);
+  advance(1);
+  assert.deepEqual(visible, [c,b]);
+  assert.equal(presentation.canAccept('c'), false);
+  presentation.remove('c');
+  advance(600);
+  assert.equal(presentation.canAccept('b'), false);
+  advance(1800);
+  assert.deepEqual(visible, [b]);
+  assert.equal(presentation.canAccept('b'), true);
 });

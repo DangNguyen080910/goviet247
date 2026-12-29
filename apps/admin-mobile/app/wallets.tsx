@@ -1,3 +1,4 @@
+import { walletVehicleLabel } from "../../api/src/shared/walletVehicle.js";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripCode from "../components/TripCode";
 import TripHistoryButton from "../components/TripHistoryButton";
@@ -728,9 +729,9 @@ export default function WalletsScreen() {
               </View>
 
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Biển số:</Text>
+                <Text style={styles.infoLabel}>Thông tin xe:</Text>
                 <Text style={styles.infoValue}>
-                  {item.licensePlate || "Chưa có"}
+                  {walletVehicleLabel(item)}
                 </Text>
               </View>
 
@@ -922,6 +923,7 @@ export default function WalletsScreen() {
                   <Text style={styles.cardSubtitle}>
                     {getDriverPhone(item)}
                   </Text>
+                  <Text style={styles.cardSubtitle}>Xe: {walletVehicleLabel(item)}</Text>
                 </View>
 
                 <View style={styles.statusPill}>
@@ -1062,6 +1064,7 @@ export default function WalletsScreen() {
                   <Text style={styles.cardSubtitle}>
                     {getDriverPhone(item)}
                   </Text>
+                  <Text style={styles.cardSubtitle}>Xe: {walletVehicleLabel(item)}</Text>
                   <Text style={styles.cardSubtitle}>
                     {getTxnTypeLabel(item.type, item.note || "")}
                   </Text>

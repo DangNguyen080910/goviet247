@@ -31,7 +31,7 @@ test('51st ringing call receives its invitation and repeat delivery stays dedupl
  const f=dbFixture();const deliveries=new Map(),sent=[];const device={id:'dev',userId:'passenger',appKind:'RIDER',generation:'g',pushSessionId:'s',token:'abc',environment:'production'};
  f.db.tripCall.findMany=async({where,take})=>calls.filter(c=>!where.id||c.id>where.id.gt).slice(0,take);
  f.db.tripCall.findUnique=async({where})=>calls.find(c=>c.id===where.id);
- f.db.session={findMany:async()=>[{id:'s',userId:'passenger',expiresAt:new Date(Date.now()+60000)}]};f.db.tripCallDevice={findMany:async()=>[device],findUnique:async()=>device};
+ f.db.session={findMany:async()=>[{id:'s',userId:'passenger',expiresAt:new Date(Date.now()+60000)}]};f.db.driverSession={findMany:async()=>[]};f.db.tripCallDevice={findMany:async()=>[device],findUnique:async()=>device};
  f.db.tripCallInvite={upsert:async({create})=>{if(!deliveries.has(create.callId))deliveries.set(create.callId,{id:create.callId,attempts:0});return deliveries.get(create.callId);},updateMany:async({where,data})=>{const d=deliveries.get(where.id);if(d.sentAt||d.attempts!==where.attempts)return{count:0};d.attempts++;d.attemptAt=data.attemptAt;return{count:1};},update:async({where,data})=>Object.assign(deliveries.get(where.id),data)};
  const sender={send:async c=>{sent.push(c.callId);return{accepted:true};}};
  await deliverCallInvites(f.db,sender);await deliverCallInvites(f.db,sender);assert.equal(sent.length,51);assert(sent.includes('call_050'));
