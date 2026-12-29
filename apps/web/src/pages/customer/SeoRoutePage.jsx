@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "thue-xe-di-ho-tri-an": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/%C4%90%E1%BA%A3o_%C3%93_%E1%BB%9F_%C4%90%E1%BB%93ng_Nai_th9n2019_%28h%E1%BB%93_Tr%E1%BB%8B_An%29_%282%29.jpg/960px-%C4%90%E1%BA%A3o_%C3%93_%E1%BB%9F_%C4%90%E1%BB%93ng_Nai_th9n2019_%28h%E1%BB%93_Tr%E1%BB%8B_An%29_%282%29.jpg",
+      "alt": "Cảnh mặt hồ Trị An và đảo Ó ở Đồng Nai, ảnh tư liệu năm 2019",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BA%A3o_%C3%93_%E1%BB%9F_%C4%90%E1%BB%93ng_Nai_th9n2019_%28h%E1%BB%93_Tr%E1%BB%8B_An%29_%282%29.jpg",
+      "author": "Phương Huy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-di-thac-giang-dien": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Giang_Dien_Waterfall.JPG/960px-Giang_Dien_Waterfall.JPG",
+      "alt": "Thác Giang Điền chảy qua những bậc đá giữa hàng cây",
+      "source": "https://commons.wikimedia.org/wiki/File:Giang_Dien_Waterfall.JPG",
+      "author": "Prenn",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "thue-xe-di-ho-dau-tieng": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dau_Tieng_Reservoir_from_Black_Virgin_Mountain_2026-12-27_0421Z.jpg/960px-Dau_Tieng_Reservoir_from_Black_Virgin_Mountain_2026-12-27_0421Z.jpg",
+      "alt": "Hồ Dầu Tiếng và đồng ruộng nhìn từ Núi Bà Đen",
+      "source": "https://commons.wikimedia.org/wiki/File:Dau_Tieng_Reservoir_from_Black_Virgin_Mountain_2026-12-27_0421Z.jpg",
+      "author": "Tkin VN014",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "xe-di-gia-nghia": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Gia_Ngh%C4%A9a%2C_%C4%90%C4%83k_N%C3%B4ng%2C_Vi%E1%BB%87t_Nam.jpg/960px-Gia_Ngh%C4%A9a%2C_%C4%90%C4%83k_N%C3%B4ng%2C_Vi%E1%BB%87t_Nam.jpg",
+      "alt": "Cảnh hồ và cầu tại Gia Nghĩa, ảnh tư liệu năm 2011",
+      "source": "https://commons.wikimedia.org/wiki/File:Gia_Ngh%C4%A9a%2C_%C4%90%C4%83k_N%C3%B4ng%2C_Vi%E1%BB%87t_Nam.jpg",
+      "author": "TuanUt",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "xe-di-tuy-hoa": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Tuy_Ho%C3%A0_beach%2C_Ph%C3%BA_Y%C3%AAn.jpg/960px-Tuy_Ho%C3%A0_beach%2C_Ph%C3%BA_Y%C3%AAn.jpg",
+      "alt": "Bãi biển Tuy Hòa với bờ cát dài và biển xanh",
+      "source": "https://commons.wikimedia.org/wiki/File:Tuy_Ho%C3%A0_beach%2C_Ph%C3%BA_Y%C3%AAn.jpg",
+      "author": "Baoothersks",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
   "thue-xe-di-phuoc-hai": {
     "hero": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Bi%E1%BB%83n_Ph%C6%B0%E1%BB%9Bc_H%E1%BA%A3i_nh%C3%ACn_t%E1%BB%AB_n%C3%BAi_K%E1%BB%B3_V%C3%A2n.png/960px-Bi%E1%BB%83n_Ph%C6%B0%E1%BB%9Bc_H%E1%BA%A3i_nh%C3%ACn_t%E1%BB%AB_n%C3%BAi_K%E1%BB%B3_V%C3%A2n.png",

@@ -12,6 +12,271 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "thue-xe-di-ho-tri-an": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Hồ Trị An | Xe riêng cắm trại",
+    "description": "Thuê xe riêng TP.HCM đi Hồ Trị An, Đồng Nai, đến bãi cắm trại, homestay hoặc bến thuyền. Đón tận nơi, xem giá trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi Hồ Trị An",
+    "intro": [
+      "Hồ Trị An là điểm hẹn cho chuyến picnic, cắm trại hoặc nghỉ bên mặt hồ cùng gia đình và bạn bè. Hồ rộng, nhiều bãi nằm ở các đường vào khác nhau, vì vậy nên gửi ghim chính xác của bãi đã đặt.",
+      "Nếu mang theo lều, thùng đồ ăn hay nhiều hành lý, hãy chọn xe phù hợp cả số khách và sức chứa hành lý."
+    ],
+    "trip": {
+      "heading": "Lên lịch đi Hồ Trị An trong ngày hoặc nghỉ qua đêm",
+      "paragraphs": [
+        "Chuyến trong ngày nên chốt thời gian thu dọn đồ trước giờ xe đón về. Nếu cắm trại qua đêm, nhập ngày giờ chiều về riêng và thống nhất điểm hẹn với tài xế.",
+        "Hỏi nơi lưu trú về đường ô tô vào bãi, chỗ đỗ và điều kiện thời tiết. Nếu tham quan đảo bằng thuyền, xe chỉ đưa đến vị trí đón khách trên bờ."
+      ],
+      "items": [
+        "Dùng vị trí cổng bãi, không chọn điểm giữa hồ.",
+        "Xác nhận quy định bãi cắm trại và dịch vụ thuyền trước chuyến đi."
+      ]
+    },
+    "price": "Giá xe tính theo điểm đón trả, loại xe, chiều đi và các điểm ghé thực tế. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả tại bãi cắm trại, homestay hoặc bến thuyền mà ô tô tiếp cận được."
+    ],
+    "useCases": [
+      "Picnic cuối tuần, chuyến đi nhóm bạn, nghỉ bên hồ và cắm trại gia đình."
+    ],
+    "faqs": [
+      {
+        "question": "Xe vào tận bãi cắm trại được không?",
+        "answer": "Tùy đường vào và loại xe. Hãy hỏi chủ bãi rồi gửi ghim điểm dừng phù hợp."
+      },
+      {
+        "question": "Đi cắm trại hai ngày đặt xe thế nào?",
+        "answer": "Chọn ngày giờ chiều đi và chiều về theo lịch nhận và trả bãi. Có thể xem giá một chiều hoặc khứ hồi."
+      },
+      {
+        "question": "Mang nhiều đồ cắm trại nên chọn xe mấy chỗ?",
+        "answer": "Hãy tính cả số khách và kích thước hành lý để chọn xe 5, 7 hoặc 16 chỗ phù hợp."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-di-thac-giang-dien",
+        "label": "Thuê xe đi Thác Giang Điền"
+      },
+      {
+        "path": "/thue-xe-di-vuon-quoc-gia-cat-tien",
+        "label": "Thuê xe đi Vườn quốc gia Cát Tiên"
+      }
+    ],
+    "cta": "Nhập địa chỉ bãi cắm trại ở Hồ Trị An và giờ đón để xem giá xe."
+  }),
+  "thue-xe-di-thac-giang-dien": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Thác Giang Điền | Xe riêng",
+    "description": "Đặt xe riêng TP.HCM đi Thác Giang Điền, Đồng Nai. Đón tận nơi, xem giá trước, chọn lịch đi về trong ngày cho gia đình và nhóm bạn.",
+    "h1": "Thuê xe riêng TP.HCM đi Thác Giang Điền",
+    "intro": [
+      "Thác Giang Điền có cảnh thác nước và không gian xanh, phù hợp chuyến đổi gió trong ngày. Với nhóm gia đình, chọn một điểm đón chung hoặc nhập các địa chỉ đón bổ sung để lên lịch thuận tiện.",
+      "Hãy dùng đúng cổng khu du lịch, tránh nhầm địa chỉ trên bản đồ với điểm nhìn thác ở bên trong."
+    ],
+    "trip": {
+      "heading": "Lên kế hoạch vui chơi tại Thác Giang Điền",
+      "paragraphs": [
+        "Kiểm tra giờ mở cửa, dịch vụ và quy định tham quan trực tiếp với khu du lịch trước ngày đi, đặc biệt nếu muốn tham gia hoạt động gần thác.",
+        "Nếu đi về trong ngày, chọn giờ đón về có dự phòng thời gian ăn uống, thay đồ và tập trung cả nhóm. Thêm các điểm ghé nếu muốn kết hợp một địa chỉ khác ở Đồng Nai."
+      ],
+      "items": [
+        "Chốt số khách, hành lý và chỗ đón tại cổng khu du lịch.",
+        "Vé vào cửa và dịch vụ tại khu du lịch không mặc định nằm trong giá xe."
+      ]
+    },
+    "price": "Báo giá phụ thuộc địa chỉ, giờ đi về, loại xe và lộ trình đã chọn. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón ở TP.HCM tại nhà hoặc địa chỉ đã hẹn.",
+      "Trả tại cổng khu du lịch Thác Giang Điền hoặc địa chỉ liên hệ mà ô tô tới được."
+    ],
+    "useCases": [
+      "Du lịch gia đình, dã ngoại nhóm nhỏ, chuyến đi trong ngày."
+    ],
+    "faqs": [
+      {
+        "question": "Có thể đặt xe đi và về trong ngày không?",
+        "answer": "Có thể nhập cả hai chiều, giờ đón về dự kiến và loại xe để xem giá."
+      },
+      {
+        "question": "Giá có bao gồm vé vào khu du lịch không?",
+        "answer": "Báo giá xe là chi phí vận chuyển; vé tham quan và dịch vụ tại khu du lịch xác nhận riêng."
+      },
+      {
+        "question": "Nhóm đông người có xe 16 chỗ không?",
+        "answer": "Có thể chọn xe 16 chỗ khi xem giá và đặt chuyến, tùy khả năng phục vụ tại thời điểm đặt."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-di-ho-tri-an",
+        "label": "Thuê xe đi Hồ Trị An"
+      },
+      {
+        "path": "/dat-xe-di-bien-hoa",
+        "label": "Đặt xe đi Biên Hòa"
+      }
+    ],
+    "cta": "Chọn ngày đi, địa chỉ đón và cổng khu du lịch Giang Điền để xem giá."
+  }),
+  "thue-xe-di-ho-dau-tieng": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Hồ Dầu Tiếng | Xe riêng",
+    "description": "Đặt xe TP.HCM đi Hồ Dầu Tiếng, đón tận nơi đến điểm cắm trại ven hồ. Chọn giờ đi về và xem giá xe trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi Hồ Dầu Tiếng",
+    "intro": [
+      "Hồ Dầu Tiếng trải dài qua nhiều khu vực, với khung cảnh mặt nước và những bãi ven hồ thích hợp cho chuyến ngắm cảnh. Vị trí cắm trại cụ thể quan trọng hơn tên hồ khi đặt xe.",
+      "Với nhóm bạn đi dã ngoại, hãy thống nhất trước bãi được phép sử dụng, nơi ô tô có thể dừng và hành lý cần mang."
+    ],
+    "trip": {
+      "heading": "Chọn điểm hẹn ven Hồ Dầu Tiếng",
+      "paragraphs": [
+        "Có thể đi trong ngày hoặc ở qua đêm nếu bãi cắm trại cho phép. Hỏi nơi tổ chức về điều kiện đường vào, mực nước, thời tiết và giờ nhận khách.",
+        "Nếu kết hợp khu Núi Bà Đen hoặc một điểm tại Tây Ninh, hãy nhập thứ tự điểm ghé và giờ về mong muốn. Không mặc định chuyến đi thẳng đã bao gồm các điểm bổ sung."
+      ],
+      "items": [
+        "Không dùng ghim giữa mặt hồ hoặc bãi không tiếp cận bằng ô tô.",
+        "Xác nhận giờ đón trở lại trước khi kết thúc lịch tham quan."
+      ]
+    },
+    "price": "Giá thay đổi theo điểm đón, điểm trả, thời gian, loại xe và các điểm ghé đã khai báo. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà hoặc khách sạn ở TP.HCM.",
+      "Trả tại cổng bãi cắm trại, homestay hoặc điểm hẹn ven Hồ Dầu Tiếng."
+    ],
+    "useCases": [
+      "Dã ngoại cuối tuần, chụp ảnh phong cảnh, nghỉ ngơi cùng gia đình."
+    ],
+    "faqs": [
+      {
+        "question": "Có đón ở bãi cắm trại chiều về không?",
+        "answer": "Chọn đúng điểm đón có đường ô tô, hỏi chủ bãi về lối vào và nhập ngày giờ về."
+      },
+      {
+        "question": "Có thể đi Hồ Dầu Tiếng rồi ghé Núi Bà Đen không?",
+        "answer": "Nhập cả hai điểm trong hành trình trước khi xem giá; thời gian tham quan và điểm trả cần thống nhất."
+      },
+      {
+        "question": "Chi phí bãi cắm trại có nằm trong giá xe không?",
+        "answer": "Không mặc định; phí sử dụng bãi, đồ ăn và dịch vụ tại nơi đến nên xác nhận riêng."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-tay-ninh",
+        "label": "Thuê xe TP.HCM đi Tây Ninh"
+      },
+      {
+        "path": "/thue-xe-di-nui-ba-den-tay-ninh",
+        "label": "Thuê xe đi Núi Bà Đen"
+      }
+    ],
+    "cta": "Chọn vị trí bãi ven Hồ Dầu Tiếng và lịch đi về để xem giá."
+  }),
+  "xe-di-gia-nghia": routeEditorial({
+    "title": "Xe đi Gia Nghĩa | Thuê xe riêng tận nơi",
+    "description": "Đặt xe riêng đi Gia Nghĩa, khu vực Tây Nguyên, phù hợp về quê, công tác hoặc du lịch. Xem giá trước khi đặt, chọn xe 5, 7, 16 chỗ.",
+    "h1": "Thuê xe riêng đi Gia Nghĩa",
+    "intro": [
+      "Gia Nghĩa là điểm đến của khách về thăm gia đình, công tác hoặc khám phá khu vực cao nguyên. Nếu xuất phát từ TP.HCM, hãy nhập địa chỉ ở nhà, khách sạn hay điểm hẹn cụ thể để xem giá chuyến.",
+      "Các điểm lưu trú, nhà riêng ở vùng ven và trung tâm Gia Nghĩa có thể nằm cách nhau. Nếu muốn kết hợp cảnh quan Tà Đùng, hãy nhập điểm ghé riêng thay vì chỉ chọn Gia Nghĩa làm địa chỉ đến."
+    ],
+    "trip": {
+      "heading": "Lên lịch về quê hoặc nghỉ dưỡng tại Gia Nghĩa",
+      "paragraphs": [
+        "Khi đi đường dài, chọn loại xe theo số khách và vali, dự phòng thời gian nghỉ giữa đường. Khách về quê dịp lễ Tết nên chủ động chọn giờ đi và ngày về.",
+        "Nếu chuyến có ghé nhiều địa chỉ hoặc điểm du lịch quanh khu vực, thống nhất thứ tự ghé trước khi xem giá, đồng thời xác nhận thời gian hoạt động của điểm tham quan."
+      ],
+      "items": [
+        "Gửi ghim nhà riêng hoặc sảnh nơi lưu trú mà ô tô tới được.",
+        "Tính thời gian nghỉ dọc đường, đặc biệt khi có trẻ nhỏ hoặc người lớn tuổi."
+      ]
+    },
+    "price": "Báo giá phụ thuộc lộ trình, chiều đi, loại xe và ngày giờ đã chọn. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại địa chỉ khởi hành thực tế, bao gồm TP.HCM nếu phù hợp.",
+      "Trả tại Gia Nghĩa, địa chỉ nhà riêng, khách sạn hoặc điểm hẹn đã xác nhận."
+    ],
+    "useCases": [
+      "Về quê, thăm thân, công tác và hành trình khám phá Tây Nguyên."
+    ],
+    "faqs": [
+      {
+        "question": "Đi Gia Nghĩa rồi quay lại sau vài ngày đặt sao?",
+        "answer": "Chọn ngày giờ chiều về khi đặt khứ hồi, hoặc xem giá từng chiều nếu lịch chưa chắc chắn."
+      },
+      {
+        "question": "Có thể ghé Tà Đùng trên hành trình không?",
+        "answer": "Có thể khai báo địa chỉ ghé khi xem giá; thời gian và lộ trình phụ thuộc điểm thực tế."
+      },
+      {
+        "question": "Giá có thay đổi trong dịp Tết không?",
+        "answer": "Xem báo giá theo ngày giờ đã nhập trên app hoặc website trước khi đặt."
+      }
+    ],
+    "links": [
+      {
+        "path": "/xe-di-buon-ma-thuot",
+        "label": "Xe đi Buôn Ma Thuột"
+      },
+      {
+        "path": "/sai-gon-di-bao-loc",
+        "label": "Xe Sài Gòn đi Bảo Lộc"
+      }
+    ],
+    "cta": "Nhập nơi xuất phát, địa chỉ Gia Nghĩa và lịch đi để xem giá xe riêng."
+  }),
+  "xe-di-tuy-hoa": routeEditorial({
+    "title": "Xe đi Tuy Hòa | Thuê xe riêng 5, 7, 16 chỗ",
+    "description": "Đặt xe riêng đi Tuy Hòa, khu vực Phú Yên, đón tận nơi đến khách sạn, nhà riêng hoặc sân bay. Xem giá trước khi đặt.",
+    "h1": "Thuê xe riêng đi Tuy Hòa",
+    "intro": [
+      "Tuy Hòa là điểm đến cho khách về quê, thăm người thân hoặc nghỉ biển. Nếu khởi hành từ Sài Gòn, hãy chọn địa chỉ đón cụ thể và địa chỉ trả ở Tuy Hòa để hệ thống tính báo giá theo hành trình.",
+      "Gia đình đi nhiều ngày nên chọn xe theo số người, vali và thời gian nghỉ dọc đường. Nếu có lịch đến sân bay hoặc nhận phòng, hãy dành thời gian dự phòng."
+    ],
+    "trip": {
+      "heading": "Đi Tuy Hòa nghỉ biển hoặc về quê dịp lễ",
+      "paragraphs": [
+        "Khách nghỉ biển có thể chọn khách sạn, nhà nghỉ hoặc điểm hẹn dọc biển làm nơi trả. Nếu muốn ghé Tháp Nghinh Phong, núi Nhạn hoặc một điểm tham quan khác, nhập thêm địa chỉ ghé trước khi xem giá.",
+        "Chuyến đi nối với máy bay cần chọn đúng sân bay Tuy Hòa và tính thời gian theo lịch bay. Chuyến về quê nhiều ngày có thể chọn chiều về riêng hoặc khứ hồi nếu đã chốt lịch."
+      ],
+      "items": [
+        "Phân biệt địa chỉ nhà ở, khách sạn và sân bay.",
+        "Chuẩn bị thời gian nghỉ trên đường và xác nhận các điểm ghé."
+      ]
+    },
+    "price": "Giá xe phụ thuộc điểm đón trả, loại xe, thời điểm, chiều đi và các điểm ghé. Xe riêng không ghép khách; xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc địa chỉ xuất phát thực tế.",
+      "Trả tại Tuy Hòa, sân bay, nơi lưu trú hoặc điểm hẹn ô tô tiếp cận được."
+    ],
+    "useCases": [
+      "Du lịch biển, về quê, thăm thân và công tác."
+    ],
+    "faqs": [
+      {
+        "question": "Đặt xe Sài Gòn đi Tuy Hòa một chiều được không?",
+        "answer": "Chọn một chiều, nhập địa chỉ đón trả cụ thể và xem giá trước khi xác nhận chuyến."
+      },
+      {
+        "question": "Muốn đi Tuy Hòa rồi ghé Gành Đá Đĩa có được không?",
+        "answer": "Nhập điểm ghé theo lộ trình mong muốn; xem lại báo giá và thời gian phù hợp."
+      },
+      {
+        "question": "Có thể chọn xe riêng đón về sau kỳ nghỉ không?",
+        "answer": "Có thể đặt lịch chiều về theo ngày giờ và địa chỉ đón lại, tùy khả năng phục vụ."
+      }
+    ],
+    "links": [
+      {
+        "path": "/xe-di-quy-nhon",
+        "label": "Xe đi Quy Nhơn"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-nha-trang",
+        "label": "Thuê xe TP.HCM đi Nha Trang"
+      }
+    ],
+    "cta": "Chọn nơi xuất phát, địa chỉ tại Tuy Hòa và lịch đi để xem giá."
+  }),
   "thue-xe-di-phuoc-hai": routeEditorial({
     "title": "Thuê xe TP.HCM đi Phước Hải | Xe riêng 5, 7, 16 chỗ",
     "description": "Đặt xe riêng TP.HCM đi biển Phước Hải, đón tận nơi đến bờ kè, làng chài hoặc resort. Xem giá trước, chọn một chiều hay khứ hồi.",
