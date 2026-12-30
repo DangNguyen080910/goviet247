@@ -9,7 +9,7 @@ export function useTripSort(initial = { column: "", direction: "asc" }) {
       direction: previous.column === column && previous.direction === "asc" ? "desc" : "asc",
     }));
   }
-  return { sort, toggle };
+  return { sort, toggle, setSort };
 }
 
 export default function TripSortHeader({ column, controls, children, ...props }) {

@@ -1,3 +1,5 @@
+import TripSortPicker from "../../mobile-chat/TripSortPicker";
+import {sortTripList} from "../../api/src/shared/tripListSort.js";
 import HistoryDateFilter,{type HistoryDates} from "../../mobile-chat/HistoryDateFilter";
 import {mergeCursorRows} from "../../mobile-chat/useCursorList";
 import { PARTNER_COMPLETION_CONFIRMATION, PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
@@ -198,6 +200,7 @@ export default function RiderTripHistoryScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     focusTripId?: string;
+    focusRequest?: string;
     justCreated?: string;
   }>();
 
@@ -219,6 +222,7 @@ export default function RiderTripHistoryScreen() {
   const onViewable=useRef(({viewableItems}:any)=>{if(viewableItems.some((v:any)=>v.item?.id===focusRef.current))setDidAutoFocus(true);});
   const [didAutoFocus, setDidAutoFocus] = useState(false);
 
+  const [tripSort,setTripSort]=useState("created:desc");
   const [dates,setDates]=useState<HistoryDates>({dateFrom:"",dateTo:""});
   const [cursor,setCursor]=useState<string|null>(null);
   const [moreLoading,setMoreLoading]=useState(false);
@@ -227,7 +231,7 @@ export default function RiderTripHistoryScreen() {
   async function loadMore(){
     const state=pageState.current;if(state.busy||!state.cursor)return;
     const version=state.version;state.busy=true;setMoreLoading(true);
-    try{const page=await getRiderTripPage(state.cursor,"history",undefined,dates);if(version!==state.version)return;
+    try{const page=await getRiderTripPage(state.cursor,"all",undefined,dates,tripSort);if(version!==state.version)return;
       setItems(old=>mergeCursorRows(old,page.items));state.loadedMore=true;state.cursor=page.nextCursor;setCursor(page.nextCursor);
     }catch(e:any){if(version===state.version)Alert.alert("Không tải được chuyến",e.message);}
     finally{if(version===state.version){state.busy=false;setMoreLoading(false);}}
@@ -246,10 +250,10 @@ export default function RiderTripHistoryScreen() {
         setLoading(true);
       }
 
-      const [history,active,focused]=await Promise.all([getRiderTripPage(null,"history",undefined,dates),getRiderTripPage(null,"active"),focusTripId?getRiderTripPage(null,"history",focusTripId):Promise.resolve({items:[]})]);
+      const [history,focused]=await Promise.all([getRiderTripPage(null,"all",undefined,dates,tripSort),focusTripId?getRiderTripPage(null,"all",focusTripId):Promise.resolve({items:[]})]);
       if(version!==state.version)return;
-      const trips=mergeCursorRows(mergeCursorRows(history.items,active.items),focused.items);
-      setItems(old=>silent&&state.loadedMore?mergeCursorRows(old.filter(x=>["COMPLETED","CANCELLED"].includes(x.status)),trips):trips);
+      const trips=mergeCursorRows(history.items,focused.items);
+      setItems(old=>silent&&state.loadedMore?mergeCursorRows(old,trips):trips);
       if(!silent||!state.loadedMore){state.loadedMore=false;state.cursor=history.nextCursor;setCursor(history.nextCursor);}
     } catch (error: any) {
       if(version!==state.version)return;
@@ -357,7 +361,7 @@ export default function RiderTripHistoryScreen() {
     useCallback(() => {
       void loadTrips({ silent: true });
       void markAllAsSeen();
-    }, [markAllAsSeen, focusTripId,dates]),
+    }, [markAllAsSeen, focusTripId,dates,tripSort,params.focusRequest]),
   );
 
   useEffect(() => {
@@ -368,24 +372,14 @@ export default function RiderTripHistoryScreen() {
     return () => {
       offTripChanged?.();
     };
-  }, [dates,focusTripId]);
+  }, [dates,focusTripId,tripSort]);
 
   useEffect(() => {
     if (!focusTripId) return;
     setDidAutoFocus(false);
-  }, [focusTripId]);
+  }, [focusTripId,params.focusRequest]);
 
-  const sortedItems = useMemo(() => {
-    const next = [...items];
-
-    next.sort((a, b) => {
-      const aTime = new Date(a?.createdAt || 0).getTime();
-      const bTime = new Date(b?.createdAt || 0).getTime();
-      return bTime - aTime;
-    });
-
-    return next;
-  }, [items]);
+  const sortedItems = useMemo(()=>sortTripList(items,tripSort),[items,tripSort]);
 
   useEffect(()=>{
     if(!focusTripId||didAutoFocus||loading)return;
@@ -415,6 +409,7 @@ export default function RiderTripHistoryScreen() {
         ListHeaderComponent={<View>
         <AppBrandHeader title="Hoạt động" />
         <HistoryDateFilter onChange={setDates}/>
+        <TripSortPicker value={tripSort} onChange={setTripSort} extra={[["cancelled:desc","Hủy gần nhất"]]}/>
 
         {justCreated ? (
           <View style={styles.successBox}>

@@ -1,3 +1,4 @@
+import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
@@ -227,7 +228,7 @@ function DetailRow({
 }
 
 export default function UnassignedTripsScreen() {
-  const focusParams=useLocalSearchParams<{tripId?:string;focusRequest?:string}>();
+  const focusParams=useLocalSearchParams<{tripId?:string;focusRequest?:string;tab?:string}>();
   const lastFocus=useRef('');
   const [tab, setTab] = useState<TabKey>("ACTIVE");
   const [searchText, setSearchText] = useState("");
@@ -285,7 +286,7 @@ export default function UnassignedTripsScreen() {
     if(!focusParams.tripId)return;
     const key=focusParams.tripId+':'+(focusParams.focusRequest || '');
     if(lastFocus.current===key)return;lastFocus.current=key;
-    setTab('ACTIVE');void openTripDetail(focusParams.tripId);
+    setTab(focusParams.tab==='CANCELLED'?'CANCELLED':'ACTIVE');void openTripDetail(focusParams.tripId);
   },[focusParams.tripId,focusParams.focusRequest,openTripDetail]);
 
   const handleCancelTrip = useCallback(async () => {
@@ -608,6 +609,7 @@ export default function UnassignedTripsScreen() {
           autoCorrect={false}
         />
         <AdminTripDateFilter onApply={pager.setDates}/>
+        <TripSortPicker value={pager.sort} onChange={pager.setSort} extra={[["accepted:desc","Nhận chuyến gần nhất"],["cancelled:desc","Hủy gần nhất"],["verified:desc","Duyệt gần nhất"]]}/>
 
         {loading ? (
           <View style={styles.loadingBox}>

@@ -1,3 +1,6 @@
+import {markAllDriverNotificationsAsRead} from "../services/notificationApi";
+import TripSortPicker from "../../mobile-chat/TripSortPicker";
+import {sortTripList} from "../../api/src/shared/tripListSort.js";
 import { AvailableTripPresentation } from "../../api/src/shared/availableTripPresentation.js";
 import { PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import NotificationContent from "../../mobile-chat/NotificationContent";
@@ -107,6 +110,8 @@ function getDriverDisplayName(profile: any) {
 
 export default function DashboardScreen() {
   const { status: rulesStatus, refresh: refreshRules } = useDriverRules();
+  const [availableSort,setAvailableSort]=useState("created:desc");
+  const [myTripSort,setMyTripSort]=useState("created:desc");
   const [activeTab, setActiveTab] = useState<DashboardTab>("AVAILABLE");
 
   const [availableTrips, setAvailableTrips] = useState<AvailableTripItem[]>([]);
@@ -138,7 +143,11 @@ export default function DashboardScreen() {
   const [menuVisible, setMenuVisible] = useState(false);
   useEffect(() => { if (menuVisible) void refreshRules(); }, [menuVisible, refreshRules]);
   const [targetNotification,setTargetNotification] = useState<DriverNotificationItem | null>(null);
-  const notificationParams = useLocalSearchParams<{notificationId?: string; openNotifications?: string; focusRequest?: string}>();
+  const focusedTripScroll=useRef<ScrollView|null>(null);
+  const focusedTripScrolled=useRef(false);
+  const focusedTripY=useRef<Record<string,number>>({});
+  const [focusedTripId,setFocusedTripId]=useState("");
+  const notificationParams = useLocalSearchParams<{notificationId?: string; openNotifications?: string; focusRequest?: string; focusTripId?: string}>();
   const [notificationModalVisible, setNotificationModalVisible] =
     useState(false);
 
@@ -867,15 +876,43 @@ export default function DashboardScreen() {
     }
   }, [markAllAsRead, unreadCount]);
 
+  useEffect(()=>{
+    const id=String(notificationParams.focusTripId||"");
+    if(!id)return;
+    let active=true;setFocusedTripId("");focusedTripY.current={};focusedTripScrolled.current=false;
+    async function openTarget(){
+      try{
+        const [available,mine]=await Promise.all([getAvailableTrips(),getMyTrips({scope:"active"})]);
+        if(!active)return;
+        if(mine.some(item=>item.id===id)){
+          setActiveTab("MY_TRIPS");await loadMyTrips();
+        }else if(available.some(item=>item.id===id)){
+          setActiveTab("AVAILABLE");await loadAvailableTrips();
+        }else{
+          Alert.alert("Chuyến không còn khả dụng","Chuyến có thể đã được nhận, hủy hoặc không còn trong danh sách của bạn.");
+          setActiveTab("AVAILABLE");await loadAvailableTrips();return;
+        }
+        if(active)setFocusedTripId(id);
+      }catch{if(active)Alert.alert("Chưa mở được chuyến","Vui lòng kiểm tra kết nối rồi bấm lại thông báo.");}
+    }
+    void openTarget();
+    return()=>{active=false;};
+  },[notificationParams.focusTripId,notificationParams.focusRequest,loadAvailableTrips,loadMyTrips]);
+  useEffect(()=>{
+    if(!focusedTripId)return;
+    const y=focusedTripY.current[focusedTripId];
+    if(y!==undefined&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
+  },[focusedTripId,activeTab,availableTrips,myTrips]);
   useEffect(() => {
     let active=true;
     setTargetNotification(null);
     if(notificationParams.openNotifications === "1") {
-      void handleOpenNotifications();
+      if(notificationParams.notificationId)setNotificationModalVisible(true);else void handleOpenNotifications();
       void refreshNotifications();
       if(notificationParams.notificationId) void fetchDriverNotifications(String(notificationParams.notificationId)).then(data=>{
         if(!active)return;
         setTargetNotification(data.items[0] || null);
+        if(data.items[0])void markAllDriverNotificationsAsRead(data.items[0].id).then(()=>refreshNotifications()).catch(()=>{});
         if(!data.items.length) Alert.alert("Thông báo không còn khả dụng","Thông báo đã được gỡ hoặc không thuộc tài khoản đang đăng nhập.");
       }).catch(()=>{if(active)Alert.alert("Chưa tải được thông báo","Vui lòng kiểm tra kết nối rồi mở lại thông báo.");});
     }
@@ -1349,7 +1386,7 @@ export default function DashboardScreen() {
       );
     }
 
-    return availableTrips.map((trip) => {
+    return sortTripList(availableTrips,availableSort).map((trip) => {
       const isAccepting = acceptingTripId === trip.id;
       const remainingSeconds = getAcceptLockRemainingSeconds(trip);
       const isLocked = remainingSeconds > 0;
@@ -1358,7 +1395,10 @@ export default function DashboardScreen() {
       const routeDisplay = getTripRouteDisplay(trip, "masked");
 
       return (
-        <View key={trip.id} style={styles.tripCard}>
+        <View key={trip.id} onLayout={event=>{
+          const y=event.nativeEvent.layout.y;focusedTripY.current[trip.id]=y;
+          if(focusedTripId===trip.id&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
+        }} style={[styles.tripCard,focusedTripId===trip.id?{borderWidth:2,borderColor:"#f97316"}:undefined]}>
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
@@ -1540,7 +1580,7 @@ export default function DashboardScreen() {
       );
     }
 
-    return visibleMyTrips.map((trip) => {
+    return sortTripList(visibleMyTrips,myTripSort).map((trip) => {
       const isChanging = changingTripId === trip.id;
       const isCanceling = cancelingTripId === trip.id;
       const isExpandedIncome = expandedIncomeTripId === trip.id;
@@ -1551,7 +1591,10 @@ export default function DashboardScreen() {
         : trip.riderName?.trim() || trip.riderPhone || "Chưa cập nhật";
 
       return (
-        <View key={trip.id} style={styles.tripCard}>
+        <View key={trip.id} onLayout={event=>{
+          const y=event.nativeEvent.layout.y;focusedTripY.current[trip.id]=y;
+          if(focusedTripId===trip.id&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
+        }} style={[styles.tripCard,focusedTripId===trip.id?{borderWidth:2,borderColor:"#f97316"}:undefined]}>
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
@@ -1800,7 +1843,7 @@ export default function DashboardScreen() {
     }
 
     const focusedNotification = notifications.find(item => item.id === targetNotification?.id) || targetNotification;
-    return sortNotifications([...(focusedNotification ? [focusedNotification] : []),...notifications.filter(item=>item.id!==focusedNotification?.id)]).map((item) => (
+    return [...(focusedNotification ? [focusedNotification] : []),...sortNotifications(notifications.filter(item=>item.id!==focusedNotification?.id))].map((item) => (
       <View key={item.id} style={[styles.notificationCard,item.id===notificationParams.notificationId ? {borderColor:"#F97316",borderWidth:2} : undefined]}>
         <View style={styles.notificationCardTop}>
           <Text style={styles.notificationBadge}>
@@ -1916,6 +1959,7 @@ export default function DashboardScreen() {
         </View>
 
         <ScrollView
+          ref={focusedTripScroll}
           contentContainerStyle={[
             styles.scrollContent,
             {
@@ -1928,6 +1972,7 @@ export default function DashboardScreen() {
           }
         >
           <ContractReminder />
+          <TripSortPicker value={activeTab==="AVAILABLE"?availableSort:myTripSort} onChange={activeTab==="AVAILABLE"?setAvailableSort:setMyTripSort} extra={[["receive:desc","Thực nhận cao nhất"],["receive:asc","Thực nhận thấp nhất"]]} disabled={!!acceptingTripId || !!changingTripId || !!cancelingTripId || availableListUpdating}/>
           {activeTab === "AVAILABLE"
             ? renderAvailableContent()
             : renderMyTripsContent()}

@@ -1,3 +1,4 @@
+import TripSortPicker from "../common/TripSortPicker.jsx";
 import TripSortHeader, { useTripSort } from "../common/TripSortHeader.jsx";
 import { partnerTripStatuses as statuses, partnerTripStatusLabel as tripStatusLabel } from "../../../../api/src/shared/partnerTripSort.js";
 import { PARTNER_COMPLETION_CONFIRMATION } from "../../../../api/src/shared/partnerTripCompletion.js";
@@ -37,7 +38,7 @@ function usePartnerApi(token,companyId) {
 }
 export function PartnerTrips({token,companyId,tripId,onSelect,onClose,renderTripHistory}) {
   const api=usePartnerApi(token,companyId);
-  const { sort, toggle } = useTripSort({ column: 'pickupTime', direction: 'desc' });
+  const { sort, toggle, setSort } = useTripSort({ column: "created", direction: "desc" });
   const [items,setItems]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(1),[status,setStatus]=useState(''),[date,setDate]=useState(''),[search,setSearch]=useState('');
   const [selected,setSelected]=useState(null),[members,setMembers]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[revision,setRevision]=useState(0);
   useEffect(()=>{
@@ -81,6 +82,7 @@ export function PartnerTrips({token,companyId,tripId,onSelect,onClose,renderTrip
     <Typography color="text.secondary">Quản lý theo giờ đón tại Việt Nam. Thông tin xe được ẩn khi chuyến kết thúc.</Typography>
     {error&&<Alert severity="error">{error}</Alert>}
     <Stack direction={{xs:'column',sm:'row'}} spacing={2}>
+      <TripSortPicker value={sort.column+":"+sort.direction} onChange={value=>{const [column,direction]=value.split(":");setSort({column,direction});setPage(1);}}/>
       <TextField label="Trạng thái" select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}} sx={{minWidth:180}}><MenuItem value="">Tất cả</MenuItem>{Object.entries(statuses).map(([k,v])=><MenuItem key={k} value={k}>{v}</MenuItem>)}</TextField>
       <TextField label="Ngày đón" type="date" value={date} onChange={e=>{setDate(e.target.value);setPage(1);}} slotProps={{inputLabel:{shrink:true}}}/>
       <ClearableSearchField onClear={() => { setSearch(""); setPage(1); }} label="Tìm mã chuyến" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}}/>

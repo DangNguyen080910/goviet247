@@ -1,3 +1,4 @@
+import TripSortPicker from "../common/TripSortPicker.jsx";
 import {useEffect,useMemo,useState} from "react";
 import {Box,Button,MenuItem,TextField,Typography} from "@mui/material";
 
@@ -16,7 +17,7 @@ export function useAdminTripPaging(tab,search,sort) {
   function receive(value){setMeta(value);if(value&&page>value.totalPages)setPage(value.totalPages);}
   return {query,page,pageSize,setPageSize,dateFrom,setDateFrom,dateTo,setDateTo,setPage,meta,receive,key};
 }
-export default function AdminTripPagination({paging:p,loading}) {
+export default function AdminTripPagination({paging:p,loading,sortControls}) {
   const total=p.meta?.total??0, pages=p.meta?.totalPages??1;
   function filterToday() {
     const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
@@ -25,6 +26,7 @@ export default function AdminTripPagination({paging:p,loading}) {
     p.setPage(1);
   }
   return <Box sx={{display:"flex",gap:1,alignItems:"center",flexWrap:"wrap",my:2}}>
+    {sortControls && <TripSortPicker value={sortControls.sort.column+":"+sortControls.sort.direction} onChange={value=>{const [column,direction]=value.split(":");sortControls.setSort({column,direction});}} extra={[["accepted:desc","Nhận chuyến gần nhất"],["cancelled:desc","Hủy gần nhất"],["verified:desc","Duyệt gần nhất"]]}/>}
     <TextField size="small" type="date" label="Giờ đón từ ngày" value={p.dateFrom} onChange={e=>{p.setDateFrom(e.target.value);if(p.dateTo&&e.target.value>p.dateTo)p.setDateTo(e.target.value);}} slotProps={{inputLabel:{shrink:true}}}/>
     <TextField size="small" type="date" label="Đến ngày" value={p.dateTo} onChange={e=>{p.setDateTo(e.target.value);if(p.dateFrom&&e.target.value&&e.target.value<p.dateFrom)p.setDateFrom(e.target.value);}} slotProps={{inputLabel:{shrink:true}}}/>
     <Button size="small" variant="outlined" onClick={filterToday}>Hôm nay</Button>

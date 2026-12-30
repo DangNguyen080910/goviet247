@@ -1,3 +1,5 @@
+import TripSortPicker from "../../components/common/TripSortPicker.jsx";
+import {sortTripList} from "../../../../api/src/shared/tripListSort.js";
 import CopyTripIdButton from "../../components/common/CopyTripIdButton.jsx";
 import {tripNotificationContent} from '../../../../api/src/shared/tripNotificationContent.js';
 import { canSelfCancelTrip } from "../../../../api/src/shared/tripSelfService.js";
@@ -321,18 +323,19 @@ export default function CustomerProfile() {
   const [trips, setTrips] = useState([]);
 
   const [dateFrom,setDateFrom]=useState("");const [dateTo,setDateTo]=useState("");
+  const [tripSort,setTripSort]=useState("created:desc");
   const [historyDates,setHistoryDates]=useState({dateFrom:"",dateTo:""});
   const [historyCursor,setHistoryCursor]=useState(null);
   const [historyLoading,setHistoryLoading]=useState(false);
   const pageRef=useRef({token:null,version:0,busy:false,cursor:null,loadedMore:false});
   async function readFirst(currentToken){
-    const [history,active,focused]=await Promise.all([getRiderTripPage(currentToken,null,"history",undefined,historyDates),getRiderTripPage(currentToken,null,"active"),focusTripId?getRiderTripPage(currentToken,null,"history",focusTripId):Promise.resolve({items:[]})]);
-    return {items:[...new Map([...history.items,...active.items,...focused.items].map(x=>[x.id,x])).values()],cursor:history.nextCursor};
+    const [history,focused]=await Promise.all([getRiderTripPage(currentToken,null,"all",undefined,historyDates,tripSort),focusTripId?getRiderTripPage(currentToken,null,"all",focusTripId):Promise.resolve({items:[]})]);
+    return {items:[...new Map([...history.items,...focused.items].map(x=>[x.id,x])).values()],cursor:history.nextCursor};
   }
   async function loadOlderTrips(){
     const state=pageRef.current;if(!state.cursor||state.busy||state.token!==token)return;
     const version=state.version;state.busy=true;setHistoryLoading(true);
-    try{const page=await getRiderTripPage(token,state.cursor,"history",undefined,historyDates);if(version!==state.version)return;
+    try{const page=await getRiderTripPage(token,state.cursor,"all",undefined,historyDates,tripSort);if(version!==state.version)return;
       setTrips(old=>[...new Map([...old,...page.items].map(x=>[x.id,x])).values()]);
       state.loadedMore=true;state.cursor=page.nextCursor;setHistoryCursor(page.nextCursor);
     }catch(e){if(version===state.version)setSnackbar({open:true,severity:"error",message:e.message});}
@@ -340,7 +343,7 @@ export default function CustomerProfile() {
   }
   function mergeFirst(prev,items){
     const ids=new Set(items.map(x=>x.id));
-    return [...items,...prev.filter(x=>["COMPLETED","CANCELLED"].includes(x.status)&&!ids.has(x.id))].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    return [...items,...prev.filter(x=>!ids.has(x.id))].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   }
   useEffect(()=>{
     if(!focusTripId||tripLoading||didFocusTrip.current===focusTripId)return;
@@ -545,7 +548,7 @@ export default function CustomerProfile() {
       document.removeEventListener("visibilitychange", handleVisibleRefresh);
       window.removeEventListener("focus", handleWindowFocus);
     };
-  }, [token,focusTripId,historyDates]);
+  }, [token,focusTripId,historyDates,tripSort]);
 
   useEffect(() => {
     if (!token || !user?.id) {
@@ -948,6 +951,7 @@ export default function CustomerProfile() {
               <Stack direction={{xs:"column",sm:"row"}} spacing={1}>
                 <TextField size="small" type="date" label="Từ ngày đón" value={dateFrom} InputLabelProps={{shrink:true}} onChange={e=>setDateFrom(e.target.value)}/>
                 <TextField size="small" type="date" label="Đến ngày đón" value={dateTo} InputLabelProps={{shrink:true}} onChange={e=>setDateTo(e.target.value)}/>
+                <TripSortPicker value={tripSort} onChange={setTripSort} extra={[["cancelled:desc","Hủy gần nhất"]]}/>
                 <Button disabled={!!(dateFrom&&dateTo&&dateFrom>dateTo)} onClick={()=>setHistoryDates({dateFrom,dateTo})}>Lọc lịch sử</Button>
                 <Button onClick={()=>{setDateFrom("");setDateTo("");setHistoryDates({dateFrom:"",dateTo:""});}}>Xoá lọc</Button>
               </Stack>
@@ -987,7 +991,7 @@ export default function CustomerProfile() {
                 </Paper>
               ) : (
                 <Stack spacing={2}>
-                  {trips.map((trip) => (
+                  {sortTripList(trips,tripSort).map((trip) => (
                     <Paper
                       key={trip.id}
                       ref={node=>{if(node)focusedTripNodes.current.set(trip.id,node);else focusedTripNodes.current.delete(trip.id);}}

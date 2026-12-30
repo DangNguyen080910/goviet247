@@ -1,3 +1,4 @@
+import {tripListOrder} from "../shared/tripListSort.js";
 import {userHistoryDates} from "../services/userHistoryDates.js";
 import {adminTripPage, adminTripPageMeta} from "../services/adminTripPage.js";
 import { isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "../shared/partnerTripCompletion.js";
@@ -732,11 +733,11 @@ export async function listMyCustomerTrips(req, res) {
       return res.json({success:true,unreadCount});
     }
     const where = { AND: [riderTripAccessWhere(riderId, phoneNumbers),
-      ...(scope === "history" ? [{status:{in:terminal}},userHistoryDates(req.query)] : scope === "active" ? [{status:{notIn:terminal}}] : []),
+      ...(scope === "history" ? [{status:{in:terminal}},userHistoryDates(req.query)] : scope === "active" ? [{status:{notIn:terminal}}] : scope === "all" && !req.query.tripId ? [{OR:[{status:{notIn:terminal}},{status:{in:terminal},...userHistoryDates(req.query)}]}] : []),
       ...(typeof req.query.tripId === "string" ? [{id:req.query.tripId}] : [])] };
     const rows = await prisma.trip.findMany({
       where,
-      orderBy: [{ createdAt: "desc" }, {id:"desc"}],
+      orderBy: req.query.sort ? tripListOrder(req.query,{allowed:["created","pickupTime","price","distance","updated","cancelled"]}) : [{createdAt:"desc"},{id:"desc"}],
       include: {
         driver: {
           select: {
@@ -919,6 +920,7 @@ export async function listAvailableTrips(req, res) {
           dispatcherNote: t.dispatcherNote || null,
           status: t.status,
           createdAt: t.createdAt,
+          verifiedAt: t.verifiedAt,
           updatedAt: t.updatedAt,
           driverAcceptOpenAt: openAt,
 
@@ -1738,7 +1740,7 @@ export async function listMyTrips(req, res) {
     const pagination = tripPagination(req.query);
     const rows = await prisma.trip.findMany({
       where,
-      orderBy: [{ updatedAt: "desc" }, {id:"desc"}],
+      orderBy: req.query.sort ? tripListOrder(req.query,{allowed:["created","pickupTime","price","distance","updated","accepted"]}) : [{updatedAt:"desc"},{id:"desc"}],
       ...(pagination?.args || {}),
       include: {
         partnerAssignedTo: { select: { displayName: true, phone: true, isActive: true, companyId: true } },
@@ -1867,7 +1869,7 @@ export async function getDriverCancelHistory(req, res) {
         driverId: driverUserId,
         ...((req.query.dateFrom||req.query.dateTo)?{trip:{is:userHistoryDates(req.query)}}:{}),
       },
-      orderBy: [{ createdAt: "desc" }, {id:"desc"}],
+      orderBy: req.query.sort ? tripListOrder(req.query,{cancelHistory:true,allowed:["created","pickupTime","price","distance","updated","cancelled"]}) : [{ createdAt: "desc" }, {id:"desc"}],
       ...(pagination?.args || {take:100}),
       include: {
         trip: {
@@ -1876,6 +1878,9 @@ export async function getDriverCancelHistory(req, res) {
             pickupAddress: true,
             dropoffAddress: true,
             pickupTime: true,
+            createdAt: true,
+            updatedAt: true,
+            distanceKm: true,
             carType: true,
             direction: true,
             destinationService: true,
@@ -1906,6 +1911,9 @@ export async function getDriverCancelHistory(req, res) {
         status: item.status,
         cancelledAt: item.approvedAt || item.createdAt,
         createdAt: item.createdAt,
+        tripCreatedAt: trip?.createdAt || item.createdAt,
+        updatedAt: trip?.updatedAt || item.createdAt,
+        distanceKm: Number(trip?.distanceKm || 0),
         approvedAt: item.approvedAt,
         tripStatusSnapshot: item.tripStatusSnapshot || null,
 
@@ -2525,7 +2533,7 @@ export async function getAssignedTrips(req, res) {
         ? { status: "CANCELLED", driverId: { not: null } }
         : { status };
 
-    const page = adminTripPage(req.query, where, {updatedAt:"desc"});
+    const page = adminTripPage(req.query, where, {createdAt:"desc"});
     const trips = await prisma.trip.findMany({
       where:page.where,
       ...page.args,
@@ -2951,7 +2959,7 @@ export async function adminChangeTripStatus(req, res) {
 export async function adminListUnverifiedTrips(req, res) {
   try {
     const moneyConfig = await prisma.tripConfig.findFirst();
-    const page = adminTripPage(req.query,{status:"PENDING",isVerified:false,cancelledAt:null},{createdAt:"asc"},200);
+    const page = adminTripPage(req.query,{status:"PENDING",isVerified:false,cancelledAt:null},{createdAt:"desc"},200);
     const items = await prisma.trip.findMany({
       where:page.where,
       ...page.args,

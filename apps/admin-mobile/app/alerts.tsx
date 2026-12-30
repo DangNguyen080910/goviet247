@@ -2,13 +2,16 @@ import TripVehicleButton from "../components/TripVehicleButton";
 import TripCode from "../components/TripCode";
 import TripHistoryButton from "../components/TripHistoryButton";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AdminAlert, blockedAlertDriverId, fetchAdminAlerts, markAdminAlertRead } from "../services/adminAlertsApi";
 import { connectAdminSocket, offAdminRealtimeEvent, onAdminRealtimeEvent } from "../services/adminSocket";
 export default function AlertsScreen() {
+  const params=useLocalSearchParams<{alertId?:string;focusRequest?:string}>();
+  const [targetId,setTargetId]=useState("");
+  useEffect(()=>{if(params.alertId){setTargetId(params.alertId);setRead("all");setQ("");}},[params.alertId,params.focusRequest]);
   const [items,setItems]=useState<AdminAlert[]>([]);
   const [read,setRead]=useState<"all"|"unread"|"read">("unread");
   const [q,setQ]=useState(""); const [loading,setLoading]=useState(false);
@@ -16,10 +19,10 @@ export default function AlertsScreen() {
   const request=useRef(0);
   const load=useCallback(async()=>{
     const id=++request.current; setLoading(true); setError("");
-    try {const rows=await fetchAdminAlerts(read);if(id===request.current)setItems(rows);}
+    try {const rows=await fetchAdminAlerts(read,targetId||undefined);if(id===request.current)setItems(rows);}
     catch(e:any){if(id===request.current)setError(e.message||"Không tải được cảnh báo.");}
     finally{if(id===request.current)setLoading(false);}
-  },[read]);
+  },[read,targetId]);
   useFocusEffect(useCallback(()=>{
     let active=true; let subscribed=false;
     const refresh=()=>{void load();}; void load();
@@ -44,14 +47,14 @@ export default function AlertsScreen() {
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12,paddingBottom:70}} refreshControl={<RefreshControl refreshing={loading} onRefresh={load}/>}>
       <Text>Nhắc hóa đơn hoa hồng lúc 21:00, cảnh báo chuyến và hội thoại. Trạng thái đã xem dùng chung với Admin Web.</Text>
       <ClearableSearchInput accessibilityLabel="Tìm cảnh báo" placeholder="Tìm mã chuyến hoặc tài xế" value={q} onChangeText={setQ} style={{backgroundColor:"white",padding:12,borderRadius:10}}/>
-      <View style={{flexDirection:"row",gap:8}}>{([['unread','Chưa xem'],['read','Đã xem'],['all','Tất cả']] as const).map(([value,label])=><Pressable accessibilityRole="button" key={value} onPress={()=>setRead(value)} style={{padding:10,borderRadius:8,backgroundColor:read===value?"#1976d2":"#e2e8f0"}}><Text style={{color:read===value?"white":"#334155"}}>{label}</Text></Pressable>)}</View>
+      <View style={{flexDirection:"row",gap:8}}>{([['unread','Chưa xem'],['read','Đã xem'],['all','Tất cả']] as const).map(([value,label])=><Pressable accessibilityRole="button" key={value} onPress={()=>{setTargetId("");setRead(value);}} style={{padding:10,borderRadius:8,backgroundColor:read===value?"#1976d2":"#e2e8f0"}}><Text style={{color:read===value?"white":"#334155"}}>{label}</Text></Pressable>)}</View>
       <Text style={{color:"#64748b"}}>Hiển thị tối đa 200 cảnh báo mới nhất theo bộ lọc. Số trên Trang chủ chỉ đếm cảnh báo chưa xem trong 24 giờ.</Text>
       {!!error&&<Text style={{color:"#b91c1c"}}>{error}</Text>}
       {loading&&!items.length&&<ActivityIndicator/>}
       {!loading&&!visible.length&&!error&&<Text>Không có cảnh báo phù hợp.</Text>}
       {visible.map(item=>{
         const driverId=blockedAlertDriverId(item);
-        return <View key={item.id} style={{backgroundColor:"white",padding:16,borderRadius:12,gap:10,borderLeftWidth:4,borderLeftColor:item.readAt?"#16a34a":"#f97316"}}>
+        return <View key={item.id} style={{backgroundColor:"white",padding:16,borderRadius:12,gap:10,borderLeftWidth:4,borderLeftColor:item.readAt?"#16a34a":"#f97316",...(targetId===item.id?{borderWidth:2,borderColor:"#f97316"}:{})}}>
           <Text style={{fontWeight:"800",fontSize:16}}>{item.alertType==="COMMISSION_INVOICE_DAILY"?"Nhắc hóa đơn hoa hồng":item.alertType==="CHAT_CONTACT_BLOCKED"?"Đã chặn gửi số điện thoại trong hội thoại":driverId?"Tài xế bị khoá bấm nhận chuyến":item.alertType==="TRIP_MILESTONE"?"Mốc chuyến GoViet247":"Cảnh báo chuyến"}</Text>
           <TripCode tripId={item.tripId}/><TripHistoryButton tripId={item.tripId}/><TripVehicleButton tripId={item.tripId}/><Text>{new Date(item.sentAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}</Text>
           <Text style={{fontSize:15,lineHeight:23}}>{item.message}</Text>

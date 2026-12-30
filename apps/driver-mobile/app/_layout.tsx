@@ -1,10 +1,10 @@
 import { DriverRulesProvider } from '../context/DriverRulesContext';
-import {chatNotificationRoute, claimNotificationResponse} from '../../api/src/shared/chatNotificationNavigation.js';
+import {driverPushRoute} from '../../api/src/shared/chatNotificationNavigation.js';
+import {usePushNavigation} from '../../mobile-chat/usePushNavigation';
 import {TripCallOverlay} from '../../mobile-chat/TripCalls';
 import { ChatInboxBadge, isChatVisible, chatPushShouldPlaySound } from "../services/tripChat";
 // Path: goviet247/apps/driver-mobile/app/_layout.tsx
-import { useEffect } from "react";
-import { Stack, router } from "expo-router";
+import { Stack, router, useRootNavigationState, usePathname } from "expo-router";
 import * as Notifications from "expo-notifications";
 import Toast, { ErrorToast } from "react-native-toast-message";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -22,64 +22,16 @@ Notifications.setNotificationHandler({
   },
 });
 
-async function handlePushNavigation(
-  response: Notifications.NotificationResponse | null,
-) {
-  if (!response) {
-    return;
-  }
-
-  if (!(await getDriverToken()) || !claimNotificationResponse(response)) return;
-
-  const data = response.notification.request.content.data || {};
-    void Notifications.clearLastNotificationResponseAsync().catch(() => {});
-  const type = String(data?.type || "")
-    .trim()
-    .toUpperCase();
-
-  const chatRoute = chatNotificationRoute(data);
-          if (chatRoute) { router.push(chatRoute as any); return; }
-
-  if (type === "NEW_TRIP") {
-    router.replace("/bootstrap");
-    return;
-  }
-
-  if (type === "SYSTEM_NOTIFICATION") {
-    router.push({pathname: "/dashboard", params: {notificationId: String(data.notificationId || ""), openNotifications: "1", focusRequest: `${response.notification.request.identifier}_${Date.now()}`}});
-    return;
-  }
-}
-
 export default function RootLayout() {
-  useEffect(() => {
-    let isMounted = true;
-
-    async function checkInitialNotification() {
-      try {
-        const lastResponse =
-          await Notifications.getLastNotificationResponseAsync();
-
-        if (isMounted && lastResponse) {
-          handlePushNavigation(lastResponse);
-        }
-      } catch (error) {
-        console.warn("[Push] getLastNotificationResponseAsync error:", error);
-      }
-    }
-
-    checkInitialNotification();
-
-    const responseSubscription =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        handlePushNavigation(response);
-      });
-
-    return () => {
-      isMounted = false;
-      responseSubscription.remove();
-    };
-  }, []);
+  const navigation=useRootNavigationState();
+  const pathname=usePathname();
+  const ready=Boolean(navigation?.key && ["/dashboard","/trip-history","/trip-chat","/wallet","/support","/feedback","/security"].includes(pathname));
+  usePushNavigation(ready,async response=>{
+    if(!await getDriverToken())return false;
+    const route=driverPushRoute(response.notification.request.content.data,response.notification.request.identifier+"_"+Date.now());
+    if(route)router.push(route as any);
+    return true;
+  });
 
   return (
     <SafeAreaProvider>

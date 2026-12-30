@@ -1,3 +1,4 @@
+import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
@@ -692,6 +693,7 @@ export default function PendingTripsScreen() {
           style={styles.searchInput}
         />
         <AdminTripDateFilter onApply={pager.setDates}/>
+        <TripSortPicker value={pager.sort} onChange={pager.setSort} extra={[["accepted:desc","Nhận chuyến gần nhất"],["cancelled:desc","Hủy gần nhất"],["verified:desc","Duyệt gần nhất"]]}/>
 
         {loading ? (
           <View style={styles.loadingWrap}>

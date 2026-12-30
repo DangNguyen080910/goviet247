@@ -34,9 +34,10 @@ type ListSystemNotificationsResponse = {
 export async function getSystemNotifications(
   audience: NotificationAudience = "RIDER",
 ) { return (await getNotificationPage(audience,undefined)).items; }
-export async function getNotificationPage(audience:NotificationAudience="RIDER",cursor?:string|null) {
+export async function getNotificationPage(audience:NotificationAudience="RIDER",cursor?:string|null,notificationId?:string) {
   const url = new URL(`${API_BASE_URL}/api/public/rider-notifications`);
   url.searchParams.set("audience", audience);
+  if(notificationId)url.searchParams.set("notificationId",notificationId);
   if(cursor!==undefined){url.searchParams.set("pageSize",cursor?"20":"50");if(cursor)url.searchParams.set("cursor",cursor);}
   const token = await getRiderToken();
   const headers: Record<string, string> = { "Content-Type": "application/json" };

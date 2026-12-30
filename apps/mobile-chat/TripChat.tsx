@@ -202,6 +202,7 @@ export default function TripChatScreen() {
       tripId?: string;
       messageId?: string;
       callId?: string;
+      focusRequest?: string;
     }>(),
     tripId = String(params.tripId || '');
   const targetMessageId = String(params.messageId || '');
@@ -358,7 +359,7 @@ export default function TripChatScreen() {
       recorder.current = null;
       sound.current?.unloadAsync().catch(() => {});
     };
-  }, [tripId, focused, targetMessageId]);
+  }, [tripId, focused, targetMessageId, params.focusRequest]);
   useEffect(() => {
     if (!recording) return;
     const timer = setInterval(() => setSeconds(s => s + 1), 1000);

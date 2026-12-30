@@ -359,7 +359,7 @@ function DriverCard({
 }
 
 export default function DriversScreen() {
-  const { driverProfileId } = useLocalSearchParams<{ driverProfileId?: string }>();
+  const { driverProfileId,focusRequest } = useLocalSearchParams<{ driverProfileId?: string;focusRequest?:string }>();
   const [items, setItems] = useState<DriverListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -466,7 +466,7 @@ export default function DriversScreen() {
     setDetailVisible(true);
     setDetailTab("INFO");
     void loadDriverDetail(driverProfileId);
-  }, [driverProfileId, loadDriverDetail]);
+  }, [driverProfileId, focusRequest, loadDriverDetail]);
 
   useEffect(() => {
     loadDrivers(false);

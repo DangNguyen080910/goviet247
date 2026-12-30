@@ -6,18 +6,19 @@ export function useAdminTripPaging<T extends {id:string}>(
   fetchPage:(query:string)=>Promise<AdminTripPage<T>>,
   setters:{setItems:React.Dispatch<React.SetStateAction<T[]>>;setLoading:(v:boolean)=>void;setRefreshing:(v:boolean)=>void;setError?:(v:string)=>void},
 ){
+  const [sort,setSort]=useState("created:desc");
   const [q,setQ]=useState(search.trim());
   const [dates,setDates]=useState({dateFrom:"",dateTo:""});
   const [meta,setMeta]=useState<AdminTripPageMeta|null>(null);
   const [moreLoading,setMoreLoading]=useState(false);
   const [pageError,setPageError]=useState("");
   useEffect(()=>{const timer=setTimeout(()=>setQ(search.trim()),300);return()=>clearTimeout(timer);},[search]);
-  const key=JSON.stringify([tab,q,dates.dateFrom,dates.dateTo]);
+  const key=JSON.stringify([tab,q,dates.dateFrom,dates.dateTo,sort]);
   const latest=useRef(key);latest.current=key;
   const transport=useRef(fetchPage);transport.current=fetchPage;
   const state=useRef({key:"",page:0,hasMore:false,busy:false,version:0});
   useEffect(()=>()=>{state.current.version++;},[key]);
-  const query=useCallback((page:number)=>new URLSearchParams({page:String(page),pageSize:"20",q,...(dates.dateFrom?{dateFrom:dates.dateFrom}:{}),...(dates.dateTo?{dateTo:dates.dateTo}:{})}).toString(),[q,dates]);
+  const query=useCallback((page:number)=>new URLSearchParams({page:String(page),pageSize:"20",q,sortBy:sort.split(":")[0],sortDirection:sort.split(":")[1],...(dates.dateFrom?{dateFrom:dates.dateFrom}:{}),...(dates.dateTo?{dateTo:dates.dateTo}:{})}).toString(),[q,dates,sort]);
   const run=useCallback(async(append:boolean,refresh:boolean)=>{
     if(latest.current!==key)return;
     const s=state.current;
@@ -46,5 +47,5 @@ export function useAdminTripPaging<T extends {id:string}>(
   },[key,query]);
   const reload=useCallback((refresh=false)=>run(false,refresh),[run]);
   const loadMore=useCallback(()=>run(true,false),[run]);
-  return {reload,loadMore,moreLoading,pageError,meta,dates,setDates,key};
+  return {reload,loadMore,moreLoading,pageError,meta,dates,setDates,sort,setSort,key};
 }

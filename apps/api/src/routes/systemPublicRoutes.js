@@ -44,7 +44,7 @@ router.get("/rider-notifications", verifyToken, async (req, res) => {
   try {
     const userId = String(req.user?.uid || req.user?.id || "").trim();
     if (!userId) return res.status(401).json({ success: false, message: "Bạn cần đăng nhập." });
-    const feed = await notificationFeed(prisma, await riderNotificationScope(prisma, userId), userId,"",req.query);
+    const feed = await notificationFeed(prisma, await riderNotificationScope(prisma, userId), userId,String(req.query.notificationId||"").trim(),req.query);
     const rows=Array.isArray(feed)?feed:feed.items;
     return res.json({ success: true,...(!Array.isArray(feed)?{nextCursor:feed.nextCursor,hasMore:feed.hasMore}:{}), items: rows.map(item => notificationItem({
       id: item.id, title: item.title, message: item.message, audience: item.audience,

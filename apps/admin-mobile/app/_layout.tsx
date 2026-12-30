@@ -1,11 +1,12 @@
 import * as Clipboard from "expo-clipboard";
-import {claimNotificationResponse} from '../../api/src/shared/chatNotificationNavigation.js';
+import {usePushNavigation} from '../../mobile-chat/usePushNavigation';
+import {getAdminToken} from '../services/storage';
 import { ChatInboxBadge, isChatVisible, chatPushShouldPlaySound } from "../services/tripChat";
 import { Alert, AppState } from "react-native";
 import TripMilestoneCelebration from "../components/TripMilestoneCelebration";
 // Path: goviet247/apps/admin-mobile/app/_layout.tsx
 import { useEffect } from "react";
-import { router, Stack } from "expo-router";
+import { router, Stack, usePathname, useRootNavigationState } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
 import {
@@ -26,7 +27,7 @@ import {
   onAdminRealtimeEvent,
 } from "../services/adminSocket";
 import AppUpdatePrompt from "../components/AppUpdatePrompt";
-import { getAdminNotificationResponseRoute } from "../services/adminNotificationNavigation";
+import { resolveAdminPushRoute } from "../services/adminNotificationNavigation";
 
 Notifications.setNotificationHandler({
   handleNotification: async notification => ({
@@ -43,6 +44,21 @@ export default function RootLayout() {
 }
 
 function RootLayoutContent() {
+  const navigation=useRootNavigationState();
+  const pathname=usePathname();
+  usePushNavigation(Boolean(navigation?.key && pathname!=="/" && pathname!=="/index" && pathname!=="/login"),async response=>{
+    const token=await getAdminToken();if(!token)return false;
+    try{
+      const route=await resolveAdminPushRoute(response.notification.request.content.data);
+      if(await getAdminToken()!==token)return true;
+      router.push(route as any);
+      return true;
+    }catch(error:any){
+      if(error?.status===401)return false;
+      Alert.alert("Không mở được thông báo",error?.status===404||error?.status===403?"Nội dung không còn khả dụng hoặc bạn không có quyền truy cập.":"Vui lòng kiểm tra kết nối và bấm lại thông báo.");
+      return true;
+    }
+  });
   useEffect(() => {
     let stopped = false;
     let retryTimer: ReturnType<typeof setInterval> | null = null;
@@ -145,23 +161,8 @@ function RootLayoutContent() {
     }, 3000);
 
     const receivedSub = Notifications.addNotificationReceivedListener(() => {
-      Notifications.setBadgeCountAsync(0).catch(() => {});
+      Notifications.setBadgeCountAsync(1).catch(() => {});
     });
-
-    void Notifications.getLastNotificationResponseAsync().then(response => {
-      if (!claimNotificationResponse(response)) return;
-      void Notifications.clearLastNotificationResponseAsync().catch(() => {});
-      router.push(getAdminNotificationResponseRoute(response) as any);
-    }).catch(() => {});
-
-    const responseSub = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
-        if (!claimNotificationResponse(response)) return;
-        Notifications.setBadgeCountAsync(0).catch(() => {});
-        Notifications.clearLastNotificationResponseAsync().catch(() => {});
-        router.push(getAdminNotificationResponseRoute(response) as any);
-      },
-    );
 
     return () => {
       stopped = true;
@@ -172,7 +173,6 @@ function RootLayoutContent() {
 
       cleanupRealtime?.();
       receivedSub.remove();
-      responseSub.remove();
       unloadAdminNotify();
     };
   }, []);

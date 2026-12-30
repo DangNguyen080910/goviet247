@@ -142,7 +142,7 @@ export default function PendingTripsTable({
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState("");
   const [trips, setTrips] = useState([]);
-  const tripSort = useTripSort();
+  const tripSort = useTripSort({column:"created",direction:"desc"});
   const paging = useAdminTripPaging(mode,searchText,tripSort.sort);
   const requestVersion=useRef(0);
   const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
@@ -267,7 +267,7 @@ export default function PendingTripsTable({
 
   return (
     <>
-      <AdminTripPagination paging={paging} loading={dangTai}/>
+      <AdminTripPagination paging={paging} sortControls={tripSort} loading={dangTai}/>
       {dangTai?<div>Đang tải danh sách chuyến…</div>:loi?<div style={{color:"crimson"}}>Lỗi: {loi} <Button onClick={taiDuLieu}>Thử lại</Button></div>:!rows.length?<div>Không có chuyến phù hợp.</div>:<>
       <AdminTableScroll label="Chuyến chưa có tài xế">
         <table

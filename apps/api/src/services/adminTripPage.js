@@ -1,7 +1,7 @@
 // Opt-in pagination keeps existing Admin app contracts compatible.
 const fail = () => Object.assign(new Error("Tham số phân trang không hợp lệ."), {status:400});
 const scalarSort = {
-  id:"id", pickup:"pickupAddress", dropoff:"dropoffAddress", car:"carType", fuel:"fuelPreference",
+  distance:"distanceKm", accepted:"acceptedAt", verified:"verifiedAt", id:"id", pickup:"pickupAddress", dropoff:"dropoffAddress", car:"carType", fuel:"fuelPreference",
   pickupTime:"pickupTime", returnTime:"returnTime", price:"totalPrice", cancelReason:"cancelReason",
   cancelledAt:"cancelledAt", rider:"riderName", created:"createdAt", updated:"updatedAt", route:"pickupAddress",
   waiting:"createdAt", alerts:"unassignedTripAlertCount", status:"status", kind:"verifiedNote",

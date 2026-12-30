@@ -211,7 +211,7 @@ router.get('/trips',wrap(async(req,res)=>{
     !["asc", "desc"].includes(direction))) throw fail("Cột hoặc thứ tự sắp xếp không hợp lệ.");
   const field = sort === undefined ? null : partnerTripSortFields[sort];
   const skip = (page - 1) * 50;
-  const defaultOrder = [{pickupTime:"desc"},{id:"desc"}];
+  const defaultOrder = [{createdAt:"desc"},{id:"desc"}];
   let rows, total;
   if (field?.value) {
     // Read only the sort key for matching trips, then load details for the requested page.

@@ -22,6 +22,9 @@ export function partnerTripStatusLabel(trip) {
 }
 
 export const partnerTripSortFields = {
+  created: { orderBy: direction => ({createdAt:direction}) },
+  updated: { orderBy: direction => ({updatedAt:direction}) },
+  distance: { orderBy: direction => ({distanceKm:direction}) },
   code: { value: trip => trip.id.slice(-8) },
   pickupTime: { orderBy: direction => ({ pickupTime: direction }) },
   returnTime: { orderBy: direction => ({ returnTime: { sort: direction, nulls: "last" } }) },

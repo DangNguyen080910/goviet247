@@ -127,7 +127,7 @@ export default function AdminTripsAssigned() {
   const [error, setError] = useState("");
   const [trips, setTrips] = useState([]);
   const [searchText, setSearchText] = useState("");
-  const tripSort = useTripSort();
+  const tripSort = useTripSort({column:"created",direction:"desc"});
   const paging = useAdminTripPaging(tab,searchText,tripSort.sort);
   const requestVersion=useRef(0);
   const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
@@ -300,7 +300,7 @@ export default function AdminTripsAssigned() {
             </Alert>
           ) : null}
 
-          <AdminTripPagination paging={paging} loading={loading}/>
+          <AdminTripPagination paging={paging} sortControls={tripSort} loading={loading}/>
       {loading ? (
             <Paper
               variant="outlined"

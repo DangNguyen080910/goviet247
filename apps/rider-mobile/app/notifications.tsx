@@ -1,8 +1,9 @@
+import {getNotificationPage,type RiderSystemNotificationItem} from "../services/notificationApi";
 import NotificationContent from "../../mobile-chat/NotificationContent";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 // Path: goviet247/apps/rider-mobile/app/notifications.tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFocusEffect, router } from "expo-router";
+import { useFocusEffect, router, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -40,9 +41,24 @@ function formatDateTime(value: string | null | undefined) {
 
 export default function RiderNotificationsScreen() {
   const insets = useSafeAreaInsets();
-  const { items, loading, refreshing, refresh, markAllAsRead, updatePreference,loadMore,hasMore,moreLoading } =
+  const { items, loading, refreshing, refresh, markAllAsRead, markAsRead, updatePreference,loadMore,hasMore,moreLoading } =
     useNotifications();
   const [errorText, setErrorText] = useState("");
+  const params=useLocalSearchParams<{notificationId?:string;focusRequest?:string}>();
+  const targetId=String(params.notificationId||"");
+  const [target,setTarget]=useState<RiderSystemNotificationItem|null>(null);
+  const markRef=useRef(markAsRead);markRef.current=markAsRead;
+  useEffect(()=>{
+    let active=true;setTarget(null);
+    if(targetId)void getNotificationPage("RIDER",undefined,targetId).then(async result=>{
+      if(!active)return;
+      const item=result.items.find(x=>x.id===targetId);
+      if(!item){setErrorText("Thông báo không còn khả dụng.");return;}
+      setTarget(item);await markRef.current(item.id);
+    }).catch(()=>{if(active)setErrorText("Chưa tải được thông báo. Vui lòng thử lại.");});
+    return()=>{active=false;};
+  },[targetId,params.focusRequest]);
+  const displayItems=target?[target,...items.filter(item=>item.id!==target.id)]:items;
 
   const loadNotifications = useCallback(
     async (options?: { silent?: boolean }) => {
@@ -64,7 +80,7 @@ export default function RiderNotificationsScreen() {
   );
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || targetId) return;
     if (!items.length) return;
 
     const timer = setTimeout(() => {
@@ -72,9 +88,9 @@ export default function RiderNotificationsScreen() {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [loading, items.length, markAllAsRead]);
+  }, [loading, items.length, markAllAsRead,targetId]);
 
-  const hasItems = useMemo(() => items.length > 0, [items]);
+  const hasItems = useMemo(() => displayItems.length > 0, [displayItems]);
 
   return (
     <SafeAreaView edges={[]} style={styles.safeArea}>
@@ -132,7 +148,7 @@ export default function RiderNotificationsScreen() {
           </View>
         ) : (
           <View style={styles.listWrap}>
-            {items.map((item, index) => {
+            {displayItems.map((item, index) => {
               const notificationData = item as any;
               const tripId = String(
                 notificationData?.data?.tripId ||
@@ -151,6 +167,7 @@ export default function RiderNotificationsScreen() {
                   style={[
                     styles.notificationCard,
                     isNewest ? styles.notificationCardNewest : null,
+                    item.id===targetId?{borderColor:"#f97316",borderWidth:2}:null,
                   ]}
 
                 >

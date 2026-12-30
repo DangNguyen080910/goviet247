@@ -74,8 +74,10 @@ export async function markAllDriverNotificationsAsRead(req, res) {
       });
     }
 
+    const targetId=typeof req.body?.notificationId==="string"?req.body.notificationId.trim():"";
     const unreadItems = await prisma.systemNotification.findMany({
       where: {
+        ...(targetId?{id:targetId}:{}),
         audience: "DRIVER",
         isActive: true,
         OR: [
@@ -114,7 +116,7 @@ export async function markAllDriverNotificationsAsRead(req, res) {
     return res.json({
       success: true,
       message: "Đã đánh dấu đọc tất cả thông báo tài xế.",
-      unreadCount: 0,
+      unreadCount: targetId ? await prisma.systemNotification.count({where:{...driverNotificationScope(userId),reads:{none:{userId}}}}) : 0,
     });
   } catch (err) {
     console.error(

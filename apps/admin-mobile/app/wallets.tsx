@@ -192,7 +192,7 @@ async function copyToClipboard(value: string | null | undefined) {
 }
 
 export default function WalletsScreen() {
-  const params = useLocalSearchParams<{ tab?: string }>();
+  const params = useLocalSearchParams<{ tab?: string;withdrawRequestId?:string;focusRequest?:string }>();
   const requestedTab = String(params.tab || "").toUpperCase();
   const initialTab: WalletTabKey = TAB_ITEMS.some(
     (item) => item.key === requestedTab,
@@ -214,6 +214,7 @@ export default function WalletsScreen() {
   });
   const withdrawSearch = useWalletRecordSearch(fetchWithdrawRequests);
   const ledgerSearch = useWalletRecordSearch(fetchLedgerTransactions);
+  useEffect(()=>{if(params.withdrawRequestId){setActiveTab("WITHDRAWS");withdrawSearch.setQuery(params.withdrawRequestId);}},[params.withdrawRequestId,params.focusRequest,withdrawSearch.setQuery]);
   const { items: withdrawItems, setItems: setWithdrawItems } = withdrawSearch;
   const { items: ledgerItems } = ledgerSearch;
 
@@ -914,7 +915,7 @@ export default function WalletsScreen() {
           </View>
         ) : (
           withdrawItems.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <View key={item.id} style={[styles.card,item.id===params.withdrawRequestId?{borderWidth:2,borderColor:"#f97316"}:undefined]}>
               <View style={styles.cardHeaderRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cardTitle}>

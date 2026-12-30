@@ -84,3 +84,22 @@ export function getAdminNotificationResponseRoute(
     response?.notification?.request?.content?.data as NotificationData,
   );
 }
+
+export async function resolveAdminPushRoute(data: NotificationData) {
+  let original=getAdminNotificationRoute(data);
+  const path=original.split("?")[0];
+  const keys:Record<string,string>={"/drivers":"driverProfileId","/feedback":"feedbackId","/wallets":"withdrawRequestId","/alerts":"alertId"};
+  const key=keys[path];
+  if(key&&data?.[key])original+=(original.includes("?")?"&":"?")+key+"="+encodeURIComponent(String(data[key]))+"&focusRequest="+Date.now()+"_"+(++focusSequence);
+  if(path==="/trip-chat")original+=(original.includes("?")?"&":"?")+"focusRequest="+Date.now()+"_"+(++focusSequence);
+  if(!/^\/(pending-trips|assigned-trips|unassigned-trips)(\?|$)/.test(original) || !data?.tripId)return original;
+  const {adminRequest}=await import("./adminRequest");
+  const raw=await adminRequest(`/api/admin/trips/${encodeURIComponent(String(data.tripId))}`,{method:"GET",cache:"no-store"});
+  const trip=raw.item||raw.trip||raw.data||raw;
+  const status=normalize(trip.status);
+  let route="/assigned-trips?tab="+encodeURIComponent(status||"ACCEPTED");
+  if(status==="PENDING")route=trip.isVerified||trip.verifiedAt?"/unassigned-trips":"/pending-trips?tab=PENDING";
+  if(status==="CANCELLED"&&!trip.isVerified&&!trip.verifiedAt)route="/pending-trips?tab=CANCELLED";
+  if(status==="CANCELLED"&&(trip.isVerified||trip.verifiedAt)&&!trip.driverId&&!trip.driver?.id)route="/unassigned-trips?tab=CANCELLED";
+  return route+(route.includes("?")?"&":"?")+"tripId="+encodeURIComponent(String(data.tripId))+"&focusRequest="+Date.now()+"_"+(++focusSequence);
+}

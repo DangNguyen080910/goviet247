@@ -94,7 +94,7 @@ export default function AdminTrips() {
   const [selectedTripId, setSelectedTripId] = useState("");
   const [cancelTripId, setCancelTripId] = useState("");
   const [searchText, setSearchText] = useState("");
-  const tripSort = useTripSort();
+  const tripSort = useTripSort({column:"created",direction:"desc"});
   const paging = useAdminTripPaging(tab,searchText,tripSort.sort);
   const requestVersion=useRef(0);
   const latestQuery=useRef(""); latestQuery.current=paging.key+"|"+paging.query;
@@ -177,7 +177,7 @@ export default function AdminTrips() {
         sx={{ mb: 2, maxWidth: 520 }}
       />
 
-      <AdminTripPagination paging={paging} loading={loading}/>
+      <AdminTripPagination paging={paging} sortControls={tripSort} loading={loading}/>
       {loading ? (
         <Stack direction="row" alignItems="center" gap={2} sx={{ py: 3 }}>
           <CircularProgress size={22} />

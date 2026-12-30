@@ -57,8 +57,8 @@ export async function getMyTrips(token) {
   });
 }
 
-export async function getRiderTripPage(token,cursor=null,scope="history",tripId,dates) {
- const qs=new URLSearchParams({scope,...(scope==="history"?{pageSize:"20"}:{}),...(cursor?{cursor}:{}),...(tripId?{tripId}:{}),...(dates?.dateFrom?{dateFrom:dates.dateFrom}:{}),...(dates?.dateTo?{dateTo:dates.dateTo}:{})});
+export async function getRiderTripPage(token,cursor=null,scope="history",tripId,dates,sort="created:desc") {
+ const qs=new URLSearchParams({scope,sort,...((scope==="history"||scope==="all"&&!tripId)?{pageSize:"20"}:{}),...(cursor?{cursor}:{}),...(tripId?{tripId}:{}),...(dates?.dateFrom?{dateFrom:dates.dateFrom}:{}),...(dates?.dateTo?{dateTo:dates.dateTo}:{})});
  const res=await fetchWithTimeout(`${API_BASE}/api/trips/my?${qs}`,{headers:{Authorization:`Bearer ${token}`}});
  const data=await res.json(); if(!res.ok||!data.success)throw new Error(data.message||"Không tải được chuyến.");
  return {items:data.items||[],nextCursor:data.nextCursor||null};

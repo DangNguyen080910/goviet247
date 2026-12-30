@@ -86,7 +86,7 @@ export async function fetchDriverNotifications(notificationId?: string, cursor?:
   };
 }
 
-export async function markAllDriverNotificationsAsRead(): Promise<{
+export async function markAllDriverNotificationsAsRead(notificationId?:string): Promise<{
   unreadCount: number;
 }> {
   const token = await getDriverToken();
@@ -98,6 +98,7 @@ export async function markAllDriverNotificationsAsRead(): Promise<{
   const url = buildDriverNotificationUrl("/mark-all-read");
   const res = await fetch(url, {
     method: "POST",
+    ...(notificationId?{body:JSON.stringify({notificationId})}:{}),
      headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

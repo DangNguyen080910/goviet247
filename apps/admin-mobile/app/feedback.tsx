@@ -4,7 +4,7 @@ import TripHistoryButton from "../components/TripHistoryButton";
 import { tripRoutePoints } from '../../api/src/shared/tripRoute.js';
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 // Path: goviet247/apps/admin-mobile/app/feedback.tsx
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -270,6 +270,8 @@ function FeedbackCard({
 }
 
 export default function FeedbackScreen() {
+  const {feedbackId,focusRequest}=useLocalSearchParams<{feedbackId?:string;focusRequest?:string}>();
+  useEffect(()=>{if(feedbackId)void openDetail(feedbackId);},[feedbackId,focusRequest]);
   const [groupTab, setGroupTab] = useState<GroupTab>("pending");
   const [q, setQ] = useState("");
   const [qDebounced, setQDebounced] = useState("");

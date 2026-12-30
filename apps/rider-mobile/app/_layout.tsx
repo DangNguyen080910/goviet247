@@ -1,9 +1,10 @@
-import {chatNotificationRoute, claimNotificationResponse} from '../../api/src/shared/chatNotificationNavigation.js';
+import {riderPushRoute} from '../../api/src/shared/chatNotificationNavigation.js';
+import {usePushNavigation} from '../../mobile-chat/usePushNavigation';
 import {TripCallOverlay} from '../../mobile-chat/TripCalls';
 import { isChatVisible } from "../services/tripChat";
 // Path: goviet247/apps/rider-mobile/app/_layout.tsx
 import { useEffect, useRef, useState } from "react";
-import { Tabs, router, usePathname } from "expo-router";
+import { Tabs, router, usePathname, useRootNavigationState } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "react-native";
@@ -37,55 +38,6 @@ import { ensureRiderNotificationPermission } from "../services/pushRegister";
 import { startRiderIncomingCallSync } from "../services/riderIncomingCalls";
 
 configureRiderNotificationHandler();
-
-function handlePushNavigation(
-  response: Notifications.NotificationResponse | null,
-) {
-  if (!response || !claimNotificationResponse(response)) {
-    return;
-  }
-
-  try {
-    const data = response.notification.request.content.data || {};
-    void Notifications.clearLastNotificationResponseAsync().catch(() => {});
-
-    const type = String(data?.type || "")
-      .trim()
-      .toUpperCase();
-
-    console.log("[RiderPush] tapped type =", type);
-
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        try {
-          const chatRoute = chatNotificationRoute(data);
-          if (chatRoute) { router.push(chatRoute as any); return; }
-          if (type === "SYSTEM_NOTIFICATION") {
-            router.replace("/notifications");
-            return;
-          }
-
-          if (type === "TRIP_STATUS_CHANGED") {
-            const tripId = String(data?.tripId || "").trim();
-
-            if (tripId) {
-              router.replace(
-                `/trip-history?focusTripId=${encodeURIComponent(tripId)}`,
-              );
-              return;
-            }
-
-            router.replace("/trip-history");
-          }
-        } catch (error) {
-          console.warn("[RiderPush] navigate error:", error);
-        }
-      }, 1500);
-    });
-  } catch (error) {
-    console.warn("[RiderPush] handle tap error:", error);
-  }
-}
 
 function TabsNavigator() {
   const { unreadCount: notificationUnreadCount } = useNotifications();
@@ -262,10 +214,17 @@ function GuestTabsNavigator({ userId }: { userId: string }) {
 
 function RootLayoutInner() {
   const pathname = usePathname();
+  const navigation = useRootNavigationState();
   const connectedUserIdRef = useRef("");
   const [riderUserId, setRiderUserId] = useState("");
   const [ready, setReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  usePushNavigation(Boolean(navigation?.key && ready && isAuthenticated && riderUserId && pathname!=="/bootstrap" && pathname!=="/"),async response=>{
+    if(!await getRiderToken())return false;
+    const route=riderPushRoute(response.notification.request.content.data, response.notification.request.identifier+"_"+Date.now());
+    if(route)router.push(route as any);
+    return true;
+  });
 
   useEffect(() => {
     void ensureRiderNotificationPermission().catch(error => {
@@ -280,26 +239,6 @@ function RootLayoutInner() {
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function checkInitialNotification() {
-      try {
-        const lastResponse =
-          await Notifications.getLastNotificationResponseAsync();
-
-        if (isMounted && lastResponse) {
-          handlePushNavigation(lastResponse);
-        }
-      } catch (error) {
-        console.warn(
-          "[RiderPush] getLastNotificationResponseAsync error:",
-          error,
-        );
-      }
-    }
-
-    void checkInitialNotification();
-
     const receivedSubscription = Notifications.addNotificationReceivedListener(
       async (notification) => {
         try {
@@ -319,16 +258,7 @@ function RootLayoutInner() {
       },
     );
 
-    const responseSubscription =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        handlePushNavigation(response);
-      });
-
-    return () => {
-      isMounted = false;
-      receivedSubscription.remove();
-      responseSubscription.remove();
-    };
+    return () => { receivedSubscription.remove(); };
   }, []);
 
   useEffect(() => {

@@ -31,6 +31,7 @@ type NotificationContextValue = {
   refreshing: boolean;
   refresh: (options?: { silent?: boolean }) => Promise<void>;
   markAllAsRead: () => Promise<void>;
+  markAsRead: (id:string) => Promise<void>;
   loadMore:()=>Promise<void>;hasMore:boolean;moreLoading:boolean;
   updatePreference: (id: string, changes: { isPinned?: boolean; isCollapsed?: boolean }) => Promise<void>;
 };
@@ -157,6 +158,11 @@ export function NotificationProvider({
     }
   }, [items, normalizedUserId,readIds]);
 
+  const markAsRead=useCallback(async(id:string)=>{
+    if(!normalizedUserId||!id)return;
+    const next=[...new Set([...readIds,id])];
+    await saveRiderNotificationReadIds(normalizedUserId,next);setReadIds(next);
+  },[normalizedUserId,readIds]);
   const unreadCount = useMemo(() => {
     const readIdSet = new Set(readIds);
 
@@ -180,10 +186,10 @@ export function NotificationProvider({
       refreshing,
       refresh,
       loadMore,hasMore:!!cursor,moreLoading,
-      markAllAsRead,
+      markAllAsRead,markAsRead,
       updatePreference,
     }),
-    [items, unreadCount, loading, refreshing, refresh, markAllAsRead, updatePreference,loadMore,cursor,moreLoading],
+    [items, unreadCount, loading, refreshing, refresh, markAllAsRead, markAsRead, updatePreference,loadMore,cursor,moreLoading],
   );
 
   return (

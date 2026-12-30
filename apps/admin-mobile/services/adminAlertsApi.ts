@@ -1,7 +1,7 @@
 import { adminRequest } from "./adminRequest";
 export type AdminAlert = { id:string; tripId:string; alertType:string; level:number; message:string; sentAt:string; readAt:string|null; readBy:string|null };
-export async function fetchAdminAlerts(read: "all"|"unread"|"read") {
-  const result = await adminRequest(`/api/admin/alerts?read=${read}&limit=200`);
+export async function fetchAdminAlerts(read: "all"|"unread"|"read",alertId?:string) {
+  const result = await adminRequest(`/api/admin/alerts?read=${read}&limit=200${alertId?"&alertId="+encodeURIComponent(alertId):""}`);
   return (Array.isArray(result?.alerts) ? result.alerts : []) as AdminAlert[];
 }
 export async function markAdminAlertRead(id:string) {

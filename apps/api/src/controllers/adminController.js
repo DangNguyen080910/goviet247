@@ -2901,7 +2901,7 @@ export function makeAdminController(prisma) {
         if (!["all", "unread", "read"].includes(read)) return res.status(400).json({ success: false, message: "Bộ lọc đã xem không hợp lệ." });
 
         const rows = await prisma.adminAlertLog.findMany({
-          where: read === "unread" ? { readAt: null } : read === "read" ? { readAt: { not: null } } : {},
+          where: {...(read === "unread" ? { readAt: null } : read === "read" ? { readAt: { not: null } } : {}),...(typeof req.query.alertId==="string"&&req.query.alertId?{id:req.query.alertId}:{})},
           orderBy: { sentAt: "desc" },
           take: limit,
         });
@@ -3224,7 +3224,7 @@ export function makeAdminController(prisma) {
         if (verified === "1") where.isVerified = true;
         if (verified === "0") where.isVerified = false;
 
-        const page=adminTripPage(req.query,where,{createdAt:"asc"},200);
+        const page=adminTripPage(req.query,where,{createdAt:"desc"},200);
         const trips = await prisma.trip.findMany({
           where:page.where,
           ...page.args,
@@ -4925,7 +4925,7 @@ export function makeAdminController(prisma) {
     async listUnverifiedCancelledTrips(req, res) {
       try {
         const moneyConfig = await prisma.tripConfig.findFirst();
-        const page=adminTripPage(req.query,{status:"CANCELLED",isVerified:false},{cancelledAt:"desc"},200);
+        const page=adminTripPage(req.query,{status:"CANCELLED",isVerified:false},{createdAt:"desc"},200);
         const trips = await prisma.trip.findMany({
           where:page.where,
           ...page.args,
@@ -4967,7 +4967,7 @@ export function makeAdminController(prisma) {
     async listPendingCancelledTrips(req, res) {
       try {
         const moneyConfig = await prisma.tripConfig.findFirst();
-        const page=adminTripPage(req.query,{status:"CANCELLED",isVerified:true},{cancelledAt:"desc"},200);
+        const page=adminTripPage(req.query,{status:"CANCELLED",isVerified:true},{createdAt:"desc"},200);
         const trips = await prisma.trip.findMany({
           where:page.where,
           ...page.args,
