@@ -6,7 +6,7 @@ const ts = require('typescript');
 const source = fs.readFileSync(path.join(__dirname, '../apps/rider-mobile/app/booking.tsx'), 'utf8');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 function harness(stops) {
-  const endMarker = stops ? '  }, [stops, stopPlaces, activeStopIndex, gpsLocation?.lat, gpsLocation?.lng]);' : '  }, [pickupAddress, gpsLocation?.lat, gpsLocation?.lng]);';
+  const endMarker = stops ? '  }, [stops, stopPlaces, activeStopIndex, gpsLocation?.lat, gpsLocation?.lng]);' : '  }, [pickupAddress, pickupPlace, gpsLocation?.lat, gpsLocation?.lng]);';
   const end = source.indexOf(endMarker) + endMarker.length;
   const start = source.lastIndexOf('  useEffect(() => {', end);
   assert.ok(start >= 0 && end > start);
@@ -31,7 +31,7 @@ function harness(stops) {
       if (cleanup) cleanup();
       if (stops) deps.suppressStopSearchMapRef.current[0] = suppressed;
       else deps.suppressPickupSearchRef.current = suppressed;
-      const inputs = { pickupAddress: keyword, stops: [keyword], activeStopIndex: 0, stopPlaces: [null] };
+      const inputs = { pickupAddress: keyword, pickupPlace: suppressed && !stops ? { placeId: "selected" } : null, stops: [keyword], activeStopIndex: 0, stopPlaces: [null] };
       const context = { ...deps, ...inputs };
       new Function(...Object.keys(context), js)(...Object.values(context));
     },

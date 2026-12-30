@@ -14,7 +14,7 @@ function routeHarness(mobile, getRoute) {
   const start = text.indexOf(mobile ? '  async function refreshRouteFromPlaces' : '  const refreshRouteFromPlaces');
   const end = text.indexOf(mobile ? '  async function handleSelectPickupOption' : '  const resetFormAfterSuccess', start);
   const state = {};
-  const deps = { getRoute, latestRouteRequestRef: { current: 0 }, routeInputKeyRef: { current: 'old' }, setToast() {}, Alert: { alert() {} } };
+  const deps = { getRoute, hasPlaceCoords: p => p?.lat != null && p?.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)), latestRouteRequestRef: { current: 0 }, routeInputKeyRef: { current: 'old' }, setToast() {}, Alert: { alert() {} } };
   for (const name of ['DistanceKm', 'DriveMinutes', 'OutboundDriveMinutes', 'ReturnDriveMinutes', 'IsRouteLoading', 'RouteReadyKey']) deps['set' + name] = value => { state[name] = value; };
   deps.resetRouteState = () => { for (const name of ['DistanceKm','DriveMinutes','OutboundDriveMinutes','ReturnDriveMinutes']) state[name] = ''; };
   const js = ts.transpileModule(text.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
@@ -77,3 +77,62 @@ test('Web: a blank destination row does not block a selected route', async () =>
   assert.equal(calls.length, 1);
   assert.equal(h.state.RouteReadyKey, '');
 });
+
+for (const mobile of [false, true]) {
+  const label = mobile ? 'Mobile' : 'Web';
+  function pickupMoveHarness() {
+    const text = source(mobile);
+    const start = text.indexOf(mobile ? '  function handleMovePickup(' : '  const handleMovePickup =');
+    const end = text.indexOf(mobile ? '  function handleRemoveStop(' : '  const handleRemoveStop =', start);
+    const js = ts.transpileModule(text.slice(start, end), {compilerOptions: {target: ts.ScriptTarget.ES2020}}).outputText;
+    const state = { PickupAddress: 'A', PickupPlace: pickup, AdditionalPickupRows: [
+      { id: 1, address: 'B', place: a }, { id: 2, address: 'C', place: b },
+    ], Quote: {totalPrice: 700000}, DistanceKm: '80', RouteReadyKey: 'old' };
+    const deps = { isCreating: false, nextPickupId: {current: 3}, pickupSelectionRequestRef: {current: 0},
+      latestRouteRequestRef: {current: 10}, suppressPickupSearchRef: {current: false} };
+    for (const key of ['PickupAddress','PickupPlace','AdditionalPickupRows','Quote','DistanceKm','DriveMinutes','OutboundDriveMinutes','ReturnDriveMinutes','RouteReadyKey','PickupOptions','PickupLoading','ShowPickupOptions','ShouldScrollToQuote']) {
+      deps['set' + key] = value => { state[key] = value; };
+    }
+    deps.resetRouteState = () => { for (const key of ['DistanceKm','DriveMinutes','OutboundDriveMinutes','ReturnDriveMinutes']) state[key] = ''; };
+    return {state, deps, move(index, offset) {
+      const context = {...deps, pickupAddress:state.PickupAddress, pickupPlace:state.PickupPlace,
+        additionalPickupRows:state.AdditionalPickupRows, pickupCount:state.AdditionalPickupRows.length+1};
+      return new Function(...Object.keys(context), js+';return handleMovePickup;')(...Object.values(context))(index,offset);
+    }};
+  }
+  test(label + ': pickup 1 may move down and back, preserving address and coordinates, discarding old quote', async () => {
+    const h = pickupMoveHarness();
+    h.move(0, 1);
+    assert.equal(h.state.PickupAddress, 'B');
+    assert.equal(h.state.PickupPlace, a);
+    assert.deepEqual(h.state.AdditionalPickupRows, [{id:3,address:'A',place:pickup},{id:2,address:'C',place:b}]);
+    assert.equal(h.deps.pickupSelectionRequestRef.current, 1);
+    assert.equal(h.deps.latestRouteRequestRef.current, 11);
+    assert.equal(h.state.Quote, null); assert.equal(h.state.DistanceKm, ''); assert.equal(h.state.RouteReadyKey, '');
+    h.move(1,-1);
+    assert.equal(h.state.PickupPlace, pickup);
+    assert.deepEqual(h.state.AdditionalPickupRows.map(row=>row.place), [a,b]);
+  });
+  test(label + ': adjacent extra pickups swap as records without changing primary; invalid moves are no-ops', () => {
+    const h = pickupMoveHarness();
+    h.move(2, 1); h.move(0,-1); h.move(0,2);
+    assert.equal(h.state.Quote.totalPrice, 700000);
+    h.move(1,1);
+    assert.equal(h.state.PickupPlace,pickup);
+    assert.deepEqual(h.state.AdditionalPickupRows.map(row=>row.id),[2,1]);
+    assert.deepEqual(h.state.AdditionalPickupRows.map(row=>row.place),[b,a]);
+    assert.equal(h.deps.pickupSelectionRequestRef.current,0);
+  });
+  test(label + ': reordered pickups are sent to the route service in new order for both directions', async () => {
+    const h = pickupMoveHarness(); h.move(1,-1); h.move(2,-1);
+    const calls=[];
+    const r=routeHarness(mobile, async (points,returnPickupCount)=>{calls.push({points,returnPickupCount});return {distanceKm:90,durationMinutes:120};});
+    const destination={placeId:'end',lat:13,lng:109};
+    const opts=mobile?{pickupRows:h.state.AdditionalPickupRows}:{additionalPickupRows:h.state.AdditionalPickupRows};
+    await r.refresh(h.state.PickupPlace,[destination],['D'],'ONE_WAY',opts);
+    await r.refresh(h.state.PickupPlace,[destination],['D'],'ROUND_TRIP',opts);
+    const points=[a,b,pickup,destination].map(({lat,lng})=>({lat,lng}));
+    assert.deepEqual(calls[0],{points,returnPickupCount:undefined});
+    assert.deepEqual(calls[1],{points,returnPickupCount:3});
+  });
+}

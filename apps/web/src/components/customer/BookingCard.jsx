@@ -113,7 +113,23 @@ const mergeVietnamLocationOptions = (keyword, googleItems = []) => {
   return uniquePlaceSuggestions([...vietnamItems, ...normalizedGoogleItems]).slice(0, 15);
 };
 
-function AdditionalPickupField({ row, number, gps, normalizePlace, onChange, onRemove }) {
+function PickupOrderButtons({ index, count, onMove, disabled = false }) {
+  if (count < 2) return null;
+  return <Stack spacing={0}>
+    {[-1, 1].map(offset => (
+      <IconButton key={offset} size="small"
+        aria-label={`Chuyển điểm đón ${index + 1} ${offset < 0 ? "lên" : "xuống"}`}
+        title={offset < 0 ? "Chuyển lên" : "Chuyển xuống"}
+        disabled={disabled || index + offset < 0 || index + offset >= count}
+        onClick={() => onMove(index, offset)}
+        sx={{ minWidth: 32, minHeight: 32 }}>
+        {offset < 0 ? "↑" : "↓"}
+      </IconButton>
+    ))}
+  </Stack>;
+}
+
+function AdditionalPickupField({ row, number, gps, normalizePlace, onChange, onRemove, orderControls }) {
   const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selecting, setSelecting] = useState(false);
@@ -182,6 +198,7 @@ function AdditionalPickupField({ row, number, gps, normalizePlace, onChange, onR
         placeholder="Nhập địa chỉ và chọn từ gợi ý" error={selectionError || needsSelection}
         helperText={selectionError ? "Chưa xác minh được địa chỉ. Vui lòng chọn lại." : needsSelection ? ADDRESS_SELECTION_WARNING : undefined} />}
     />
+    {orderControls}
     <IconButton aria-label={`Xóa điểm đón ${number}`} onClick={onRemove}><DeleteOutlineIcon /></IconButton>
   </Stack>;
 }
@@ -734,6 +751,35 @@ export default function BookingCard({ partner = null }) {
     setStopPlaces(swap(stopPlaces));
   };
 
+  const handleMovePickup = (index, offset) => {
+    const target = index + offset;
+    if (isCreating || index < 0 || index >= pickupCount || target < 0 || target >= pickupCount || Math.abs(offset) !== 1) return;
+
+    const next = [...additionalPickupRows];
+    if (index === 0 || target === 0) {
+      const row = next[0];
+      // New identity for the demoted primary: a pending detail request from the
+      // promoted field must not update the address now occupying its old slot.
+      next[0] = { id: nextPickupId.current++, address: pickupAddress, place: pickupPlace };
+      pickupSelectionRequestRef.current += 1;
+      setPickupOptions([]);
+      setPickupLoading(false);
+      setPickupAddress(row.address);
+      setPickupPlace(row.place);
+    } else {
+      [next[index - 1], next[target - 1]] = [next[target - 1], next[index - 1]];
+    }
+
+    latestRouteRequestRef.current += 1;
+    setRouteReadyKey("");
+    setDistanceKm("");
+    setDriveMinutes("");
+    setOutboundDriveMinutes("");
+    setReturnDriveMinutes("");
+    setQuote(null);
+    setAdditionalPickupRows(next);
+  };
+
   const handleRemoveStop = (idx) => {
     const nextStops = stops.filter((_, i) => i !== idx);
     const nextPlaces = stopPlaces.filter((_, i) => i !== idx);
@@ -998,6 +1044,7 @@ export default function BookingCard({ partner = null }) {
     destinationAnchorAddress,
     tripConfig.destinationServiceConfig,
     pickupAddress,
+    additionalPickupRows,
     stops,
     pickupDate,
     pickupTimeOnly,
@@ -1284,6 +1331,7 @@ export default function BookingCard({ partner = null }) {
   };
 
   const resetFormAfterSuccess = () => {
+    pickupSelectionRequestRef.current += 1;
     setPickupAddress("");
     setPickupPlace(null);
     setPickupOptions([]);
@@ -1924,7 +1972,9 @@ export default function BookingCard({ partner = null }) {
                   </Button>
                 </Stack>
 
+                <Stack direction="row" spacing={1} alignItems="flex-start">
                 <Autocomplete
+                  fullWidth
                   freeSolo
                   options={pickupOptions}
                   getOptionKey={option => option?.placeId || option}
@@ -2000,6 +2050,8 @@ export default function BookingCard({ partner = null }) {
                     />
                   )}
                 />
+                  <PickupOrderButtons index={0} count={pickupCount} onMove={handleMovePickup} disabled={isCreating} />
+                </Stack>
 
                 {additionalPickupRows.map((row, index) => (
                   <AdditionalPickupField
@@ -2008,6 +2060,7 @@ export default function BookingCard({ partner = null }) {
                     number={index + 2}
                     gps={gpsLocation}
                     normalizePlace={normalizeSelectedPlace}
+                    orderControls={<PickupOrderButtons index={index + 1} count={pickupCount} onMove={handleMovePickup} disabled={isCreating} />}
                     onChange={value => setAdditionalPickupRows(rows =>
                       rows.map(item => item.id === row.id ? { ...item, ...value } : item))}
                     onRemove={() => setAdditionalPickupRows(rows => rows.filter(item => item.id !== row.id))}

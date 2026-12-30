@@ -2,7 +2,7 @@ import { ADDRESS_SELECTION_WARNING, uniquePlaceSuggestions, BOOKING_ADDRESS_HINT
 import { regionalRoutePoints } from "../../api/src/shared/regionalPricing.js";
 import { showPermissionSettings } from '../../mobile-chat/permissionHelp';
 // Path: goviet247/apps/rider-mobile/app/booking.tsx
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { router, useFocusEffect } from "expo-router";
 import DateTimePicker, {
   DateTimePickerEvent,
@@ -191,14 +191,37 @@ type PlaceDetail = {
 
 type AdditionalPickup = { id: number; address: string; place: PlaceDetail | null };
 
+function PickupOrderButtons({ index, count, onMove, disabled = false }: {
+  index: number;
+  count: number;
+  onMove: (index: number, offset: number) => void;
+  disabled?: boolean;
+}) {
+  if (count < 2) return null;
+  return <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+    {[-1, 1].map(offset => {
+      const blocked = disabled || index + offset < 0 || index + offset >= count;
+      return <Pressable key={offset} disabled={blocked}
+        accessibilityRole="button"
+        accessibilityLabel={`Chuyển điểm đón ${index + 1} ${offset < 0 ? "lên" : "xuống"}`}
+        accessibilityState={{ disabled: blocked }}
+        onPress={() => onMove(index, offset)}
+        style={{ padding: 10, minHeight: 44, opacity: blocked ? 0.35 : 1 }}>
+        <Text>{offset < 0 ? "↑ Lên" : "↓ Xuống"}</Text>
+      </Pressable>;
+    })}
+  </View>;
+}
+
 function AdditionalPickupField({
-  pickup, number, gps, onChange, onRemove,
+  pickup, number, gps, onChange, onRemove, orderControls,
 }: {
   pickup: AdditionalPickup;
   number: number;
   gps: { lat: number; lng: number } | null;
   onChange: (value: Omit<AdditionalPickup, "id">) => void;
   onRemove: () => void;
+  orderControls?: ReactNode;
 }) {
   const [options, setOptions] = useState<PlaceSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
@@ -260,6 +283,7 @@ function AdditionalPickupField({
         <Text style={styles.smallButtonText}>Xóa</Text>
       </Pressable>
     </View>
+    {orderControls}
     <TextInput
       accessibilityLabel={`Điểm đón ${number}`}
       value={pickup.address}
@@ -593,6 +617,7 @@ export default function RiderBookingScreen() {
   const suppressPickupSearchRef = useRef(false);
   const suppressStopSearchMapRef = useRef<Record<number, boolean>>({});
   const latestRouteRequestRef = useRef(0);
+  const pickupSelectionRequestRef = useRef(0);
   const [shouldScrollToQuote, setShouldScrollToQuote] = useState(false);
   const [quoteCardY, setQuoteCardY] = useState(0);
 
@@ -967,7 +992,7 @@ export default function RiderBookingScreen() {
       clearTimeout(pickupSearchTimerRef.current);
     }
 
-    if (suppressPickupSearchRef.current) {
+    if (suppressPickupSearchRef.current || pickupPlace) {
       suppressPickupSearchRef.current = false;
       setPickupOptions([]);
       setPickupLoading(false);
@@ -1021,7 +1046,7 @@ export default function RiderBookingScreen() {
         clearTimeout(pickupSearchTimerRef.current);
       }
     };
-  }, [pickupAddress, gpsLocation?.lat, gpsLocation?.lng]);
+  }, [pickupAddress, pickupPlace, gpsLocation?.lat, gpsLocation?.lng]);
 
   useEffect(() => {
     let active = true;
@@ -1124,6 +1149,7 @@ export default function RiderBookingScreen() {
     destinationAnchorAddress,
     tripConfig.destinationServiceConfig,
     pickupAddress,
+    additionalPickupRows,
     stops,
     pickupTime,
     returnTime,
@@ -1313,6 +1339,7 @@ export default function RiderBookingScreen() {
   }
 
   async function handleSelectPickupOption(option: PlaceSuggestion) {
+    const requestId = ++pickupSelectionRequestRef.current;
     try {
       setPickupLoading(true);
 
@@ -1320,6 +1347,7 @@ export default function RiderBookingScreen() {
         ? option
         : await getPlaceDetail(String(option?.placeId || "").trim());
 
+      if (pickupSelectionRequestRef.current !== requestId) return;
       const detail = normalizeSelectedPlace(option, rawDetail);
 
       suppressPickupSearchRef.current = true;
@@ -1332,12 +1360,13 @@ export default function RiderBookingScreen() {
       setShowPickupOptions(false);
 
     } catch (error: any) {
+      if (pickupSelectionRequestRef.current !== requestId) return;
       Alert.alert(
         "Không lấy được chi tiết địa chỉ",
         error?.message || "Vui lòng thử lại.",
       );
     } finally {
-      setPickupLoading(false);
+      if (pickupSelectionRequestRef.current === requestId) setPickupLoading(false);
     }
   }
 
@@ -1375,6 +1404,34 @@ export default function RiderBookingScreen() {
     resetRouteState();
     setStops(swap(stops));
     setStopPlaces(swap(stopPlaces));
+  }
+
+  function handleMovePickup(index: number, offset: number) {
+    const target = index + offset;
+    if (isCreating || index < 0 || index >= pickupCount || target < 0 || target >= pickupCount || Math.abs(offset) !== 1) return;
+
+    const next = [...additionalPickupRows];
+    if (index === 0 || target === 0) {
+      const row = next[0];
+      // Remount the demoted primary so older detail requests cannot edit it.
+      next[0] = { id: nextPickupId.current++, address: pickupAddress, place: pickupPlace };
+      pickupSelectionRequestRef.current += 1;
+      suppressPickupSearchRef.current = false;
+      setPickupOptions([]);
+      setPickupLoading(false);
+      setShowPickupOptions(false);
+      setPickupAddress(row.address);
+      setPickupPlace(row.place);
+    } else {
+      [next[index - 1], next[target - 1]] = [next[target - 1], next[index - 1]];
+    }
+
+    latestRouteRequestRef.current += 1;
+    setRouteReadyKey("");
+    resetRouteState();
+    setQuote(null);
+    setShouldScrollToQuote(false);
+    setAdditionalPickupRows(next);
   }
 
   function handleRemoveStop(index: number) {
@@ -1640,6 +1697,7 @@ export default function RiderBookingScreen() {
     setShouldScrollToQuote(false);
     setQuoteCardY(0);
 
+    pickupSelectionRequestRef.current += 1;
     setPickupAddress("");
     setPickupPlace(null);
     setPickupOptions([]);
@@ -1938,6 +1996,7 @@ export default function RiderBookingScreen() {
                 <Text style={styles.smallButtonText}>+ Thêm điểm đón</Text>
               </Pressable>}
             </View>
+            <PickupOrderButtons index={0} count={pickupCount} onMove={handleMovePickup} disabled={isCreating} />
             <Pressable accessibilityRole="button" disabled={locating} onPress={() => void useNearbyLocation()} style={{ paddingVertical: 8 }}>
               <Text style={{ color: "#2563eb" }}>
                 {locating ? "Đang lấy vị trí…" : gpsLocation ? "Đang ưu tiên địa chỉ gần bạn · Cập nhật vị trí" : "Ưu tiên địa chỉ gần tôi"}
@@ -1947,6 +2006,7 @@ export default function RiderBookingScreen() {
               <TextInput
                 value={pickupAddress}
                 onChangeText={(value) => {
+                  pickupSelectionRequestRef.current += 1;
                   suppressPickupSearchRef.current = false;
                   setPickupAddress(value);
                   setPickupPlace(null);
@@ -1965,6 +2025,8 @@ export default function RiderBookingScreen() {
                     top: 16,
                   }}
                   onPress={() => {
+                    pickupSelectionRequestRef.current += 1;
+                    suppressPickupSearchRef.current = false;
                     setPickupAddress("");
                     setPickupPlace(null);
                     setPickupOptions([]);
@@ -2024,6 +2086,7 @@ export default function RiderBookingScreen() {
                 pickup={pickup}
                 number={index + 2}
                 gps={gpsLocation}
+                orderControls={<PickupOrderButtons index={index + 1} count={pickupCount} onMove={handleMovePickup} disabled={isCreating} />}
                 onChange={value => setAdditionalPickupRows(rows =>
                   rows.map(row => row.id === pickup.id ? { ...row, ...value } : row))}
                 onRemove={() => setAdditionalPickupRows(rows => rows.filter(row => row.id !== pickup.id))}
