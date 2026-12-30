@@ -18,6 +18,9 @@ export type DriverListItem = {
   vehicleColor: string | null;
   licensePlate: string | null;
   createdAt: string | null;
+  completedTripCount: number | null;
+  driverCancelledTripCount: number | null;
+  customerCancelledTripCount: number | null;
 };
 
 export type DriverListResponse = {
@@ -120,6 +123,9 @@ function mapDriverItem(raw: any): DriverListItem {
           ? raw.plateNumber
           : null,
     createdAt: typeof raw?.createdAt === "string" ? raw.createdAt : null,
+    completedTripCount: toNumberOrNull(raw?.completedTripCount),
+    driverCancelledTripCount: toNumberOrNull(raw?.driverCancelledTripCount),
+    customerCancelledTripCount: toNumberOrNull(raw?.customerCancelledTripCount),
   };
 }
 
@@ -225,6 +231,8 @@ export async function fetchDriverDetail(id: string) {
         raw?.stats?.totalCompletedTrips ??
         0,
     ),
+    driverCancelledTripCount: toNumberOrNull(raw?.driverCancelledTripCount),
+    customerCancelledTripCount: toNumberOrNull(raw?.customerCancelledTripCount),
     cancelledTripCount: Number(
       raw?.cancelledTripCount ??
         raw?.totalCancelledTrips ??

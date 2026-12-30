@@ -111,7 +111,8 @@ const DRIVER_SORT_COLUMNS = {
   exitRequestedAt: "Yêu cầu xóa / Đăng nhập lại",
   exitReturnedAt: "Ngày đăng nhập lại",
   completedTripCount: "Hoàn thành",
-  cancelledTripCount: "Đã huỷ",
+  driverCancelledTripCount: "Tài xế huỷ",
+  customerCancelledTripCount: "Khách huỷ",
   status: "Trạng thái",
 };
 
@@ -135,7 +136,7 @@ export default function AdminDrivers() {
 
   function handleSort(column) {
     setPage(1);
-    setSort(`${column}_${sortColumn === column && sortDirection === "asc" ? "desc" : "asc"}`);
+    setSort(`${column}_${sortColumn === column ? (sortDirection === "asc" ? "desc" : "asc") : column.endsWith("CancelledTripCount") ? "desc" : "asc"}`);
   }
 
   function sortableHeader(column, align = "left") {
@@ -660,10 +661,14 @@ export default function AdminDrivers() {
               setSort(e.target.value);
             }}
           >
-            {!['createdAt_desc', 'createdAt_asc', 'status_asc', 'status_desc', 'balance_desc', 'balance_asc', "exitRequestedAt_desc", "exitRequestedAt_asc", "exitReturnedAt_desc", "exitReturnedAt_asc"].includes(sort) ? (
+            {!['createdAt_desc', 'createdAt_asc', 'status_asc', 'status_desc', 'balance_desc', 'balance_asc', "exitRequestedAt_desc", "exitRequestedAt_asc", "exitReturnedAt_desc", "exitReturnedAt_asc", "driverCancelledTripCount_desc", "driverCancelledTripCount_asc", "customerCancelledTripCount_desc", "customerCancelledTripCount_asc"].includes(sort) ? (
               <MenuItem value={sort}>{DRIVER_SORT_COLUMNS[sortColumn]} {sortDirection === 'asc' ? 'tăng dần' : 'giảm dần'}</MenuItem>
             ) : null}
             <MenuItem value="createdAt_desc">Mới nhất</MenuItem>
+            <MenuItem value="customerCancelledTripCount_desc">Khách huỷ nhiều nhất</MenuItem>
+            <MenuItem value="customerCancelledTripCount_asc">Khách huỷ ít nhất</MenuItem>
+            <MenuItem value="driverCancelledTripCount_desc">Tài xế huỷ nhiều nhất</MenuItem>
+            <MenuItem value="driverCancelledTripCount_asc">Tài xế huỷ ít nhất</MenuItem>
             <MenuItem value="exitRequestedAt_desc">Yêu cầu xóa mới nhất</MenuItem>
             <MenuItem value="exitRequestedAt_asc">Yêu cầu xóa cũ nhất</MenuItem>
             <MenuItem value="exitReturnedAt_desc">Đăng nhập lại mới nhất</MenuItem>
@@ -709,6 +714,8 @@ export default function AdminDrivers() {
           <CircularProgress />
         </Box>
       ) : (
+        <Box>
+        <Typography variant="caption" color="text.secondary" sx={{display:"block",mb:1}}>Số lượt huỷ khi đã có tài xế, theo lịch sử xác định được bên huỷ; không bao gồm huỷ chưa có tài xế hoặc chưa rõ bên huỷ.</Typography>
         <AdminTableScroll label="Danh sách tài xế">
         <Table sx={{ minWidth: 1500 }}>
           <TableHead>
@@ -726,7 +733,8 @@ export default function AdminDrivers() {
               {sortableHeader("plateNumber")}
               {sortableHeader("createdAt")}
               {sortableHeader("completedTripCount", "right")}
-              {sortableHeader("cancelledTripCount", "right")}
+              {sortableHeader("driverCancelledTripCount", "right")}
+              {sortableHeader("customerCancelledTripCount", "right")}
               {sortableHeader("status")}
               {sortableHeader("exitRequestedAt")}
             </TableRow>
@@ -768,7 +776,10 @@ export default function AdminDrivers() {
                   {Number(d.completedTripCount || 0)}
                 </TableCell>
                 <TableCell align="right">
-                  {Number(d.cancelledTripCount || 0)}
+                  {d.driverCancelledTripCount ?? "—"}
+                </TableCell>
+                <TableCell align="right" sx={{fontWeight: Number(d.customerCancelledTripCount)>0 ? 600 : 400}}>
+                  {d.customerCancelledTripCount ?? "—"}
                 </TableCell>
 
                 <TableCell>
@@ -781,7 +792,7 @@ export default function AdminDrivers() {
 
             {drivers.length === 0 && (
               <TableRow>
-                <TableCell colSpan={16}>
+                <TableCell colSpan={17}>
                   <Typography color="text.secondary">
                     Không có tài xế phù hợp.
                   </Typography>
@@ -791,6 +802,7 @@ export default function AdminDrivers() {
           </TableBody>
         </Table>
         </AdminTableScroll>
+        </Box>
       )}
 
       {/* Pagination */}
@@ -892,6 +904,12 @@ export default function AdminDrivers() {
               {tab === 0 && (
                 <>
                   {renderActions()}
+                  <Stack spacing={0.5} mt={2}>
+                    <Typography>Hoàn thành: {detail.completedTripCount ?? "—"}</Typography>
+                    <Typography>Tài xế huỷ: {detail.driverCancelledTripCount ?? "—"}</Typography>
+                    <Typography>Khách huỷ: {detail.customerCancelledTripCount ?? "—"}</Typography>
+                    <Typography variant="caption" color="text.secondary">Chỉ tính lượt huỷ có xác định được bên huỷ khi tài xế đang phụ trách chuyến.</Typography>
+                  </Stack>
                   {getAdminUser()?.role === "ADMIN" && <Button sx={{ mt: 2 }} variant="outlined" disabled={actionLoading} onClick={() => setEditingProfile(detail)}>Sửa thông tin</Button>}
 
                   {(() => {

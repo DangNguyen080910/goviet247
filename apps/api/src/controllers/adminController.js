@@ -1,3 +1,4 @@
+import { getDriverCancellationStats } from "../services/driverCancellationStats.js";
 import { addApprovedDriverToPendingTrips } from "../services/newDriverTripAudience.js";
 import {adminTripPage, adminTripPageMeta} from "../services/adminTripPage.js";
 import { ACCOUNT_EXIT_FILTERS, matchesAccountExit, compareAccountExitDates } from "../shared/accountExitAdmin.js";
@@ -3486,7 +3487,7 @@ export function makeAdminController(prisma) {
         const driverUserIds = matched.map((item) => item.userId).filter(Boolean);
         const driverProfileIds = matched.map((item) => item.id).filter(Boolean);
 
-        const [completedTripGroups, cancelledTripGroups] = await Promise.all([
+        const [completedTripGroups, cancelledTripGroups, cancellationStats] = await Promise.all([
           prisma.trip.groupBy({
             by: ["driverId"],
             where: {
@@ -3510,6 +3511,7 @@ export function makeAdminController(prisma) {
               id: true,
             },
           }),
+          getDriverCancellationStats(prisma,driverUserIds),
         ]);
 
         const completedTripCountMap = new Map(
@@ -3526,7 +3528,8 @@ export function makeAdminController(prisma) {
         const mappedItems = matched.map((item) => ({
           ...item,
           completedTripCount: completedTripCountMap.get(item.userId) || 0,
-          cancelledTripCount: cancelledTripCountMap.get(item.id) || 0,
+          cancelledTripCount: cancelledTripCountMap.get(item.id) || 0, // legacy clients: penalty records
+          ...(cancellationStats.get(item.userId) || {driverCancelledTripCount:0,customerCancelledTripCount:0}),
         }));
 
         const sortMatch = sort.match(/^(.*)_(asc|desc)$/);
@@ -3543,6 +3546,8 @@ export function makeAdminController(prisma) {
           platenumber: "plateNumber",
           completedtripcount: "completedTripCount",
           cancelledtripcount: "cancelledTripCount",
+          drivercancelledtripcount: "driverCancelledTripCount",
+          customercancelledtripcount: "customerCancelledTripCount",
           status: "status",
           createdat: "createdAt",
           exitrequestedat: "exitRequestedAt",
@@ -3564,6 +3569,8 @@ export function makeAdminController(prisma) {
           if (sortColumn === "plateNumber") return item.plateNumber || "";
           if (sortColumn === "completedTripCount") return Number(item.completedTripCount || 0);
           if (sortColumn === "cancelledTripCount") return Number(item.cancelledTripCount || 0);
+          if (sortColumn === "driverCancelledTripCount") return item.driverCancelledTripCount;
+          if (sortColumn === "customerCancelledTripCount") return item.customerCancelledTripCount;
           if (sortColumn === "status") return item.status || "";
           return new Date(item.createdAt || 0).getTime();
         };
@@ -3665,7 +3672,7 @@ export function makeAdminController(prisma) {
           return { hasPassword: Boolean(credential), passwordChangedAt: credential?.passwordChangedAt || null, activeSessions };
         })() : undefined;
 
-        const [completedTripCount, cancelledTripCount] = await Promise.all([
+        const [completedTripCount, cancelledTripCount, cancellationStats] = await Promise.all([
           prisma.trip.count({
             where: {
               driverId: driver.userId,
@@ -3677,6 +3684,7 @@ export function makeAdminController(prisma) {
               driverProfileId: driver.id,
             },
           }),
+          getDriverCancellationStats(prisma,[driver.userId]),
         ]);
 
         return res.json({
@@ -3684,7 +3692,8 @@ export function makeAdminController(prisma) {
           documents,
           ...(authSecurity ? { authSecurity } : {}),
           completedTripCount,
-          cancelledTripCount,
+          cancelledTripCount, // legacy clients: penalty records
+          ...(cancellationStats.get(driver.userId) || {driverCancelledTripCount:0,customerCancelledTripCount:0}),
         });
       } catch (error) {
         console.error("Lỗi getDriverDetail:", error);

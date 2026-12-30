@@ -59,8 +59,12 @@ const TRIP_ACCEPTANCE_OPTIONS = [
 ] as const;
 
 const SORT_OPTIONS = [
-  { label: "Mới nhất", value: "newest" },
-  { label: "Cũ nhất", value: "oldest" },
+  { label: "Mới nhất", value: "createdAt_desc" },
+  { label: "Khách huỷ nhiều nhất", value: "customerCancelledTripCount_desc" },
+  { label: "Khách huỷ ít nhất", value: "customerCancelledTripCount_asc" },
+  { label: "Tài xế huỷ nhiều nhất", value: "driverCancelledTripCount_desc" },
+  { label: "Tài xế huỷ ít nhất", value: "driverCancelledTripCount_asc" },
+  { label: "Cũ nhất", value: "createdAt_asc" },
   { label: "Tên A-Z", value: "name_asc" },
   { label: "Tên Z-A", value: "name_desc" },
 ] as const;
@@ -329,6 +333,16 @@ function DriverCard({
       </View>
 
       <DriverWalletBalance balance={item.balance} />
+      <View style={{flexDirection:"row",gap:8,marginTop:10}}>
+        {[
+          ["Hoàn thành",item.completedTripCount],
+          ["Tài xế huỷ",item.driverCancelledTripCount],
+          ["Khách huỷ",item.customerCancelledTripCount],
+        ].map(([label,count])=><View key={String(label)} style={{flex:1,padding:8,borderWidth:1,borderColor:"#cbd5e1",borderRadius:8,alignItems:"center"}}>
+          <Text style={{fontSize:12,color:"#475569",textAlign:"center"}}>{label}</Text>
+          <Text style={{fontSize:18,fontWeight:"700",color:"#0f172a"}}>{count ?? "—"}</Text>
+        </View>)}
+      </View>
 
       <View style={styles.infoGrid}>
         <InfoRow
@@ -369,7 +383,7 @@ export default function DriversScreen() {
   const [status, setStatus] = useState("ALL");
   const [phoneVerified, setPhoneVerified] = useState("ALL");
   const [tripAcceptBlocked, setTripAcceptBlocked] = useState("ALL");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("createdAt_desc");
   const [page, setPage] = useState(1);
   const listRequestRef = useRef(0);
 
@@ -1196,9 +1210,11 @@ export default function DriversScreen() {
                       value={String(driverDetail?.completedTripCount ?? 0)}
                     />
                     <InfoRow
-                      label="Tổng chuyến đã huỷ"
-                      value={String(driverDetail?.cancelledTripCount ?? 0)}
+                      label="Tài xế huỷ chuyến"
+                      value={String(driverDetail?.driverCancelledTripCount ?? "—")}
                     />
+                    <InfoRow label="Khách huỷ chuyến" value={String(driverDetail?.customerCancelledTripCount ?? "—")} />
+                    <Text style={{fontSize:12,color:"#64748b",marginVertical:4}}>Chỉ tính lượt huỷ có xác định bên huỷ khi tài xế đang phụ trách chuyến.</Text>
                     <InfoRow
                       label="Ngày tạo"
                       value={formatDateTime(driverDetail?.createdAt)}
