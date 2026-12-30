@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "xe-di-khu-du-lich-dai-nam": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Dai_nam_main_workship.jpg/960px-Dai_nam_main_workship.jpg",
+      "alt": "Khu thờ chính Đại Nam Quốc Tự, ảnh tư liệu năm 2008",
+      "source": "https://commons.wikimedia.org/wiki/File:Dai_nam_main_workship.jpg",
+      "author": "Mekongforest",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "thue-xe-tphcm-di-tan-an-long-an": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Th%C3%A0nh_ph%E1%BB%91_T%C3%A2n_An.jpg/960px-Th%C3%A0nh_ph%E1%BB%91_T%C3%A2n_An.jpg",
+      "alt": "Một góc khu đô thị Tân An, ảnh tư liệu năm 2020",
+      "source": "https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_ph%E1%BB%91_T%C3%A2n_An.jpg",
+      "author": "Tantq1029",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-tphcm-di-tri-ton-an-giang": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Canhdongtapa.jpg/960px-Canhdongtapa.jpg",
+      "alt": "Cánh đồng Tà Pạ tại Trị Tôn, ảnh tư liệu năm 2013",
+      "source": "https://commons.wikimedia.org/wiki/File:Canhdongtapa.jpg",
+      "author": "Hoangvantoanajc",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "thue-xe-tphcm-di-bien-ninh-chu": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/B%C3%A3i_bi%E1%BB%83n_Ninh_Ch%E1%BB%AF.JPG/960px-B%C3%A3i_bi%E1%BB%83n_Ninh_Ch%E1%BB%AF.JPG",
+      "alt": "Bãi biển Ninh Chữ, ảnh tư liệu năm 2013",
+      "source": "https://commons.wikimedia.org/wiki/File:B%C3%A3i_bi%E1%BB%83n_Ninh_Ch%E1%BB%AF.JPG",
+      "author": "Phương Huy",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "xe-di-pleiku": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Ho_T%27Nung_%282%29.jpg/960px-Ho_T%27Nung_%282%29.jpg",
+      "alt": "Biển Hồ T’Nưng tại Pleiku, ảnh tư liệu năm 2012",
+      "source": "https://commons.wikimedia.org/wiki/File:Ho_T%27Nung_%282%29.jpg",
+      "author": "Phó Nháy",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
   "thue-xe-di-ho-tri-an": {
     "hero": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/%C4%90%E1%BA%A3o_%C3%93_%E1%BB%9F_%C4%90%E1%BB%93ng_Nai_th9n2019_%28h%E1%BB%93_Tr%E1%BB%8B_An%29_%282%29.jpg/960px-%C4%90%E1%BA%A3o_%C3%93_%E1%BB%9F_%C4%90%E1%BB%93ng_Nai_th9n2019_%28h%E1%BB%93_Tr%E1%BB%8B_An%29_%282%29.jpg",

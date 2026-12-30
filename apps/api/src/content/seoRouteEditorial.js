@@ -12,6 +12,271 @@ function routeEditorial({ title, description, h1, intro, trip, price, places, us
 }
 
 const editorialByPath = {
+  "xe-di-khu-du-lich-dai-nam": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Đại Nam | Xe riêng đi chơi trong ngày",
+    "description": "Đặt xe riêng từ TP.HCM đi Khu du lịch Đại Nam, đón tận nơi, chủ động giờ về và xem giá trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi Khu du lịch Đại Nam",
+    "intro": [
+      "Đại Nam là lựa chọn cho chuyến vui chơi gia đình, nhóm bạn hoặc đoàn nhỏ. Đặt xe riêng giúp cả nhóm đi cùng nhau, không phải chuyển xe giữa các điểm hẹn.",
+      "Khi đặt chuyến, chọn đúng cổng khu du lịch và thống nhất nơi tài xế đón lại; các khu tham quan nằm trong một không gian rộng."
+    ],
+    "trip": {
+      "heading": "Lên lịch tham quan Đại Nam trong ngày",
+      "paragraphs": [
+        "Trước ngày đi, kiểm tra lịch mở cửa và các khu dịch vụ hoạt động trực tiếp với khu du lịch. Chọn giờ về có dự phòng thời gian đi bộ ra cổng và tập trung cả đoàn.",
+        "Nếu có trẻ nhỏ hoặc người lớn tuổi, ưu tiên khung giờ phù hợp và dành chỗ cho hành lý, xe đẩy."
+      ],
+      "items": [
+        "Gửi ghim cổng đón trả thay vì chọn một điểm tham quan bên trong.",
+        "Chốt lịch đi và về, số khách cùng hành lý."
+      ]
+    },
+    "price": "Giá xe phụ thuộc điểm đón trả, loại xe 5, 7 hoặc 16 chỗ, thời gian và lộ trình thực tế. Xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Xe riêng không ghép khách, không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc điểm hẹn ở TP.HCM.",
+      "Trả ở cổng Đại Nam hoặc điểm xe được phép tiếp cận."
+    ],
+    "useCases": [
+      "Du lịch gia đình, chuyến đi trong ngày, nhóm bạn hoặc đoàn nhỏ."
+    ],
+    "faqs": [
+      {
+        "question": "Có thể đi Đại Nam và về cùng ngày không?",
+        "answer": "Có thể chọn khứ hồi với giờ đón về theo lịch tham quan."
+      },
+      {
+        "question": "Giá xe bao gồm vé tham quan không?",
+        "answer": "Báo giá xe là chi phí vận chuyển; vé khu du lịch và dịch vụ tham quan xác nhận riêng."
+      },
+      {
+        "question": "Đoàn có trẻ em cần lưu ý gì?",
+        "answer": "Chọn xe theo số người và đồ mang theo, thông báo trước nhu cầu đặc biệt."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-di-ho-dau-tieng",
+        "label": "Xe đi Hồ Dầu Tiếng"
+      },
+      {
+        "path": "/thue-xe-di-thac-giang-dien",
+        "label": "Xe đi Thác Giang Điền"
+      }
+    ],
+    "cta": "Chọn cổng Đại Nam, giờ đón và loại xe để xem giá."
+  }),
+  "thue-xe-tphcm-di-tan-an-long-an": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Tân An (Long An cũ) | Xe riêng",
+    "description": "Xem giá xe riêng TP.HCM đi Tân An, khu vực Long An cũ. Đón tận địa chỉ, phù hợp công tác, thăm người thân và đi về trong ngày.",
+    "h1": "Thuê xe riêng TP.HCM đi Tân An",
+    "intro": [
+      "Tân An là điểm đến phù hợp cho lịch gặp đối tác, về thăm nhà hoặc giải quyết công việc trong khu vực Long An cũ. Xe riêng giúp chủ động giờ xuất phát và điểm đến thay vì phụ thuộc điểm trả cố định.",
+      "Nếu địa chỉ còn dùng tên thành phố hoặc phường cũ, hãy nhập địa chỉ hiện hành và gửi vị trí cụ thể để tài xế dễ tìm."
+    ],
+    "trip": {
+      "heading": "Sắp xếp chuyến công tác hoặc thăm người thân tại Tân An",
+      "paragraphs": [
+        "Nếu đi họp hoặc làm hồ sơ, chọn thời điểm khởi hành có dư thời gian để đến trước cuộc hẹn. Với nhiều địa chỉ cần đến, nhập các điểm dừng theo đúng thứ tự.",
+        "Nếu chưa chốt giờ về, cân nhắc đặt chiều đi trước rồi đặt chiều về khi có lịch; nếu đã biết giờ thì xem phương án khứ hồi."
+      ],
+      "items": [
+        "Chọn đúng địa chỉ cơ quan, nhà riêng hoặc khách sạn.",
+        "Xác nhận thời gian chờ và điểm ghé trước khi đặt."
+      ]
+    },
+    "price": "Giá xe phụ thuộc điểm đón trả, loại xe 5, 7 hoặc 16 chỗ, thời gian và lộ trình thực tế. Xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Xe riêng không ghép khách, không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại địa chỉ ở TP.HCM.",
+      "Trả tại Tân An hoặc địa chỉ làm việc quanh khu vực, theo điểm đã đặt."
+    ],
+    "useCases": [
+      "Công tác, thăm gia đình, đi khám hoặc giải quyết công việc cá nhân."
+    ],
+    "faqs": [
+      {
+        "question": "Có đón tại nhà rồi trả thẳng tới cơ quan ở Tân An không?",
+        "answer": "Có, nhập đầy đủ địa chỉ đón và trả để xem báo giá theo lộ trình."
+      },
+      {
+        "question": "Có thể ghé nhiều địa chỉ trong ngày không?",
+        "answer": "Thêm các điểm ghé vào lịch trình để dự tính giá và thời gian phù hợp."
+      },
+      {
+        "question": "Tôi dùng địa chỉ hành chính cũ được không?",
+        "answer": "Nên đối chiếu với tên hiện hành và gửi ghim bản đồ nếu địa chỉ chưa được cập nhật đồng nhất."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tu-tphcm-di-my-tho-tien-giang",
+        "label": "Xe đi Mỹ Tho"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-tay-ninh",
+        "label": "Xe đi Tây Ninh"
+      }
+    ],
+    "cta": "Nhập địa chỉ cần đến tại Tân An để xem giá xe riêng."
+  }),
+  "thue-xe-tphcm-di-tri-ton-an-giang": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Trị Tôn, An Giang | Xe riêng",
+    "description": "Thuê xe riêng đi Trị Tôn từ TP.HCM, đến khu vực Tà Pạ, điểm lưu trú hoặc nhà người thân. Xem giá trước, đón tận nơi.",
+    "h1": "Thuê xe riêng TP.HCM đi Trị Tôn, An Giang",
+    "intro": [
+      "Trị Tôn thuộc vùng Bảy Núi, nổi bật với cảnh đồng ruộng và núi Tà Pạ. Chuyến đi có thể kết hợp nghỉ ngơi, thăm người thân hoặc tham quan cảnh quan địa phương.",
+      "Với những điểm nằm trên đường nhỏ, hãy gửi ghim nơi ô tô có thể dừng; xe không mặc định vào đường mòn hoặc khu vực hạn chế phương tiện."
+    ],
+    "trip": {
+      "heading": "Lên lịch khám phá Trị Tôn và vùng Bảy Núi",
+      "paragraphs": [
+        "Nếu dự định ghé Tà Pạ, hãy xác nhận điểm dừng phù hợp và thời gian đi bộ. Có thể chọn nghỉ một đêm để tránh dồn quá nhiều điểm vào cùng một ngày.",
+        "Nếu kết hợp Châu Đốc hoặc Long Xuyên, nhập các điểm ghé theo thứ tự thực tế để tránh báo giá thiếu chặng."
+      ],
+      "items": [
+        "Mang hành lý phù hợp sức chứa xe và số người.",
+        "Thống nhất giờ đón về và vị trí tập trung nếu cả nhóm đi bộ tham quan."
+      ]
+    },
+    "price": "Giá xe phụ thuộc điểm đón trả, loại xe 5, 7 hoặc 16 chỗ, thời gian và lộ trình thực tế. Xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Xe riêng không ghép khách, không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà hoặc khách sạn ở TP.HCM.",
+      "Trả tại nhà người thân, nơi lưu trú hoặc điểm xe tiếp cận được ở Trị Tôn."
+    ],
+    "useCases": [
+      "Du lịch vùng Bảy Núi, thăm gia đình, nhiếp ảnh cảnh quan và nghỉ cuối tuần."
+    ],
+    "faqs": [
+      {
+        "question": "Xe có đưa đến Tà Pạ không?",
+        "answer": "Xe đưa đến vị trí ô tô đi được theo địa chỉ đặt; phần đường đi bộ tự sắp xếp."
+      },
+      {
+        "question": "Đi Trị Tôn kết hợp Châu Đốc được không?",
+        "answer": "Có thể thêm Châu Đốc vào hành trình trước khi xem giá."
+      },
+      {
+        "question": "Đi hai ngày đặt như thế nào?",
+        "answer": "Chọn ngày giờ chiều đi và chiều về hoặc đặt hai chuyến một chiều riêng."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tphcm-di-chau-doc-an-giang",
+        "label": "Xe đi Châu Đốc"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-long-xuyen-an-giang",
+        "label": "Xe đi Long Xuyên"
+      }
+    ],
+    "cta": "Chọn nơi đón ở TP.HCM và điểm trả ở Trị Tôn để xem giá."
+  }),
+  "thue-xe-tphcm-di-bien-ninh-chu": routeEditorial({
+    "title": "Thuê xe TP.HCM đi biển Ninh Chữ | Xe riêng",
+    "description": "Đặt xe riêng TP.HCM đi biển Ninh Chữ, đón tận nhà và trả tại resort hoặc khách sạn. Xem giá một chiều, khứ hồi trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi biển Ninh Chữ",
+    "intro": [
+      "Biển Ninh Chữ phù hợp kỳ nghỉ với gia đình, nhóm bạn hoặc chuyến nghỉ dưỡng bên biển. Xe riêng đưa khách tới đúng nơi lưu trú, không phải đổi phương tiện khi mang nhiều hành lý.",
+      "Khu vực bờ biển có nhiều khách sạn và lối vào khác nhau. Dùng tên cơ sở lưu trú kèm địa chỉ cụ thể để tránh nhầm điểm trả."
+    ],
+    "trip": {
+      "heading": "Chuẩn bị lịch nghỉ biển Ninh Chữ",
+      "paragraphs": [
+        "Chọn giờ khởi hành phù hợp giờ nhận phòng và dự trù các điểm nghỉ trên đường. Nếu có lịch nhận phòng muộn, hãy thống nhất với khách sạn trước khi đi.",
+        "Có thể kết hợp Vĩnh Hy hoặc Phan Rang nếu lịch trình còn thời gian; nhập thêm điểm ghé để chuyến xe phản ánh đúng nhu cầu."
+      ],
+      "items": [
+        "Chọn xe đủ chỗ cho hành lý nghỉ biển.",
+        "Ghi giờ đón trả theo lịch nhận và trả phòng."
+      ]
+    },
+    "price": "Giá xe phụ thuộc điểm đón trả, loại xe 5, 7 hoặc 16 chỗ, thời gian và lộ trình thực tế. Xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Xe riêng không ghép khách, không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà, khách sạn hoặc nơi hẹn ở TP.HCM.",
+      "Trả tại khu nghỉ dưỡng, khách sạn hoặc điểm dừng hợp lệ ở Ninh Chữ."
+    ],
+    "useCases": [
+      "Nghỉ dưỡng biển, du lịch gia đình, đưa đón khách lưu trú và chuyến đi nhiều ngày."
+    ],
+    "faqs": [
+      {
+        "question": "Có trả tận resort Ninh Chữ không?",
+        "answer": "Có thể chọn địa chỉ resort làm điểm trả nếu ô tô tiếp cận được."
+      },
+      {
+        "question": "Có thể đi Vĩnh Hy cùng chuyến không?",
+        "answer": "Có thể thêm điểm ghé Vĩnh Hy theo lịch thực tế để xem giá."
+      },
+      {
+        "question": "Đặt xe về sau vài ngày thế nào?",
+        "answer": "Nhập ngày và giờ đón về, hoặc đặt một chuyến về riêng khi đã chốt lịch."
+      }
+    ],
+    "links": [
+      {
+        "path": "/thue-xe-tp-hcm-di-phan-rang-thap-cham",
+        "label": "Xe đi Phan Rang"
+      },
+      {
+        "path": "/thue-xe-tphcm-di-vinh-vinh-hy",
+        "label": "Xe đi Vĩnh Hy"
+      }
+    ],
+    "cta": "Nhập tên resort hoặc khách sạn ở Ninh Chữ và chọn giờ đón."
+  }),
+  "xe-di-pleiku": routeEditorial({
+    "title": "Thuê xe TP.HCM đi Pleiku, Gia Lai | Xe riêng đường dài",
+    "description": "Thuê xe riêng từ TP.HCM đi Pleiku, Gia Lai cho công tác, thăm nhà hoặc du lịch Biển Hồ. Đón tận nơi, xem giá trước khi đặt.",
+    "h1": "Thuê xe riêng TP.HCM đi Pleiku",
+    "intro": [
+      "Pleiku là điểm đến cao nguyên cho người đi công tác, thăm gia đình và du lịch. Đây là hành trình dài; xe riêng giúp chủ động điểm nghỉ, hành lý và nơi trả tại địa chỉ cần đến.",
+      "Nên xác định trước giờ cần có mặt và dành khoảng dự phòng cho thời gian di chuyển, nghỉ ăn uống và điều kiện giao thông."
+    ],
+    "trip": {
+      "heading": "Chuẩn bị hành trình đường dài đến Pleiku",
+      "paragraphs": [
+        "Nếu đi để gặp đối tác hoặc dự sự kiện, tránh đặt lịch hẹn quá sát giờ đến dự kiến. Thống nhất điểm nghỉ với tài xế và ưu tiên lịch trình phù hợp cho việc lái xe an toàn.",
+        "Nếu tham quan Biển Hồ, có thể thêm điểm ghé sau khi đến Pleiku hoặc lên lịch chuyến riêng. Nhập đúng địa chỉ nơi lưu trú để tính quãng đường thực tế."
+      ],
+      "items": [
+        "Chọn xe phù hợp cả số người lẫn vali.",
+        "Chốt ngày về và các điểm dừng nếu đi khứ hồi."
+      ]
+    },
+    "price": "Giá xe phụ thuộc điểm đón trả, loại xe 5, 7 hoặc 16 chỗ, thời gian và lộ trình thực tế. Xem giá trước và đặt trực tiếp trên app hoặc website GoViet247. Xe riêng không ghép khách, không cần đặt cọc, thanh toán sau khi hoàn thành chuyến đi.",
+    "places": [
+      "Đón tại nhà hoặc khách sạn ở TP.HCM.",
+      "Trả tại địa chỉ làm việc, nơi lưu trú hoặc nhà người thân ở Pleiku."
+    ],
+    "useCases": [
+      "Công tác dài ngày, du lịch cao nguyên, thăm người thân và đưa đón nhóm khách."
+    ],
+    "faqs": [
+      {
+        "question": "Có thể nghỉ ăn uống giữa đường không?",
+        "answer": "Có thể trao đổi điểm nghỉ phù hợp với lịch trình; các điểm ghé phát sinh cần được thống nhất."
+      },
+      {
+        "question": "Có thể đặt chiều về sau vài ngày không?",
+        "answer": "Có thể xem lịch khứ hồi hoặc đặt riêng chuyến chiều về khi biết giờ."
+      },
+      {
+        "question": "Có đưa đến Biển Hồ không?",
+        "answer": "Nhập địa chỉ điểm đón trả mà ô tô có thể tiếp cận; nếu ghé thêm, đưa vào lộ trình đặt xe."
+      }
+    ],
+    "links": [
+      {
+        "path": "/xe-di-buon-ma-thuot",
+        "label": "Xe đi Buôn Ma Thuột"
+      },
+      {
+        "path": "/xe-di-gia-nghia",
+        "label": "Xe đi Gia Nghĩa"
+      }
+    ],
+    "cta": "Chọn địa chỉ trả tại Pleiku, số khách và giờ đón để xem giá xe."
+  }),
   "thue-xe-di-ho-tri-an": routeEditorial({
     "title": "Thuê xe TP.HCM đi Hồ Trị An | Xe riêng cắm trại",
     "description": "Thuê xe riêng TP.HCM đi Hồ Trị An, Đồng Nai, đến bãi cắm trại, homestay hoặc bến thuyền. Đón tận nơi, xem giá trước khi đặt.",
