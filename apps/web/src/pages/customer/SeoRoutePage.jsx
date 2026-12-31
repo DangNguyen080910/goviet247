@@ -834,6 +834,56 @@ const RACH_GIA_PHOTOS = [
 ];
 
 const DESTINATION_GUIDES = {
+  "sai-gon-di-dong-xoai": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Nga_tu_Dong_Xoai_-_Binh_Phuoc.jpg/960px-Nga_tu_Dong_Xoai_-_Binh_Phuoc.jpg",
+      "alt": "Ngã tư Đồng Xoài, ảnh tư liệu năm 2016",
+      "source": "https://commons.wikimedia.org/wiki/File:Nga_tu_Dong_Xoai_-_Binh_Phuoc.jpg",
+      "author": "K1eprongbuon812",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "xe-di-go-cong": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Dinh_%C4%90%E1%BB%91c_ph%E1%BB%A7_H%E1%BA%A3i_-_Tp.G%C3%B2_C%C3%B4ng.jpg/960px-Dinh_%C4%90%E1%BB%91c_ph%E1%BB%A7_H%E1%BA%A3i_-_Tp.G%C3%B2_C%C3%B4ng.jpg",
+      "alt": "Dinh Đốc phủ Hải tại Gò Công, ảnh tư liệu năm 2024",
+      "source": "https://commons.wikimedia.org/wiki/File:Dinh_%C4%90%E1%BB%91c_ph%E1%BB%A7_H%E1%BA%A3i_-_Tp.G%C3%B2_C%C3%B4ng.jpg",
+      "author": "Nguyengc1712",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "xe-di-hon-rom": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/H%C3%B2n_R%C6%A1m.jpg/960px-H%C3%B2n_R%C6%A1m.jpg",
+      "alt": "Cảnh Hòn Rơm, Mũi Né, ảnh tư liệu năm 2008",
+      "source": "https://commons.wikimedia.org/wiki/File:H%C3%B2n_R%C6%A1m.jpg",
+      "author": "Liftold",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "dat-xe-di-khu-du-lich-buu-long": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/H%E1%BB%93_Long_%E1%BA%A8n_-_10398247865.jpg/960px-H%E1%BB%93_Long_%E1%BA%A8n_-_10398247865.jpg",
+      "alt": "Hồ Long Ẩn tại Bửu Long, ảnh tư liệu năm 2013",
+      "source": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_Long_%E1%BA%A8n_-_10398247865.jpg",
+      "author": "Bem photography:",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  },
+  "thue-xe-tphcm-di-tan-chau-an-giang": {
+    "hero": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Binh_Minh_Bo_song_tan_chau%2C_tp._Tan_chau%2C_Angiang%2C29-10-2013_dyt_-_panoramio.jpg/960px-Binh_Minh_Bo_song_tan_chau%2C_tp._Tan_chau%2C_Angiang%2C29-10-2013_dyt_-_panoramio.jpg",
+      "alt": "Bình minh bên bờ sông Tân Châu, ảnh tư liệu năm 2013",
+      "source": "https://commons.wikimedia.org/wiki/File:Binh_Minh_Bo_song_tan_chau%2C_tp._Tan_chau%2C_Angiang%2C29-10-2013_dyt_-_panoramio.jpg",
+      "author": "trungydang",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    }
+  },
   "xe-di-khu-du-lich-dai-nam": {
     "hero": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Dai_nam_main_workship.jpg/960px-Dai_nam_main_workship.jpg",
