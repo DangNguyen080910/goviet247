@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import { API_BASE_URL } from "../constants/api";
 import { clearCallSession } from "../../mobile-chat/TripCalls";
 
+const DRIVER_CONTRACT_PENDING_KEY = "driver_contract_login_pending";
 const DRIVER_SESSION_KEY = "driver_session_v2";
 const DRIVER_TOKEN_KEY = "driver_access_token";
 const DRIVER_REFRESH_KEY = "driver_refresh_token";
@@ -64,9 +65,12 @@ async function renewSession(access: string, refresh: string | null) {
   })();
   return renewal;
 }
-export async function setDriverSession(accessToken: string, refreshToken: string) {
+export async function setDriverSession(accessToken: string, refreshToken: string, checkContract = false) {
   generation++;
-  return serialize(() => writeSession(accessToken, refreshToken));
+  return serialize(async () => {
+    if (checkContract) await write(DRIVER_CONTRACT_PENDING_KEY, "1");
+    await writeSession(accessToken, refreshToken);
+  });
 }
 async function writeSession(accessToken: string, refreshToken: string) {
   if (Platform.OS !== "web") {
@@ -82,9 +86,9 @@ async function writeSession(accessToken: string, refreshToken: string) {
   }
   await write(DRIVER_REFRESH_KEY, refreshToken);
 }
-export async function setDriverToken(token: string) {
+export async function setDriverToken(token: string, checkContract = false) {
   generation++;
-  await serialize(async () => { await remove(DRIVER_SESSION_KEY); await write(DRIVER_TOKEN_KEY, token); await remove(DRIVER_REFRESH_KEY); await remove(DRIVER_WEB_COOKIE_KEY); });
+  await serialize(async () => { if (checkContract) await write(DRIVER_CONTRACT_PENDING_KEY, "1"); await remove(DRIVER_SESSION_KEY); await write(DRIVER_TOKEN_KEY, token); await remove(DRIVER_REFRESH_KEY); await remove(DRIVER_WEB_COOKIE_KEY); });
 }
 export async function getDriverToken() {
   await mutation;
@@ -97,11 +101,22 @@ export async function getDriverToken() {
   if ((!refresh && !webCookie) || !exp || exp <= Date.now() + 60_000) return renewSession(access, webCookie ? "__COOKIE__" : refresh);
   return access;
 }
+export async function needsLoginContractCheck() {
+  await mutation;
+  return (await read(DRIVER_CONTRACT_PENDING_KEY)) === "1";
+}
+export async function completeLoginContractCheck(expectedGeneration: number) {
+  return serialize(async () => {
+    if (generation !== expectedGeneration) return false;
+    await remove(DRIVER_CONTRACT_PENDING_KEY);
+    return true;
+  });
+}
 export function driverSessionGeneration() { return generation; }
 export async function removeDriverToken(expectedGeneration?: number) {
   if (expectedGeneration !== undefined && generation !== expectedGeneration) return;
   generation++;
-  await serialize(async () => { await remove(DRIVER_SESSION_KEY); await remove(DRIVER_TOKEN_KEY); await remove(DRIVER_REFRESH_KEY); await remove(DRIVER_WEB_COOKIE_KEY); });
+  await serialize(async () => { await remove(DRIVER_CONTRACT_PENDING_KEY); await remove(DRIVER_SESSION_KEY); await remove(DRIVER_TOKEN_KEY); await remove(DRIVER_REFRESH_KEY); await remove(DRIVER_WEB_COOKIE_KEY); });
   await clearCallSession();
   const Notifications = await import("expo-notifications");
   await Promise.allSettled([Notifications.setBadgeCountAsync(0), Notifications.dismissAllNotificationsAsync(), Notifications.clearLastNotificationResponseAsync()]);

@@ -2,7 +2,6 @@ import * as vehiclePolicy from '../src/services/tripVehiclePolicy.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { tripAcceptFeedback } from "../src/shared/tripAcceptFeedback.js";
-import { assertCurrentContractForNewTrip } from '../src/services/driverContract.js';
 test("blocked acceptance and unknown errors direct drivers to support", () => {
   const expected = "Bạn không thể nhận chuyến này. Vui lòng liên hệ Zalo team support GoViet247 để được hỗ trợ.";
   assert.equal(tripAcceptFeedback({ code: "TRIP_ACCEPT_UNAVAILABLE", message: "blocked" }), expected);
@@ -28,7 +27,7 @@ const source = readFileSync(new URL('../src/controllers/tripController.js', impo
 const begin = source.indexOf('export async function acceptTrip(');
 const finish = source.indexOf('\n}', begin) + 2;
 const acceptBody = source.slice(begin, finish).replace('export ', '');
-test('paused contract enforcement keeps KYC, trip availability, opening time, limits and wallet checks', async () => {
+test('login-only contract policy keeps KYC, trip availability, opening time, limits and wallet checks', async () => {
   const baseTrip = { carType:'CAR_5', fuelPreference:'ANY', id:'trip1', status:'PENDING', isVerified:true, verifiedAt:new Date(), totalPrice:1000000 };
   const cases = [
     [{ ...baseTrip, status:'CANCELLED' }, 0, 100000, 'TRIP_CANCELLED'],
@@ -37,11 +36,12 @@ test('paused contract enforcement keeps KYC, trip availability, opening time, li
     [{ ...baseTrip, driverAcceptOpenAt:new Date(Date.now()+60000) }, 0, 100000, 'TRIP_NOT_OPEN'],
     [baseTrip, 3, 100000, 'ACTIVE_TRIP_LIMIT'],
     [baseTrip, 0, 50000, 'INSUFFICIENT_BALANCE'],
+    [{...baseTrip,updatedAt:new Date('2027-01-01T01:00:00Z')},0,100000,'TRIP_CHANGED','VERIFIED','2027-01-01T00:00:00Z'],
     [baseTrip, 0, 100000, 'DRIVER_NOT_VERIFIED', 'PENDING'],
   ];
-  for (const [trip, activeCount, balance, expectedCode, status = 'VERIFIED'] of cases) {
+  for (const [trip, activeCount, balance, expectedCode, status = 'VERIFIED', expectedUpdatedAt] of cases) {
     const tx = { driverProfile:{ findUnique:async () => ({ id:'profile1', status, balance, vehicleType:'CAR_5' }) }, trip:{ findUnique:async () => trip } };
-    const dependencies = {...vehiclePolicy, assertCurrentContractForNewTrip:(db,profile)=>assertCurrentContractForNewTrip(db,profile,{}),
+    const dependencies = {...vehiclePolicy, assertCurrentContractForNewTrip:()=>assert.fail("Must not query contract during acceptance"),
       prisma:{ $transaction:fn => fn(tx) },
       getDriverConfigSnapshot:async () => ({ maxActiveTrips:3 }),
       lockDriverProfile:async () => {}, lockTrip:async () => {}, assertTripAcceptanceAllowed:() => {},
@@ -51,7 +51,7 @@ test('paused contract enforcement keeps KYC, trip availability, opening time, li
     };
     const accept = new Function(...Object.keys(dependencies), acceptBody+'; return acceptTrip;')(...Object.values(dependencies));
     const res = { status(code) { this.statusCode=code; return this; }, json(body) { this.body=body; return this; } };
-    await accept({ body:{tripId:'trip1'}, user:{id:'driver1'} }, res);
+    await accept({ body:{tripId:'trip1',expectedUpdatedAt}, user:{id:'driver1'} }, res);
     assert.equal(res.body.code,expectedCode);
     if (expectedCode === 'INSUFFICIENT_BALANCE') {
       assert.equal(res.body.data.missingAmount,45000);

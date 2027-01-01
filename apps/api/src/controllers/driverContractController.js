@@ -10,9 +10,11 @@ export function makeDriverContractController(db, env = process.env) {
         const profile = await db.driverProfile.findUnique({where:{userId:req.user.uid},include:{user:{include:{phones:{orderBy:{createdAt:'desc'},take:1}}}}});
         const {contract,release} = await (profile ? currentDriverContract(db,env) : registrationDriverContract(db,env));
         const latest = profile ? await db.driverContractAcceptance.findFirst({where:{driverProfileId:profile.id,isActive:true},orderBy:[{agreedAt:'desc'},{id:'desc'}]}) : null;
-        const history=profile?await db.driverContractAcceptance.findMany({where:{driverProfileId:profile.id},orderBy:[{agreedAt:'desc'},{id:'desc'}]}):[];
+        const loginCheck=req.query?.purpose==="login";
+        const reconsentEnabled=driverContractReconsentEnabled(env,contract,release)||(loginCheck&&!!release);
+        const history=profile&&!loginCheck?await db.driverContractAcceptance.findMany({where:{driverProfileId:profile.id},orderBy:[{agreedAt:'desc'},{id:'desc'}]}):[];
         res.setHeader('Cache-Control','no-store');
-        return res.json({success:true,contract,release,reconsentEnabled:driverContractReconsentEnabled(env, contract, release),needsAcceptance:driverContractReconsentEnabled(env, contract, release) && !!profile && !(latest?.contractVersion===contract.version && latest?.contractFileHash===contract.contentHash),history:history.map(acceptanceEvidence),profile:profile ? {id:profile.id,fullName:profile.fullName,citizenId:profile.citizenId,residentialAddress:profile.residentialAddress,plateNumber:profile.plateNumber,phone:profile.user?.phones?.[0]?.e164 || null,updatedAt:profile.updatedAt} : null,acceptance:latest ? acceptanceEvidence(latest) : null});
+        return res.json({success:true,contract,release,reconsentEnabled,needsAcceptance:reconsentEnabled && !!profile && !(latest?.contractVersion===contract.version && latest?.contractFileHash===contract.contentHash),history:history.map(acceptanceEvidence),profile:profile ? {id:profile.id,fullName:profile.fullName,citizenId:profile.citizenId,residentialAddress:profile.residentialAddress,plateNumber:profile.plateNumber,phone:profile.user?.phones?.[0]?.e164 || null,updatedAt:profile.updatedAt} : null,acceptance:latest ? acceptanceEvidence(latest) : null});
       } catch(error){return replyError(res,error);}
     },
     async accept(req,res) {
@@ -20,7 +22,7 @@ export function makeDriverContractController(db, env = process.env) {
         const result = await db.$transaction(async tx => {
           await lockContractPublication(tx);
           const {contract,release}=await currentDriverContract(tx,env);
-          if (!driverContractReconsentEnabled(env, contract, release)) throw Object.assign(new Error('Tính năng xác nhận lại hợp đồng đang tạm dừng. Bạn vẫn có thể sử dụng ứng dụng.'),{statusCode:409});
+          if (!driverContractReconsentEnabled(env, contract, release) && !(req.body?.purpose==="login" && release)) throw Object.assign(new Error('Tính năng xác nhận lại hợp đồng đang tạm dừng. Bạn vẫn có thể sử dụng ứng dụng.'),{statusCode:409});
 
           const found = await tx.driverProfile.findUnique({where:{userId:req.user.uid},select:{id:true}});
           if (!found) throw Object.assign(new Error('Chưa có hồ sơ tài xế.'),{statusCode:404});

@@ -286,6 +286,7 @@ export default function AssignedTripsScreen() {
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [lastOpenedTripId,setLastOpenedTripId]=useState("");
   const [selectedTripId, setSelectedTripId] = useState("");
   const [selectedTripDetail, setSelectedTripDetail] =
     useState<AssignedTripDetail | null>(null);
@@ -355,6 +356,7 @@ export default function AssignedTripsScreen() {
       socket = connection;
       socket.on("admin:trip_status_changed", refresh);
       socket.on("admin:trip_cancelled", refresh);
+      socket.on("admin:trip_manual_adjusted", refresh);
       socket.on("connect", refresh);
       if (socket.connected && detailOpen) refresh({ tripId: selectedTripId });
     }).catch(error => console.warn("Không thể nhận trạng thái chuyến theo thời gian thực.", error));
@@ -363,6 +365,7 @@ export default function AssignedTripsScreen() {
       active = false;clearTimeout(timer);
       socket?.off("admin:trip_status_changed", refresh);
       socket?.off("admin:trip_cancelled", refresh);
+      socket?.off("admin:trip_manual_adjusted", refresh);
       socket?.off("connect", refresh);
     };
   }, [tab, loadData, detailOpen, selectedTripId]);
@@ -374,6 +377,7 @@ export default function AssignedTripsScreen() {
       setCancelReason("");
       setCancelResolution("");
       setHidePreviousDriver(true);
+      setLastOpenedTripId(tripId);
       setSelectedTripId(tripId);
       setDetailOpen(true);
       setDetailLoading(true);
@@ -702,6 +706,8 @@ export default function AssignedTripsScreen() {
           </View>
         ) : (
           <FlatList
+            key={pager.key}
+            maintainVisibleContentPosition={{minIndexForVisible: 0}}
             style={styles.list}
             contentContainerStyle={styles.listContent}
             data={filteredItems}
@@ -710,10 +716,10 @@ export default function AssignedTripsScreen() {
             onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
             onEndReachedThreshold={0.35}
             ListEmptyComponent={<View style={styles.messageCard}><Text style={styles.emptyText}>{errorText||"Không có chuyến nào."}</Text></View>}
-            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void (items.length?pager.loadMore():pager.reload())}/>}
+            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
             renderItem={({item})=>(
 
-              <View key={item.id} style={styles.card}>
+              <View key={item.id} style={[styles.card,lastOpenedTripId===item.id&&{borderColor:"#2563eb",backgroundColor:"#eff6ff"}]}>
                 <View style={styles.cardHeader}>
 
                   <TripCode tripId={item.id} />
@@ -724,7 +730,7 @@ export default function AssignedTripsScreen() {
                     </Text>
                   </View>
                 </View>
-                <TripChatButton tripId={item.id} />
+                <TripChatButton tripId={item.id} onOpen={()=>{setLastOpenedTripId(item.id);router.push(`/trip-chat?tripId=${encodeURIComponent(item.id)}` as any);}} />
 
                 <View style={styles.infoBlock}>
                   <Text style={styles.label}>Khách hàng</Text>
@@ -935,7 +941,7 @@ export default function AssignedTripsScreen() {
         >
           <View style={styles.modalSheetCentered}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Chi tiết chuyến</Text>
+              <Text style={styles.modalTitle}>Chuyến #{selectedTripId.slice(-8)}</Text>
               <TripChatButton tripId={selectedTripId} label="Liên hệ" onOpen={() => openChatFromDetail(selectedTripId)} />
               <Pressable
                 style={styles.modalCloseButton}

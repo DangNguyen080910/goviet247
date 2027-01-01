@@ -178,7 +178,7 @@ export default function OtpScreen() {
         const verifyData = await verifyOtp(sessionId, cleanCode);
         const token = verifyData.access_token;
         if (!token) throw new Error("Không nhận được access token.");
-        await setDriverToken(token);
+        await setDriverToken(token, true);
       }
       router.replace("/bootstrap");
     } catch (error: any) {

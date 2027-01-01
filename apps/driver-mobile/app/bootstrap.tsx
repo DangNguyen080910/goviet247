@@ -9,9 +9,10 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { getDriverToken, removeDriverToken } from "../services/storage";
+import { getDriverToken, removeDriverToken, needsLoginContractCheck, completeLoginContractCheck, driverSessionGeneration } from "../services/storage";
 import { ApiError, getMe } from "../services/authApi";
 import { getDriverContract, getMyDriverProfile } from "../services/driverProfileApi";
+import { cacheLoginAgreement } from "../services/loginContract";
 import { refreshPushNotifications } from "../services/pushRegister";
 import { initializeIncomingCalls, supportsIncomingCalls } from "../../mobile-chat/TripCalls";
 
@@ -56,12 +57,21 @@ export default function BootstrapScreen() {
         }
 
         const status = data?.profile?.status;
-        try {
-          // Register the device and request OS notification permission before the
-          // contract gate, so drivers can receive trip and contract reminders.
-          await refreshPushNotifications(token);
-        } catch (error) {
-          console.warn("[Push] register token error:", error);
+        // Permission requests must not hold up the dashboard.
+        void refreshPushNotifications(token).catch(error => console.warn("[Push] register token error:", error));
+        if (await needsLoginContractCheck()) {
+          const currentToken = await getDriverToken();
+          const generation = driverSessionGeneration();
+          if (!active || !currentToken) return;
+          const agreement = await getDriverContract(currentToken,true);
+          if (!active || generation !== driverSessionGeneration()) return;
+          if (agreement.needsAcceptance === true) {
+            cacheLoginAgreement(generation, agreement);
+            router.replace("/driver-contract?required=1" as Href);
+            return;
+          }
+          if (agreement.needsAcceptance !== false) throw new Error("Missing contract status");
+          if (!await completeLoginContractCheck(generation) || !active) return;
         }
 
         if (status === "VERIFIED" && supportsIncomingCalls) {
@@ -70,13 +80,6 @@ export default function BootstrapScreen() {
           void initializeIncomingCalls().catch((error) => {
             console.warn("[TripCall] automatic setup error:", error);
           });
-        }
-
-        const agreement = await getDriverContract((await getDriverToken()) || token);
-        if (!active) return;
-        if (agreement.needsAcceptance) {
-          router.replace("/driver-contract?required=1" as Href);
-          return;
         }
 
         if (status === "PENDING") {

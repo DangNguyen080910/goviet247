@@ -139,7 +139,7 @@ export async function loginDriver(phone: string, password: string) {
   });
   const data = await parseJson(res) as any;
   if (!res.ok || !data?.success) throw buildApiError(res, data, "Số điện thoại hoặc mật khẩu chưa đúng.");
-  await setDriverSession(data.access_token, data.refresh_token || "");
+  await setDriverSession(data.access_token, data.refresh_token || "", true);
   return data;
 }
 export async function requestDriverSetupOtp(phone: string) {
@@ -158,7 +158,7 @@ export async function completeDriverPasswordSetup(sessionId: string, otp: string
   });
   const data = await parseJson(res) as any;
   if (!res.ok || !data?.success) throw buildApiError(res, data, "Không thiết lập được mật khẩu.");
-  await setDriverSession(data.access_token, data.refresh_token || "");
+  await setDriverSession(data.access_token, data.refresh_token || "", true);
   return data;
 }
 export async function setupDriverPasswordWithSession(password: string) {
@@ -180,7 +180,7 @@ export async function recoverDriverPassword(phone: string, code: string, newPass
   });
   const data = await parseJson(res) as any;
   if (!res.ok || !data?.success) throw buildApiError(res, data, "Không khôi phục được mật khẩu.");
-  await setDriverSession(data.access_token, data.refresh_token || "");
+  await setDriverSession(data.access_token, data.refresh_token || "", true);
   return data;
 }
 export async function getDriverSecurity(token: string) {

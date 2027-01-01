@@ -131,6 +131,7 @@ export async function fetchPendingVerifyCancelledTripsPage(query: string) {
 }
 
 export type PendingTripDetail = TripVehicleBinding & {
+  updatedAt?:string|null;fareEstimate?:number|null;outboundDriveMinutes?:number|null;returnDriveMinutes?:number|null;
   autoApprovalReviewReason?: string|null;
   id: string;
 
@@ -191,6 +192,7 @@ export type ManualAdjustTripStopPayload = {
 };
 
 export type ManualAdjustTripPayload = {
+  expectedUpdatedAt?:string;
   pickupAddress: string;
   note: string;
   dropoffAddress: string;
@@ -229,6 +231,8 @@ function mapTripDetail(raw: any): PendingTripDetail {
 
   return {
     ...mapTripVehicle(raw),
+    updatedAt:raw?.updatedAt??null,fareEstimate:raw?.fareEstimate==null?null:Number(raw.fareEstimate),
+    outboundDriveMinutes:raw?.outboundDriveMinutes==null?null:Number(raw.outboundDriveMinutes),returnDriveMinutes:raw?.returnDriveMinutes==null?null:Number(raw.returnDriveMinutes),
     destinationService: raw?.destinationService ?? null,
     id: String(raw?.id || raw?.tripId || ""),
     autoApprovalReviewReason:raw?.autoApprovalReviewReason || null,

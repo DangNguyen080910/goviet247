@@ -1,3 +1,5 @@
+import {connectAdminSocket} from "../services/adminSocket";
+import UnassignedTripEditor from "../components/UnassignedTripEditor";
 import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
@@ -237,49 +239,69 @@ export default function UnassignedTripsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [errorText, setErrorText] = useState("");
 
+  const detailVersion=useRef(0);
+  const [lastOpenedTripId,setLastOpenedTripId]=useState("");
   const [selectedTripId, setSelectedTripId] = useState("");
   const [detailVisible, setDetailVisible] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<UnassignedTripDetail | null>(null);
+  const [editing,setEditing]=useState(false);
   const [actionLoading, setActionLoading] = useState<
-    "" | "CANCEL" | "RETURN_TO_REVIEW" | "RESEND"
+    "" | "CANCEL" | "RETURN_TO_REVIEW" | "RESEND" | "EDIT"
   >("");
   const [cancelReason, setCancelReason] = useState("");
 
   const filteredItems=items;
   const pager=useAdminTripPaging(tab,searchText,query=>tab==="ACTIVE"?fetchUnassignedTripsPage(query):fetchUnassignedCancelledTripsPage(query),{setItems,setLoading,setRefreshing,setError:setErrorText});
   const loadData=pager.reload;
-  useFocusEffect(useCallback(()=>{void loadData(false);},[loadData]));
+  useFocusEffect(useCallback(()=>{
+    void loadData(false);
+    let active=true;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    let socket:Awaited<ReturnType<typeof connectAdminSocket>>|undefined;
+    const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active)void loadData(false);},250);};
+    const events=["admin:dashboard_changed","admin:trip_accepted","admin:trip_cancelled","admin:trip_manual_adjusted"];
+    void connectAdminSocket().then(connection=>{if(!active)return;socket=connection;events.forEach(event=>socket?.on(event,refresh));}).catch(()=>{});
+    return()=>{active=false;clearTimeout(timer);events.forEach(event=>socket?.off(event,refresh));};
+  },[loadData]));
 
   const closeDetail = useCallback(async () => {
+    if(actionLoading==="EDIT")return false;
     try{await flushDriverNoteDraft(selectedTripId);}catch(error:any){Alert.alert("Chưa lưu được ghi chú",error.message);return false;}
+    detailVersion.current++;
     setDetailVisible(false);
     setSelectedTripId("");
     setDetail(null);
     setDetailLoading(false);
     setActionLoading("");
     setCancelReason("");
-  }, [selectedTripId]);
+    setEditing(false);
+  }, [selectedTripId,actionLoading]);
 
   const openTripDetail = useCallback(async (tripId: string) => {
+    const request=++detailVersion.current;
     try {
+      setLastOpenedTripId(tripId);
       setSelectedTripId(tripId);
       setDetailVisible(true);
       setDetailLoading(true);
       setDetail(null);
+      setEditing(false);
       setCancelReason("");
       setActionLoading("");
 
       const data = await fetchUnassignedTripDetail(tripId);
+      if(request!==detailVersion.current)return;
       setDetail(data);
     } catch (error: any) {
+      if(request!==detailVersion.current)return;
       console.error("fetch unassigned trip detail error:", error);
       Alert.alert("Lỗi", error?.message || "Không tải được chi tiết chuyến.");
       setDetailVisible(false);
       setSelectedTripId("");
       setDetail(null);
     } finally {
-      setDetailLoading(false);
+      if(request===detailVersion.current)setDetailLoading(false);
     }
   }, []);
   useEffect(()=>{
@@ -319,7 +341,7 @@ export default function UnassignedTripsScreen() {
     if (!selectedTripId || actionLoading !== "") return;
 
     Alert.alert(
-      "Chuyển về Chờ duyệt?",
+      "Chuyển chuyến #"+selectedTripId.slice(-8)+" về Chờ duyệt?",
       "Chuyến sẽ ngừng hiển thị cho tài xế. Sau đó Admin có thể cập nhật giá và duyệt lại.",
       [
         { text: "Không", style: "cancel" },
@@ -362,7 +384,7 @@ export default function UnassignedTripsScreen() {
 
       return (
         <Pressable
-          style={styles.tripCard}
+          style={[styles.tripCard,lastOpenedTripId===item.id&&{borderColor:"#2563eb",backgroundColor:"#eff6ff"}]}
           onPress={() => {
             void openTripDetail(item.id);
           }}
@@ -388,7 +410,7 @@ export default function UnassignedTripsScreen() {
               </Text>
             </View>
           </View>
-          <TripChatButton tripId={item.id} />
+          <TripChatButton tripId={item.id} onOpen={()=>{setLastOpenedTripId(item.id);router.push(`/trip-chat?tripId=${encodeURIComponent(item.id)}` as any);}} />
 
           <View style={styles.identityBlock}>
             <Text style={styles.identityLabel}>👤 Người đặt</Text>
@@ -544,7 +566,7 @@ export default function UnassignedTripsScreen() {
         </Pressable>
       );
     },
-    [openTripDetail, tab],
+    [openTripDetail, tab,lastOpenedTripId],
   );
 
   const {openChatFromDetail, onChatDetailDismiss} = useTripChatNavigation(closeDetail);
@@ -631,10 +653,12 @@ export default function UnassignedTripsScreen() {
           </View>
         ) : (
           <FlatList
+            key={pager.key}
+            maintainVisibleContentPosition={{minIndexForVisible: 0}}
             data={filteredItems}
             onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
             onEndReachedThreshold={0.35}
-            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void (items.length?pager.loadMore():pager.reload())}/>}
+            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             contentContainerStyle={styles.listContent}
@@ -680,7 +704,7 @@ export default function UnassignedTripsScreen() {
                 <Text style={styles.modalCloseText}>Đóng</Text>
               </Pressable>
 
-              <Text style={styles.modalTitle}>Chi tiết chuyến</Text>
+              <Text style={styles.modalTitle}>Chuyến #{selectedTripId.slice(-8)}</Text>
 
               <TripChatButton tripId={selectedTripId} label="Liên hệ" onOpen={() => openChatFromDetail(selectedTripId)} />
             </View>
@@ -865,9 +889,14 @@ export default function UnassignedTripsScreen() {
                   ) : null}
                 </View>
 
-                {tab === "ACTIVE" ? (
+                {editing && detail.id===selectedTripId && <UnassignedTripEditor key={selectedTripId} trip={detail}
+                  onBusy={busy=>setActionLoading(busy?"EDIT":"")}
+                  onCancel={()=>setEditing(false)}
+                  onSaved={()=>{setEditing(false);setDetail(null);setDetailLoading(true);const request=++detailVersion.current;void fetchUnassignedTripDetail(selectedTripId).then(next=>{if(request===detailVersion.current)setDetail(next);}).catch(error=>Alert.alert("Đã lưu",error?.message||"Vui lòng tải lại chi tiết.")).finally(()=>{if(request===detailVersion.current)setDetailLoading(false);});void loadData(false);Alert.alert("Thành công","Đã cập nhật chuyến #"+selectedTripId.slice(-8));}}/>}
+                {tab === "ACTIVE" && !editing ? (
                   <View style={styles.actionCard}>
                     <Text style={styles.detailCardTitle}>Xử lý chuyến</Text>
+                    {detail.status==="PENDING" && detail.isVerified && !detail.driverId && !detail.acceptedAt && !detail.cancelledAt && <Pressable style={[styles.returnToReviewButton,actionLoading!==""&&styles.buttonDisabled]} disabled={actionLoading!==""} onPress={()=>setEditing(true)}><Text style={styles.returnToReviewButtonText}>Cập nhật thông tin chuyến</Text></Pressable>}
                     <TripAudiencePicker resend key={selectedTripId} tripId={selectedTripId} disabled={actionLoading!==""} onBusy={busy=>setActionLoading(busy?"RESEND":"")} onDone={()=>{void closeDetail();void loadData(false);Alert.alert("Thành công","Đã gửi lại chuyến cho tài xế.");}} />
 
                     <Pressable

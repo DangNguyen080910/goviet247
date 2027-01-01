@@ -130,3 +130,16 @@ test('official v2.3 enforces signing after rollout and keeps legacy registration
  await assert.rejects(() => validateRegistrationSubmission(db, oldBody, env), {statusCode: 422});
 
 });
+
+test('new login checks published contract even when trip-block flag is off, skips history, and accepts exact receipt',async()=>{
+ let receipt=null;
+ const release={...row,requireForNewTrips:false};
+ const profile={id:'p',userId:'u',fullName:'Driver',citizenId:'001234567890',residentialAddress:'Địa chỉ',updatedAt:new Date('2026-01-01'),user:{phones:[]}};
+ const db={driverContractVersion:{findFirst:async()=>release},driverProfile:{findUnique:async()=>profile},
+ driverContractAcceptance:{findFirst:async()=>receipt,findMany:async()=>assert.fail('Login only needs latest receipt')}};
+ const controller=makeDriverContractController(db,{});
+ const req={user:{uid:'u'},query:{purpose:'login'}};const response=res();
+ await controller.current(req,response);assert.equal(response.body.needsAcceptance,true);assert.deepEqual(response.body.history,[]);
+ receipt={id:'receipt',contractVersion:c.version,contractFileHash:contractHash(c),agreedAt:new Date(),isActive:true};
+ await controller.current(req,response);assert.equal(response.body.needsAcceptance,false);
+});

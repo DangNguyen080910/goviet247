@@ -52,6 +52,12 @@ export type UnassignedTripAlertLog = {
 };
 
 export type UnassignedTripDetail = TripVehicleBinding & {
+  driverId?:string|null;
+  acceptedAt?:string|null;
+  updatedAt?:string|null;
+  fareEstimate?:number|null;
+  outboundDriveMinutes?:number|null;
+  returnDriveMinutes?:number|null;
   destinationService?: any;
   id: string;
   creatorName?: string | null;
@@ -251,6 +257,7 @@ function mapAlertLog(raw: unknown): UnassignedTripAlertLog {
 
 function mapTripDetail(raw: unknown): UnassignedTripDetail {
   const item = raw as {
+    driverId?:string|null; acceptedAt?:string|null; updatedAt?:string|null; fareEstimate?:unknown; outboundDriveMinutes?:unknown; returnDriveMinutes?:unknown;
     id?: unknown;
     tripId?: unknown;
     creatorName?: unknown;
@@ -313,6 +320,10 @@ function mapTripDetail(raw: unknown): UnassignedTripDetail {
 
   return {
     ...mapTripVehicle(raw),
+    driverId:item.driverId??null,acceptedAt:item.acceptedAt??null,updatedAt:item.updatedAt??null,
+    fareEstimate:item.fareEstimate==null?null:toNumber(item.fareEstimate),
+    outboundDriveMinutes:item.outboundDriveMinutes==null?null:toNumber(item.outboundDriveMinutes),
+    returnDriveMinutes:item.returnDriveMinutes==null?null:toNumber(item.returnDriveMinutes),
     id: String(item?.id || item?.tripId || ""),
     creatorName:
       typeof item?.creatorName === "string" ? item.creatorName : null,

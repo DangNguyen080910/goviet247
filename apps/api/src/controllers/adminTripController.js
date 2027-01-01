@@ -894,6 +894,7 @@ export async function adminDieuChinhThongTinChuyen(req, res) {
           acceptedAt: true,
           cancelledAt: true,
           verifiedNote: true,
+          updatedAt: true,
           pickupAddress: true,
           dropoffAddress: true,
           note: true,
@@ -925,6 +926,9 @@ export async function adminDieuChinhThongTinChuyen(req, res) {
         throw err;
       }
 
+      if (req.body?.expectedUpdatedAt && new Date(req.body.expectedUpdatedAt).getTime() !== new Date(trip.updatedAt).getTime()) {
+        throw Object.assign(new Error("Chuyến đã thay đổi. Vui lòng tải lại chi tiết trước khi sửa."), {statusCode:409});
+      }
       if (trip.status !== "PENDING") {
         const err = new Error("Chỉ được điều chỉnh chuyến đang chờ duyệt");
         err.statusCode = 400;

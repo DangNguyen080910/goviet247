@@ -36,8 +36,8 @@ export default function TripHistoryScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [tripSort,setTripSort]=useState("created:desc");
   const [dates,setDates]=useState<HistoryDates>({dateFrom:"",dateTo:""});
-  const completed=useCursorList<MyTripItem>(cursor=>getDriverHistoryPage(false,cursor,dates,tripSort));
-  const cancelled=useCursorList<DriverCancelledTripItem>(cursor=>getDriverHistoryPage(true,cursor,dates,tripSort));
+  const completed=useCursorList<MyTripItem>(cursor=>getDriverHistoryPage(false,cursor,dates,tripSort),JSON.stringify([dates,tripSort]));
+  const cancelled=useCursorList<DriverCancelledTripItem>(cursor=>getDriverHistoryPage(true,cursor,dates,tripSort),JSON.stringify([dates,tripSort]));
   const trips=completed.items, cancelledTrips=cancelled.items;
   const [tab, setTab] = useState<"ALL" | "COMPLETED" | "CANCELLED">("ALL");
 
@@ -106,7 +106,7 @@ export default function TripHistoryScreen() {
   };
 
   const handleGoBack = () => {
-    router.replace("/dashboard");
+    if (router.canGoBack()) router.back(); else router.replace("/dashboard");
   };
 
 
@@ -295,6 +295,7 @@ export default function TripHistoryScreen() {
 
       <FlatList<MyTripItem|DriverCancelledTripItem>
         data={filteredItems}
+        maintainVisibleContentPosition={{minIndexForVisible: 1}}
         keyExtractor={item=>item.id}
         renderItem={({item})=>renderHistoryItem(item)}
         contentContainerStyle={styles.scrollContent}

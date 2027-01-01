@@ -217,7 +217,7 @@ export async function getAvailableTrips(): Promise<AvailableTripItem[]> {
   } finally { clearTimeout(timeout); }
 }
 
-export async function acceptDriverTrip(tripId: string) {
+export async function acceptDriverTrip(tripId: string, expectedUpdatedAt?: string) {
   const headers = await buildAuthHeaders();
 
   const controller = new AbortController();
@@ -226,7 +226,7 @@ export async function acceptDriverTrip(tripId: string) {
   let payload: ApiTripSuccess<MyTripItem> | ApiError | null;
   try {
     response = await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/accept`, {
-      method: "POST", headers, body: JSON.stringify({ tripId }), signal: controller.signal,
+      method: "POST", headers, body: JSON.stringify({ tripId, expectedUpdatedAt }), signal: controller.signal,
     });
     payload = await parseJsonSafe(response);
   } catch {

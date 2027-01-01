@@ -9,7 +9,6 @@ import { driverServerClock } from "../services/serverClock";
 import { acceptCountdownSeconds } from "../../mobile-chat/serverClock.js";
 import CopyTripIdButton from "../../mobile-chat/CopyTripIdButton";
 import { useDriverRules } from '../context/DriverRulesContext';
-import ContractReminder from '../components/ContractReminder';
 import {fetchDriverNotifications, type DriverNotificationItem} from "../services/notificationApi";
 import { AvailableTripState, confirmsTripUnavailable } from "../../api/src/shared/availableTripState.js";
 import { TripChatButton } from "../services/tripChat";
@@ -132,6 +131,7 @@ export default function DashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [acceptingTripId, setAcceptingTripId] = useState<string | null>(null);
   const [changingTripId, setChangingTripId] = useState<string | null>(null);
+  const statusAtConfirmation=useRef("");
   const [statusConfirmTripId, setStatusConfirmTripId] = useState<string | null>(
     null,
   );
@@ -144,6 +144,20 @@ export default function DashboardScreen() {
   useEffect(() => { if (menuVisible) void refreshRules(); }, [menuVisible, refreshRules]);
   const [targetNotification,setTargetNotification] = useState<DriverNotificationItem | null>(null);
   const focusedTripScroll=useRef<ScrollView|null>(null);
+  const scrollByTab=useRef<Record<DashboardTab,number>>({AVAILABLE:0,MY_TRIPS:0});
+  const requestedTabOffset=useRef<number|null>(null);
+  const [lastTouchedTripId,setLastTouchedTripId]=useState("");
+  const switchTab=(next:DashboardTab)=>{
+    if(next===activeTab)return;
+    requestedTabOffset.current=scrollByTab.current[next];
+    setActiveTab(next);
+  };
+  useEffect(()=>{
+    if(requestedTabOffset.current===null)return;
+    const offset=requestedTabOffset.current;requestedTabOffset.current=null;
+    const frame=requestAnimationFrame(()=>focusedTripScroll.current?.scrollTo({y:offset,animated:false}));
+    return()=>cancelAnimationFrame(frame);
+  },[activeTab]);
   const focusedTripScrolled=useRef(false);
   const focusedTripY=useRef<Record<string,number>>({});
   const [focusedTripId,setFocusedTripId]=useState("");
@@ -518,6 +532,7 @@ export default function DashboardScreen() {
     }
   }, [forceLogoutWithBlockedStatus]);
 
+  const myTripsVersion=useRef(0);
   const availableFetchRef=useRef<{promise:Promise<void>|null;pending:boolean}>({promise:null,pending:false});
   const loadAvailableTrips = useCallback(async () => {
     const queue=availableFetchRef.current;queue.pending=true;
@@ -547,16 +562,18 @@ export default function DashboardScreen() {
   }, []);
 
   const loadMyTrips = useCallback(async () => {
+    const version=++myTripsVersion.current;
     try {
       setMyTripsError("");
       const items = await getMyTrips({ scope: "active" });
-      setMyTrips(items);
+      if(version===myTripsVersion.current)setMyTrips(items);
     } catch (error) {
+      if(version!==myTripsVersion.current)return;
       const message =
         error instanceof Error ? error.message : "Không thể tải đơn của tôi.";
       setMyTripsError(message);
     } finally {
-      setLoadingMyTrips(false);
+      if(version===myTripsVersion.current)setLoadingMyTrips(false);
     }
   }, []);
 
@@ -1076,14 +1093,19 @@ export default function DashboardScreen() {
       }
 
       try {
+        setLastTouchedTripId(tripId);
         acceptingTripRef.current = tripId;
         setAcceptingTripId(tripId);
-        const result = await acceptDriverTrip(tripId);
+        const result = await acceptDriverTrip(tripId,trip.updatedAt);
         availableTripStateRef.current.markUnavailable(tripId);
         presentationRef.current.remove(tripId);
 
-        await Promise.allSettled([loadAvailableTrips(), loadMyTrips()]);
-        setActiveTab("MY_TRIPS");
+        // The committed response contains the trip; render immediately.
+        ++myTripsVersion.current;
+        if(result?.trip?.id===tripId)setMyTrips(old=>[result.trip!,...old.filter(item=>item.id!==tripId)]);
+        void Promise.allSettled([loadAvailableTrips(), loadMyTrips()]);
+        focusedTripY.current={};focusedTripScrolled.current=false;
+        setFocusedTripId(tripId);setActiveTab("MY_TRIPS");
 
         const fee = result?.wallet?.requiredWalletAmount;
         showSuccess(typeof fee === "number"
@@ -1093,10 +1115,6 @@ export default function DashboardScreen() {
         if (confirmsTripUnavailable(error)) {
           availableTripStateRef.current.markUnavailable(tripId);
           presentationRef.current.remove(tripId);
-        }
-        if (error?.code === "CONTRACT_ACCEPTANCE_REQUIRED") {
-          router.replace("/driver-contract?required=1" as Href);
-          return;
         }
         const message = tripAcceptFeedback(error);
         if (message) showTripAcceptError(message);
@@ -1121,6 +1139,7 @@ export default function DashboardScreen() {
         return;
       }
 
+      if(statusAtConfirmation.current!==statusConfirmTrip.status){setStatusConfirmTripId(null);Alert.alert("Trạng thái đã thay đổi","Vui lòng kiểm tra lại chuyến trước khi cập nhật.");return;}
       const nextStatus =
         statusConfirmTrip.status === "ACCEPTED"
           ? "CONTACTED"
@@ -1357,7 +1376,7 @@ export default function DashboardScreen() {
       );
     }
 
-    if (availableError) {
+    if (availableError && !availableTrips.length) {
       return (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>Không thể tải dữ liệu</Text>
@@ -1398,7 +1417,7 @@ export default function DashboardScreen() {
         <View key={trip.id} onLayout={event=>{
           const y=event.nativeEvent.layout.y;focusedTripY.current[trip.id]=y;
           if(focusedTripId===trip.id&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
-        }} style={[styles.tripCard,focusedTripId===trip.id?{borderWidth:2,borderColor:"#f97316"}:undefined]}>
+        }} style={[styles.tripCard,(focusedTripId===trip.id||lastTouchedTripId===trip.id)?{borderColor:"#f97316"}:undefined]}>
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
@@ -1552,7 +1571,7 @@ export default function DashboardScreen() {
       );
     }
 
-    if (myTripsError) {
+    if (myTripsError && !visibleMyTrips.length) {
       return (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>Không thể tải dữ liệu</Text>
@@ -1594,7 +1613,7 @@ export default function DashboardScreen() {
         <View key={trip.id} onLayout={event=>{
           const y=event.nativeEvent.layout.y;focusedTripY.current[trip.id]=y;
           if(focusedTripId===trip.id&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
-        }} style={[styles.tripCard,focusedTripId===trip.id?{borderWidth:2,borderColor:"#f97316"}:undefined]}>
+        }} style={[styles.tripCard,(focusedTripId===trip.id||lastTouchedTripId===trip.id)?{borderColor:"#f97316"}:undefined]}>
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
@@ -1609,7 +1628,7 @@ export default function DashboardScreen() {
             <Text>{trip.partnerGreeting}</Text>
             <Text>Đây là chuyến của đối tác. Vui lòng chat hoặc gọi trực tiếp với điều phối viên trong app GoViet247 để xác nhận chuyến và bảo mật thông tin khách hàng của đối tác. Điều phối viên sẽ liên hệ khách.</Text>
           </View>}
-          <TripChatButton tripId={trip.id} label={trip.isPartnerTrip ? "Chat / Gọi điều phối viên" : "Liên hệ khách / GoViet247"} prominent />
+          <TripChatButton tripId={trip.id} onOpen={()=>{setLastTouchedTripId(trip.id);router.push(`/trip-chat?tripId=${encodeURIComponent(trip.id)}` as Href);}} label={trip.isPartnerTrip ? "Chat / Gọi điều phối viên" : "Liên hệ khách / GoViet247"} prominent />
           <ServiceSummary snapshot={trip.destinationService} />
 
           <View style={styles.fuelBadge}>
@@ -1789,7 +1808,7 @@ export default function DashboardScreen() {
                   styles.completeTripActionButton,
                 (isChanging || isCanceling) && styles.acceptButtonDisabled,
               ]}
-              onPress={() => setStatusConfirmTripId(trip.id)}
+              onPress={() => {setLastTouchedTripId(trip.id);statusAtConfirmation.current=trip.status;setStatusConfirmTripId(trip.id);}}
               activeOpacity={0.85}
               disabled={isChanging || isCanceling}
             >
@@ -1805,7 +1824,7 @@ export default function DashboardScreen() {
                 styles.cancelButton,
                 (isChanging || isCanceling) && styles.cancelButtonDisabled,
               ]}
-              onPress={() => handlePressCancel(trip)}
+              onPress={() => {setLastTouchedTripId(trip.id);handlePressCancel(trip);}}
               activeOpacity={0.85}
               disabled={isChanging || isCanceling}
             >
@@ -1918,7 +1937,7 @@ export default function DashboardScreen() {
           <TouchableOpacity
             style={styles.tabButton}
             activeOpacity={0.8}
-            onPress={() => setActiveTab("AVAILABLE")}
+            onPress={() => switchTab("AVAILABLE")}
           >
             <Text
               style={[
@@ -1939,7 +1958,7 @@ export default function DashboardScreen() {
           <TouchableOpacity
             style={styles.tabButton}
             activeOpacity={0.8}
-            onPress={() => setActiveTab("MY_TRIPS")}
+            onPress={() => switchTab("MY_TRIPS")}
           >
             <Text
               style={[
@@ -1960,6 +1979,9 @@ export default function DashboardScreen() {
 
         <ScrollView
           ref={focusedTripScroll}
+          maintainVisibleContentPosition={{minIndexForVisible: 1}}
+          onScroll={event=>{scrollByTab.current[activeTab]=event.nativeEvent.contentOffset.y;}}
+          scrollEventThrottle={16}
           contentContainerStyle={[
             styles.scrollContent,
             {
@@ -1971,12 +1993,12 @@ export default function DashboardScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
           }
         >
-          <ContractReminder />
           <TripSortPicker value={activeTab==="AVAILABLE"?availableSort:myTripSort} onChange={activeTab==="AVAILABLE"?setAvailableSort:setMyTripSort} extra={[["receive:desc","Thực nhận cao nhất"],["receive:asc","Thực nhận thấp nhất"]]} disabled={!!acceptingTripId || !!changingTripId || !!cancelingTripId || availableListUpdating}/>
           {activeTab === "AVAILABLE"
             ? renderAvailableContent()
             : renderMyTripsContent()}
 
+          {!!(activeTab === "AVAILABLE" ? availableError : myTripsError) && <Text style={styles.emptyText}>Kết nối chưa ổn. Kéo xuống để làm mới danh sách.</Text>}
           <View
             style={
               activeTab === "MY_TRIPS"
@@ -2209,7 +2231,7 @@ export default function DashboardScreen() {
               </Text>
 
               <Text style={styles.modalText}>
-                {getStatusConfirmationContent(statusConfirmTrip).message}
+                {statusConfirmTrip ? `#${statusConfirmTrip.id.slice(-8)} · ${driverTripTitle(statusConfirmTrip)}\n` : ""}{getStatusConfirmationContent(statusConfirmTrip).message}
               </Text>
 
               {!!getStatusConfirmationContent(statusConfirmTrip).note && (
@@ -2262,6 +2284,7 @@ export default function DashboardScreen() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalCard}>
               <Text style={styles.modalTitle}>Cảnh báo huỷ chuyến</Text>
+              {cancelTrip && <Text style={styles.modalTextBold}>#{cancelTrip.id.slice(-8)} · {driverTripTitle(cancelTrip)}</Text>}
 
               <Text style={styles.modalText}>
                 {cancelPenaltyPreview > 0
@@ -2438,6 +2461,7 @@ const styles = StyleSheet.create({
     color: "#6B7280",
   },
   tripCard: {
+    borderWidth:2,borderColor:"transparent",
     backgroundColor: "#FFFFFF",
     borderRadius: 18,
     padding: 16,

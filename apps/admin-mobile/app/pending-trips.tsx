@@ -1,3 +1,4 @@
+import {connectAdminSocket} from "../services/adminSocket";
 import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
@@ -16,7 +17,7 @@ import TripMoney from "../components/TripMoney";
 import TourServiceSummary from "../components/TourServiceSummary";
 import TripAudiencePicker from '../components/TripAudiencePicker';
 // Path: goviet247/apps/admin-mobile/app/pending-trips.tsx
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
@@ -210,6 +211,8 @@ export default function PendingTripsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const detailVersion=useRef(0);
+  const [lastOpenedTripId,setLastOpenedTripId]=useState("");
   const [selectedTripId, setSelectedTripId] = useState("");
   const [detail, setDetail] = useState<PendingTripDetail | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -243,10 +246,20 @@ export default function PendingTripsScreen() {
   const filteredItems=items;
   const pager=useAdminTripPaging(tab,searchText,query=>tab==="PENDING"?fetchPendingVerifyTripsPage(query):fetchPendingVerifyCancelledTripsPage(query),{setItems,setLoading,setRefreshing});
   const loadData=pager.reload;
-  useFocusEffect(useCallback(()=>{void loadData(false);},[loadData]));
+  useFocusEffect(useCallback(()=>{
+    void loadData(false);
+    let active=true;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    let socket:Awaited<ReturnType<typeof connectAdminSocket>>|undefined;
+    const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active)void loadData(false);},250);};
+    const events=["admin:dashboard_changed","admin:trip_accepted","admin:trip_cancelled","admin:trip_manual_adjusted"];
+    void connectAdminSocket().then(connection=>{if(!active)return;socket=connection;events.forEach(event=>socket?.on(event,refresh));}).catch(()=>{});
+    return()=>{active=false;clearTimeout(timer);events.forEach(event=>socket?.off(event,refresh));};
+  },[loadData]));
 
   const closeDetailModal = useCallback(async () => {
     try{await flushDriverNoteDraft(selectedTripId);}catch(error:any){Alert.alert("Chưa lưu được ghi chú",error.message);return false;}
+    detailVersion.current++;
     setDetailVisible(false);
     setDetail(null);
     setSelectedTripId("");
@@ -258,22 +271,28 @@ export default function PendingTripsScreen() {
   }, [selectedTripId]);
 
   const openTripDetail = useCallback(async (tripId: string) => {
+    const request=++detailVersion.current;
     try {
+      setLastOpenedTripId(tripId);
       setSelectedTripId(tripId);
       setDetailVisible(true);
+      setDetail(null);
+      setIsAdjusting(false);
       setDetailLoading(true);
       setCancelReason("");
 
       const data = await fetchPendingTripDetail(tripId);
+      if(request!==detailVersion.current)return;
       setDetail(data);
     } catch (error: any) {
+      if(request!==detailVersion.current)return;
       console.error("fetch trip detail error:", error);
       Alert.alert("Lỗi", error?.message || "Không tải được chi tiết chuyến.");
       setDetailVisible(false);
       setSelectedTripId("");
       setDetail(null);
     } finally {
-      setDetailLoading(false);
+      if(request===detailVersion.current)setDetailLoading(false);
     }
   }, []);
 
@@ -305,13 +324,13 @@ export default function PendingTripsScreen() {
       returnTime:
         currentDirection === "ROUND_TRIP" ? formatScheduleInput(detail.returnTime) : "",
       distanceKm: String(detail.distanceKm ?? ""),
-      fareEstimate: String(detail.totalPrice ?? ""),
+      fareEstimate: String(detail.fareEstimate ?? detail.totalPrice ?? ""),
       totalPrice: String(detail.totalPrice ?? ""),
       estimatedDurationMinutes: String(detail.estimatedDurationMinutes ?? ""),
-      outboundDriveMinutes: String(detail.totalDriveMinutes ?? ""),
+      outboundDriveMinutes: String(detail.outboundDriveMinutes ?? ""),
       returnDriveMinutes:
         currentDirection === "ROUND_TRIP"
-          ? String(Math.max(0, Number(detail.totalDriveMinutes || 0)))
+          ? String(detail.returnDriveMinutes ?? "")
           : "0",
       totalDriveMinutes: String(detail.totalDriveMinutes ?? ""),
       verifiedNote:
@@ -416,6 +435,7 @@ export default function PendingTripsScreen() {
       setAdjustLoading(true);
 
       await manualAdjustPendingTrip(selectedTripId, {
+        expectedUpdatedAt:detail?.updatedAt??undefined,
         pickupAddress: adjustForm.pickupAddress.trim(),
         note: adjustForm.note.trim(),
         dropoffAddress: cleanStops[cleanStops.length - 1].address,
@@ -438,7 +458,7 @@ export default function PendingTripsScreen() {
 
       Alert.alert("Thành công", "Đã cập nhật thông tin chuyến.");
       void Promise.allSettled([
-        fetchPendingTripDetail(selectedTripId).then(setDetail),
+        fetchPendingTripDetail(selectedTripId).then(next=>setDetail(current=>current?.id===next.id?next:current)),
         loadData(false),
       ]);
     } catch (error: any) {
@@ -447,7 +467,7 @@ export default function PendingTripsScreen() {
     } finally {
       setAdjustLoading(false);
     }
-  }, [adjustForm, loadData, selectedTripId]);
+  }, [adjustForm, detail, loadData, selectedTripId]);
 
   const handleCancelTrip = useCallback(async () => {
     if (!selectedTripId) return;
@@ -481,7 +501,7 @@ export default function PendingTripsScreen() {
 
       return (
         <Pressable
-          style={styles.tripCard}
+          style={[styles.tripCard,lastOpenedTripId===item.id&&{borderColor:"#2563eb",backgroundColor:"#eff6ff"}]}
           onPress={() => openTripDetail(item.id)}
         >
           <View style={styles.tripCardHeader}>
@@ -499,7 +519,7 @@ export default function PendingTripsScreen() {
               </View>
             )}
           </View>
-          <TripChatButton tripId={item.id} />
+          <TripChatButton tripId={item.id} onOpen={()=>{setLastOpenedTripId(item.id);router.push(`/trip-chat?tripId=${encodeURIComponent(item.id)}` as any);}} />
 
           <View style={styles.identityBlock}>
             <Text style={styles.identityLabel}>👤 Người đặt</Text>
@@ -635,7 +655,7 @@ export default function PendingTripsScreen() {
         </Pressable>
       );
     },
-    [openTripDetail, tab],
+    [openTripDetail, tab,lastOpenedTripId],
   );
 
   const {openChatFromDetail, onChatDetailDismiss} = useTripChatNavigation(closeDetailModal);
@@ -702,10 +722,12 @@ export default function PendingTripsScreen() {
           </View>
         ) : (
           <FlatList
+            key={pager.key}
+            maintainVisibleContentPosition={{minIndexForVisible: 0}}
             data={filteredItems}
             onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
             onEndReachedThreshold={0.35}
-            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void (items.length?pager.loadMore():pager.reload())}/>}
+            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
@@ -748,7 +770,7 @@ export default function PendingTripsScreen() {
                 <Text style={styles.modalCloseText}>Đóng</Text>
               </Pressable>
 
-              <Text style={styles.modalTitle}>Chi tiết chuyến</Text>
+              <Text style={styles.modalTitle}>Chuyến #{selectedTripId.slice(-8)}</Text>
 
               <TripChatButton tripId={selectedTripId} label="Liên hệ" onOpen={() => openChatFromDetail(selectedTripId)} />
             </View>

@@ -9,9 +9,8 @@ import * as Notifications from "expo-notifications";
 import Toast, { ErrorToast } from "react-native-toast-message";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NotificationProvider } from "../context/NotificationContext";
-import { getDriverToken } from "../services/storage";
+import { getDriverToken, needsLoginContractCheck } from "../services/storage";
 import AppUpdatePrompt from "../components/AppUpdatePrompt";
-import DriverContractGate from "../components/DriverContractGate";
 import DriverPermissionGate from "../components/DriverPermissionGate";
 
 Notifications.setNotificationHandler({
@@ -27,7 +26,7 @@ export default function RootLayout() {
   const pathname=usePathname();
   const ready=Boolean(navigation?.key && ["/dashboard","/trip-history","/trip-chat","/wallet","/support","/feedback","/security"].includes(pathname));
   usePushNavigation(ready,async response=>{
-    if(!await getDriverToken())return false;
+    if(!await getDriverToken() || await needsLoginContractCheck())return false;
     const route=driverPushRoute(response.notification.request.content.data,response.notification.request.identifier+"_"+Date.now());
     if(route)router.push(route as any);
     return true;
@@ -38,14 +37,12 @@ export default function RootLayout() {
       <DriverPermissionGate>
       <NotificationProvider>
       <DriverRulesProvider>
-        <DriverContractGate>
           <Stack
             screenOptions={{
               headerShown: false,
             }}
           />
           <ChatInboxBadge />
-        </DriverContractGate>
         <Toast config={{ tripAcceptError: props => <ErrorToast {...props} text2NumberOfLines={4}
           style={{ height: "auto", minHeight: 78, maxWidth: "95%" }}
           contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10 }}

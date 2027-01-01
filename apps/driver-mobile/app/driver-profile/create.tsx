@@ -26,7 +26,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { logoutSession } from "../../services/authApi";
-import { getDriverToken } from "../../services/storage";
+import { getDriverToken, driverSessionGeneration, completeLoginContractCheck } from "../../services/storage";
 import { getDriverSupportPhone } from "../../services/systemConfigApi";
 import {
   getDriverContract,
@@ -500,6 +500,7 @@ export default function DriverProfileCreateScreen() {
       }
 
       if (!operatingProvinceCode) throw new Error("Vui lòng chọn tỉnh/thành nhận chuyến.");
+      const loginGeneration=driverSessionGeneration();
       await createDriverProfile(token, {
         operatingProvinceCode,
         fullName: fullName.trim(),
@@ -529,6 +530,7 @@ export default function DriverProfileCreateScreen() {
         contractAppVersion: "driver-mobile-web-dev",
       });
 
+      if(!await completeLoginContractCheck(loginGeneration))return;
       await clearDraft();
       router.replace("/driver-profile/pending");
     } catch (error: any) {

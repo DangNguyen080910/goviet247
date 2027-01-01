@@ -344,7 +344,7 @@ export default function WalletScreen() {
   };
 
   const handleGoBack = () => {
-    router.replace("/dashboard");
+    if(router.canGoBack())router.back();else router.replace("/dashboard");
   };
 
   const handleCopy = useCallback(

@@ -65,7 +65,7 @@ export default function DriverPermissionGate({ children }: { children: React.Rea
     return () => subscription.remove();
   }, [checkPermissions]);
 
-  const blocked = checking || missing.length > 0 || !hasOpened;
+  const blocked = missing.length > 0 || !hasOpened;
   // A camera/gallery Activity backgrounds the app. Never unmount the navigator
   // on resume: the picker promise and the unsaved registration form live in it.
   // Keep the permission requirement, but block interaction with a covering view.

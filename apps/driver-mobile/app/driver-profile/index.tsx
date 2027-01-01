@@ -134,7 +134,7 @@ export default function DriverProfileScreen() {
   }, [profile]);
 
   const handleGoHome = () => {
-    router.replace("/dashboard");
+    if(router.canGoBack())router.back();else router.replace("/dashboard");
   };
 
   async function handleDeleteAccount() {

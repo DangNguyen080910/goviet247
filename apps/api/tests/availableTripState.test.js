@@ -120,9 +120,10 @@ function acceptanceFixture(accept) {
   const state = new AvailableTripState();
   const { presentation, advance } = fakePresentation(next => { cards = next; });
   presentation.publish(cards);
-  const handler = new Function('deps', `const {useCallback, availableTrips, availableTripStateRef, acceptingTripRef, getAcceptLockRemainingSeconds, setAcceptingTripId, acceptDriverTrip, presentationRef, loadAvailableTrips, loadMyTrips, setActiveTab, showSuccess, confirmsTripUnavailable, tripAcceptFeedback, showTripAcceptError} = deps; ${ts.transpileModule(acceptHandlerSource,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText}; return handleAcceptTrip;`)({
+  const handler = new Function('deps', `const {useCallback, availableTrips, availableTripStateRef, acceptingTripRef, getAcceptLockRemainingSeconds, setAcceptingTripId, acceptDriverTrip, presentationRef, loadAvailableTrips, loadMyTrips, setActiveTab, showSuccess, confirmsTripUnavailable, tripAcceptFeedback, showTripAcceptError,setLastTouchedTripId,focusedTripY,focusedTripScrolled,setFocusedTripId,myTripsVersion,setMyTrips} = deps; ${ts.transpileModule(acceptHandlerSource,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText}; return handleAcceptTrip;`)({
     useCallback: fn => fn, availableTrips: cards, availableTripStateRef: { current: state }, acceptingTripRef: { current: null },
     getAcceptLockRemainingSeconds: () => 0, setAcceptingTripId: () => {},
+    setLastTouchedTripId:()=>{},focusedTripY:{current:{}},focusedTripScrolled:{current:false},setFocusedTripId:()=>{},myTripsVersion:{current:0},setMyTrips:()=>{},
     acceptDriverTrip: async () => { ++calls; return accept(); },
     presentationRef: { current: presentation },
     loadAvailableTrips: async () => {}, loadMyTrips: async () => {}, setActiveTab: () => {}, showSuccess: () => {},

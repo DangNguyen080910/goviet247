@@ -8,7 +8,6 @@ import { tripPagination, tripPage } from "../services/tripPagination.js";
 import {recordTripEvent,makeTripEvent} from "../services/tripHistory.js";
 import { parseAudienceRegions, matchesAudienceFilters } from '../shared/audienceFilters.js';
 import { audienceRegionsForApproval, tripAudienceLabel } from '../shared/tripAudienceLabel.js';
-import {assertCurrentContractForNewTrip} from '../services/driverContract.js';
 import { dropoffIsRepresented, tripRoutePoints } from '../shared/tripRoute.js';
 import { containsContactNumber } from '../shared/tripChat.js';
 import {tripNotificationContent} from '../shared/tripNotificationContent.js';
@@ -1011,7 +1010,6 @@ export async function acceptTrip(req, res) {
       }
 
       assertTripAcceptanceAllowed(driverProfile);
-      await assertCurrentContractForNewTrip(tx,driverProfile);
 
       if (driverProfile.status !== "VERIFIED") {
         throw Object.assign(new Error("Hồ sơ tài xế chưa ở trạng thái được phép nhận chuyến. Vui lòng kiểm tra mục Hồ sơ tài xế hoặc liên hệ GoViet247."), { code: "DRIVER_NOT_VERIFIED", statusCode: 409 });
@@ -1043,6 +1041,9 @@ export async function acceptTrip(req, res) {
         throw Object.assign(new Error("Chuyến này chưa được Admin duyệt mở nhận. Anh/chị vui lòng chọn chuyến khác hoặc chờ cập nhật."), { code: "TRIP_NOT_APPROVED", statusCode: 409 });
       }
 
+      if (req.body?.expectedUpdatedAt && new Date(req.body.expectedUpdatedAt).getTime() !== new Date(trip.updatedAt).getTime()) {
+        throw Object.assign(new Error("Thông tin chuyến vừa thay đổi. Vui lòng xem lại giá và lộ trình trước khi nhận."), {code:"TRIP_CHANGED", statusCode:409});
+      }
       if (trip.driverAcceptOpenAt) {
         const now = new Date();
         const openAt = new Date(trip.driverAcceptOpenAt);

@@ -38,7 +38,8 @@ function mobile(app, options = {}) {
   const h = hooks(); let removed = 0, route, token = 'saved';
   const value = async v => { if (v instanceof Error) throw v; return v; };
   const opts = { me: {user: {id:'u',role:'DRIVER'}}, profile: {hasDriverProfile:true,profile:{status:'VERIFIED'}}, ...options };
-  const storage = {driverSessionGeneration:()=>0, getRiderToken:async()=>token, getDriverToken:async()=>token,
+  let contractCalls=0;let contractPending=!!opts.contractPending;
+  const storage = {driverSessionGeneration:()=>0,needsLoginContractCheck:async()=>contractPending,completeLoginContractCheck:async()=>{contractPending=false;return true;}, getRiderToken:async()=>token, getDriverToken:async()=>token,
     removeRiderToken:async()=>{removed++;token=null;}, removeDriverToken:async()=>{removed++;token=null;} };
   const component = load(`apps/${app}-mobile/app/bootstrap.tsx`, {
     react: h.react, 'react/jsx-runtime': jsx,
@@ -48,13 +49,14 @@ function mobile(app, options = {}) {
     'react-native-safe-area-context': {},
     '../services/authApi': {ApiError, getMe:()=>value(opts.me)},
     '../services/storage': storage,
-    '../services/driverProfileApi': {getDriverContract:async()=>({needsAcceptance:false}),getMyDriverProfile:()=>value(opts.profile)},
+    '../services/driverProfileApi': {getDriverContract:async()=>{contractCalls++;return value(opts.agreement||{needsAcceptance:false});},getMyDriverProfile:()=>value(opts.profile)},
+    '../services/loginContract':{cacheLoginAgreement:()=>{}},
     '../../mobile-chat/TripCalls': {supportsIncomingCalls:false,initializeIncomingCalls:async()=>{}},
     '../services/pushRegister': {refreshPushNotifications:async()=>{}},
     '../services/notify': {prepareNotificationUx:async()=>{},configureRiderAudioMode:async()=>{}},
   }).default;
   const run = () => {h.reset();component();return h.effects[0]();};
-  return {h,opts,run,get removed(){return removed;},get route(){return route;},get token(){return token;}};
+  return {h,opts,run,get contractCalls(){return contractCalls;},get removed(){return removed;},get route(){return route;},get token(){return token;}};
 }
 for (const app of ['rider','driver']) {
   for (const [name, me] of [['network',new TypeError('offline')],['503',new ApiError(503)],['malformed',{}]]) {
@@ -169,3 +171,22 @@ for (const [app, role] of [['rider-mobile','Rider'],['driver-mobile','Driver']])
     await pending;assert.equal(c.token,null);
   });
 }
+
+test('Driver saved session opens without checking contract even when contract endpoint is offline',async()=>{
+ const m=mobile('driver',{agreement:new Error('offline')});m.run();await flush();
+ assert.equal(m.route,'/dashboard');assert.equal(m.contractCalls,0);
+});
+test('Driver fresh sign-in checks current contract once; next boot skips',async()=>{
+ const m=mobile('driver',{contractPending:true});m.run();await flush();
+ assert.equal(m.route,'/dashboard');assert.equal(m.contractCalls,1);
+ m.run();await flush();assert.equal(m.contractCalls,1);
+});
+test('Driver fresh sign-in with unsigned agreement opens signing screen',async()=>{
+ const m=mobile('driver',{contractPending:true,agreement:{needsAcceptance:true}});m.run();await flush();
+ assert.equal(m.route,'/driver-contract?required=1');assert.equal(m.contractCalls,1);
+});
+test('Driver fresh sign-in with contract network failure preserves session for retry',async()=>{
+ const m=mobile('driver',{contractPending:true,agreement:new Error('offline')});m.run();await flush();
+ assert.equal(m.route,undefined);assert.equal(m.removed,0);assert.equal(m.contractCalls,1);
+ m.opts.agreement={needsAcceptance:false};m.run();await flush();assert.equal(m.route,'/dashboard');
+});
