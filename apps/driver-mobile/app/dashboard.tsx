@@ -1993,7 +1993,7 @@ export default function DashboardScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
           }
         >
-          <TripSortPicker value={activeTab==="AVAILABLE"?availableSort:myTripSort} onChange={activeTab==="AVAILABLE"?setAvailableSort:setMyTripSort} extra={[["receive:desc","Thực nhận cao nhất"],["receive:asc","Thực nhận thấp nhất"]]} disabled={!!acceptingTripId || !!changingTripId || !!cancelingTripId || availableListUpdating}/>
+          <TripSortPicker value={activeTab==="AVAILABLE"?availableSort:myTripSort} onChange={activeTab==="AVAILABLE"?setAvailableSort:setMyTripSort} disabled={!!acceptingTripId || !!changingTripId || !!cancelingTripId || availableListUpdating}/>
           {activeTab === "AVAILABLE"
             ? renderAvailableContent()
             : renderMyTripsContent()}
