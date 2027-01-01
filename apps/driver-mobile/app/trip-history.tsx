@@ -1,4 +1,3 @@
-import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import {sortTripList} from "../../api/src/shared/tripListSort.js";
 import HistoryDateFilter,{type HistoryDates} from "../../mobile-chat/HistoryDateFilter";
 import {useCursorList} from "../../mobile-chat/useCursorList";
@@ -34,10 +33,9 @@ import { showError, showSuccess } from "../services/toast";
 export default function TripHistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [tripSort,setTripSort]=useState("created:desc");
   const [dates,setDates]=useState<HistoryDates>({dateFrom:"",dateTo:""});
-  const completed=useCursorList<MyTripItem>(cursor=>getDriverHistoryPage(false,cursor,dates,tripSort),JSON.stringify([dates,tripSort]));
-  const cancelled=useCursorList<DriverCancelledTripItem>(cursor=>getDriverHistoryPage(true,cursor,dates,tripSort),JSON.stringify([dates,tripSort]));
+  const completed=useCursorList<MyTripItem>(cursor=>getDriverHistoryPage(false,cursor,dates),JSON.stringify(dates));
+  const cancelled=useCursorList<DriverCancelledTripItem>(cursor=>getDriverHistoryPage(true,cursor,dates),JSON.stringify(dates));
   const trips=completed.items, cancelledTrips=cancelled.items;
   const [tab, setTab] = useState<"ALL" | "COMPLETED" | "CANCELLED">("ALL");
 
@@ -59,7 +57,7 @@ export default function TripHistoryScreen() {
 
   useEffect(() => {
     loadTrips();
-  }, [loadTrips,dates,tripSort]);
+  }, [loadTrips,dates]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -76,7 +74,7 @@ export default function TripHistoryScreen() {
   const filteredCancelledTrips = cancelledTrips;
 
   const orderedItems = sortTripList(
-    tab === "COMPLETED" ? filteredCompletedTrips : tab === "CANCELLED" ? filteredCancelledTrips : [...filteredCancelledTrips,...filteredCompletedTrips],tripSort);
+    tab === "COMPLETED" ? filteredCompletedTrips : tab === "CANCELLED" ? filteredCancelledTrips : [...filteredCancelledTrips,...filteredCompletedTrips]);
   const frontier=(items:{id:string}[],hasMore:boolean)=>hasMore&&items.length?orderedItems.findIndex(x=>x.id===items[items.length-1].id)+1:orderedItems.length;
   const filteredItems=tab==="ALL"?orderedItems.slice(0,Math.min(frontier(filteredCompletedTrips,completed.hasMore),frontier(filteredCancelledTrips,cancelled.hasMore))):orderedItems;
 
@@ -304,7 +302,7 @@ export default function TripHistoryScreen() {
         onEndReached={()=>{if(tab!=="CANCELLED")void completed.loadMore();if(tab!=="COMPLETED")void cancelled.loadMore();}}
         onEndReachedThreshold={0.3}
         ListHeaderComponent={(
-        <View><HistoryDateFilter onChange={setDates}/><TripSortPicker value={tripSort} onChange={setTripSort}/><View style={styles.tabs}>
+        <View><HistoryDateFilter onChange={setDates}/><View style={styles.tabs}>
           <TabButton
             label="Tất cả"
             active={tab === "ALL"}

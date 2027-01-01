@@ -1,5 +1,4 @@
 import {markAllDriverNotificationsAsRead} from "../services/notificationApi";
-import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import {sortTripList} from "../../api/src/shared/tripListSort.js";
 import { AvailableTripPresentation } from "../../api/src/shared/availableTripPresentation.js";
 import { PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
@@ -109,8 +108,6 @@ function getDriverDisplayName(profile: any) {
 
 export default function DashboardScreen() {
   const { status: rulesStatus, refresh: refreshRules } = useDriverRules();
-  const [availableSort,setAvailableSort]=useState("created:desc");
-  const [myTripSort,setMyTripSort]=useState("created:desc");
   const [activeTab, setActiveTab] = useState<DashboardTab>("AVAILABLE");
 
   const [availableTrips, setAvailableTrips] = useState<AvailableTripItem[]>([]);
@@ -1405,7 +1402,7 @@ export default function DashboardScreen() {
       );
     }
 
-    return sortTripList(availableTrips,availableSort).map((trip) => {
+    return availableTrips.map((trip) => {
       const isAccepting = acceptingTripId === trip.id;
       const remainingSeconds = getAcceptLockRemainingSeconds(trip);
       const isLocked = remainingSeconds > 0;
@@ -1599,7 +1596,7 @@ export default function DashboardScreen() {
       );
     }
 
-    return sortTripList(visibleMyTrips,myTripSort).map((trip) => {
+    return sortTripList(visibleMyTrips).map((trip) => {
       const isChanging = changingTripId === trip.id;
       const isCanceling = cancelingTripId === trip.id;
       const isExpandedIncome = expandedIncomeTripId === trip.id;
@@ -1993,7 +1990,6 @@ export default function DashboardScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
           }
         >
-          <TripSortPicker value={activeTab==="AVAILABLE"?availableSort:myTripSort} onChange={activeTab==="AVAILABLE"?setAvailableSort:setMyTripSort} disabled={!!acceptingTripId || !!changingTripId || !!cancelingTripId || availableListUpdating}/>
           {activeTab === "AVAILABLE"
             ? renderAvailableContent()
             : renderMyTripsContent()}
