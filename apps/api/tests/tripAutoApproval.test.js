@@ -276,3 +276,36 @@ test('legacy expansion job retains original geographic scope',async()=>{
  await f.expand(job);
  assert.deepEqual(f.trip.audienceRegions,['NORTH','CENTRAL','SOUTH','UNCONFIRMED']);
 });
+
+for (const first of ['Tạp hóa Cô Ba','Tiệm tạp hoá Minh','Trường THCS Tân Phú','Quán ăn Út Mai',
+  'Trạm y tế Tân Phú','Bến phà Bình Khánh','Ngã tư An Sương','Hẻm 125 Nguyễn Văn Linh',
+  'Khu phố 5','Khóm 2','Tổ dân phố 6','Khu dân cư An Bình','Khu tái định cư Bình Minh','WinMart+']) {
+  test('accept verified point '+first,()=>{
+    const address = first+', Phường Long Bình, Đồng Nai';
+    assert.equal(addressSpecificity(address,proof(address)).ok,true);
+  });
+}
+for (const address of ['Khu phố 3','Khóm 1, Đồng Nai','Ấp Bình An','Khu dân cư, Phường Long Bình, Đồng Nai',
+  'Hẻm 125, Phường 1','Tạp hóa, Xã Tân Phú','Khách sạn, Đồng Nai','Trường tiểu học, Đồng Nai',
+  'Quận 1, TP.HCM','Trường Chinh, TP.HCM','Đường Cầu Giấy, Hà Nội']) {
+  test('keep ambiguous point for admin '+address,()=>{
+    assert.equal(addressSpecificity(address,proof(address)).ok,false);
+  });
+}
+test('use provider categories for exact names without extra lookup or accepting a road',async()=>{
+  const address='ABC Mart, Phường 1, TP.HCM';
+  const service=createBookingQuoteService({
+    knownPlace:()=>({...proof(address),fullAddress:address,province:'Hồ Chí Minh',placeTypes:['store']}),
+    search:async()=>assert.fail('unnecessary lookup'),
+  });
+  const [point]=await service.verifiedAddresses([address]);
+  assert.equal(addressSpecificity(address,point).ok,true);
+  assert.equal(addressSpecificity(address,{...point,name:'XYZ'}).ok,false);
+  const road='Cầu Giấy, Hà Nội';
+  assert.equal(addressSpecificity(road,{...proof(road),placeTypes:['route']}).ok,false);
+});
+test('review identifies the exact stop and missing locality',()=>{
+  const address='Khu phố 5, Đồng Nai';
+  const trip={...base,stops:[...base.stops,{seq:2,address}]};
+  assert.match(assessAutoApproval(trip,[...evidence,proof(address)],now).reason,/Điểm đến 2: .*phường/);
+});

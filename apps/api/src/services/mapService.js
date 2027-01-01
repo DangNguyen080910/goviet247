@@ -134,6 +134,7 @@ async function getPlaceDetailVietmap(id, options = {}) {
   return {
     placeId: tagPlaceId("vietmap", id),
     name: data?.name || data?.address || "",
+    placeTypes: [data.types, data.type, data.category].flat().filter(t => typeof t === "string"),
     shortAddress: data?.name || data?.address || "",
     fullAddress,
     maskedAddress: buildMaskedAddress({ ward, district, province }) || fullAddress,
@@ -218,6 +219,7 @@ async function getPlaceDetailGoong(id, options = {}) {
   return {
     placeId: tagPlaceId("goong", id),
     name: result?.name || "",
+    placeTypes: [result.types, result.type, result.category].flat().filter(t => typeof t === "string"),
     shortAddress: result?.name || "",
     fullAddress: result?.formatted_address || "",
     maskedAddress: buildMaskedAddress({ ward, district, province }),

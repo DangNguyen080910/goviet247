@@ -8,24 +8,55 @@ export const autoApprovalField = source => source === 'NEW' ? AUTO_APPROVAL_FIEL
 const normalize = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
 export const approvalRegion = provinceCode => AUDIENCE_REGIONS.find(region => region.provinceCodes.includes(provinceCode)) || null;
 
+// Match complete categories first so "Trường tiểu học" alone is not a name.
+const landmark = /\b(?:truong(?: mam non| mau giao| tieu hoc| trung hoc co so| trung hoc pho thong| dai hoc| cao dang| thcs| thpt)?|thcs|thpt|mam non|tieu hoc|dai hoc|cao dang|benh vien|phong kham|tram y te|nha thuoc|khach san|nha nghi|resort|homestay|hotel|san bay|ben xe|ben tau|ben pha|nha ga|chua|nha tho|dinh|mieu|cong ty|nha may|xi nghiep|khu cong nghiep|kcn|cho|sieu thi|trung tam thuong mai|tttm|(?:tiem |cua hang )?tap hoa|cua hang|cay xang|tram xang|tram dung chan|tram thu phi|ngan hang|buu dien|uy ban nhan dan|uy ban|ubnd|toa nha|chung cu|nha hang|quan an|quan nuoc|quan ca phe|quan cafe|ca phe|cafe|coffee|cong vien|khu du lich|cau|nga ba|nga tu|vong xoay)\b/;
+const poiTypes = new Set(['poi','point_of_interest','establishment','store','school','lodging','hotel','cafe','restaurant','supermarket','convenience_store','hospital','bank','pharmacy','shopping_mall','gas_station']);
+const hasName = value => /[a-z0-9]/.test(value) && !/^(?:gan day|khong ten|gan nhat|tnhh|co phan)$/.test(value);
+
 // This screens specificity, not whether a house actually exists. Only canonical
 // addresses returned by the server's map resolver can reach this policy.
 export function addressSpecificity(address, evidence) {
   if (!evidence || normalize(evidence.address) !== normalize(address) || !approvalRegion(evidence.provinceCode) ||
       evidence.lat == null || evidence.lng == null || !Number.isFinite(Number(evidence.lat)) || !Number.isFinite(Number(evidence.lng)) ||
       Math.abs(Number(evidence.lat)) > 90 || Math.abs(Number(evidence.lng)) > 180) return {ok:false,reason:'Chưa xác minh được địa điểm và tỉnh/thành trên bản đồ.'};
-  const text = normalize(address), first = text.split(',')[0].trim();
-  if (/^(?:(?:tinh|thanh pho|tp\.?|quan|huyen|thi xa|phuong|xa|thi tran)\s|viet nam$)/.test(first)) {
-    return {ok:false,reason:'Địa chỉ mới có tên khu vực, chưa có điểm đón/đến cụ thể.'};
-  }
-  if (/^\d+\s+thang\s+\d+\b/.test(first)) return {ok:false,reason:'Tên đường có dạng ngày/tháng nhưng chưa có số nhà hoặc địa điểm cụ thể.'};
+  const [first,...parts] = normalize(address).split(/\s*,\s*/);
+  const review = reason => ({ok:false,reason});
+  if (/^(?:phuong|xa|thi tran|p\.|x\.)(?:\s|$)/.test(first))
+    return review('Chỉ có tên phường/xã/thị trấn, cần địa điểm cụ thể hơn.');
+  const rawFirst = String(address).normalize('NFC').trim().split(',')[0];
+  const shop = /^quán\s/i.test(rawFirst) || /^quan (?:an|nuoc|ca phe|cafe)\b/i.test(rawFirst);
+  if (!shop && /^(?:tinh|thanh pho|tp\.?|quan|huyen|thi xa|viet nam)(?:\s|$|\.)/.test(first))
+    return review('Chỉ có tên khu vực hành chính, cần địa điểm cụ thể hơn.');
+  if (/^(?:duong|quoc lo|tinh lo|cao toc|d\.)(?:\s|$)|^(?:ql|dt)\s*\d|^\d+\s+thang\s+\d+\b/.test(first))
+    return review('Chỉ có tên đường, cần số nhà hoặc địa điểm cụ thể.');
   if (/^(?:so\s+)?\d+[a-z]?(?:[/.\-]\d+[a-z]?)*\s+[a-z]/.test(first)) return {ok:true,kind:'NUMBERED_ADDRESS'};
-  if (/^(?:ap|thon|ban|buon|lang|xom|soc)\s+\S/.test(first) && /(?:^|,)\s*xa\s+\S/.test(text)) return {ok:true,kind:'RURAL_LOCALITY'};
-  // A named map landmark works without a street number, including rural areas.
-  // A road, commune or city alone is deliberately not treated as a landmark.
-  const landmark = /\b(?:benh vien|phong kham|khach san|resort|san bay|ben xe|nha ga|chua|nha tho|truong|cong ty|khu cong nghiep|cho|sieu thi|cua hang|cay xang|uy ban|ubnd|toa nha|chung cu|nha hang|cong vien|khu du lich|cafe|coffee|homestay|hotel)\b/;
-  if (evidence.name && landmark.test(first) && !/^(?:duong|quoc lo|tinh lo|ql\s*\d|dt\s*\d)\b/.test(first)) return {ok:true,kind:'NAMED_PLACE'};
-  return {ok:false,reason:'Chưa đủ thông tin địa chỉ: cần số nhà, địa điểm cụ thể hoặc ấp/thôn kèm xã ở vùng quê.'};
+  if (/^(?:hem|ngo)\b/.test(first)) {
+    return /^(?:hem|ngo)\s+\d+[a-z]?(?:\/\d+[a-z]?)*\s+(?:duong\s+)?[a-z0-9]/.test(first) && !/\sduong$/.test(first)
+      ? {ok:true,kind:'NUMBERED_ALLEY'} : review('Hẻm/ngõ cần có số và tên đường.');
+  }
+  const area = first.match(/^(ap|thon|ban|buon|lang|xom|soc|khu pho|kp\.?|khom|to dan pho|tdp|khu dan cu|kdc|khu tai dinh cu)(?:\s+|$)(.*)$/);
+  if (area) {
+    const rural = /^(ap|thon|ban|buon|lang|xom|soc)$/.test(area[1]);
+    const parent = rural ? /^xa\s+\w/ : /^(?:xa|phuong|thi tran|p\.|x\.)\s+\w/;
+    if (!hasName(area[2])) return review('Thiếu tên hoặc số của ấp, thôn hoặc khu dân cư.');
+    if (!parts.some(part=>parent.test(part))) return review(rural ? 'Ấp/thôn cần kèm tên xã.' : 'Khu vực nhỏ cần kèm tên phường, xã hoặc thị trấn.');
+    return {ok:true,kind:rural?'RURAL_LOCALITY':'LOCALITY'};
+  }
+  const name = normalize(evidence.name).split(',')[0].trim();
+  const types = Array.isArray(evidence.placeTypes) ? evidence.placeTypes.map(t=>normalize(t).replace(/ /g,'_')) : [];
+  if (types.some(t=>['route','street','road','locality','administrative_area_level_1','administrative_area_level_2'].includes(t)))
+    return review('Bản đồ chỉ xác định được tuyến đường hoặc khu vực, cần địa điểm cụ thể.');
+  const typed = types.some(t=>poiTypes.has(t));
+  if (!typed && /^(?:truong chinh|truong son|truong sa|truong dinh|truong cong dinh|truong quoc dung|truong han sieu)$/.test(first))
+    return review('Tên có thể là tên đường, cần xác nhận địa điểm cụ thể.');
+  const keyword = first.match(landmark);
+  if (keyword && !hasName(first.replace(landmark,'').trim()))
+    return review('Chỉ có loại địa điểm, chưa có tên riêng.');
+  const namedBusiness = name === first && hasName(first) && first !== 'quan' &&
+    (typed || /^winmart(?:\+|\s|$)/.test(first));
+  if (name && (keyword || namedBusiness))
+    return {ok:true,kind:'NAMED_PLACE'};
+  return review('Chưa xác định được số nhà, địa điểm có tên riêng hoặc khu vực nhỏ trên bản đồ.');
 }
 
 export function assessAutoApproval(trip, evidence, now = new Date()) {

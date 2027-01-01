@@ -75,7 +75,7 @@ export function createBookingQuoteService({db = prisma, search = autocomplete, d
       }
     }
     if (!result || result.lat == null || result.lng == null || !Number.isFinite(Number(result.lat)) || !Number.isFinite(Number(result.lng)) || Math.abs(Number(result.lat)) > 90 || Math.abs(Number(result.lng)) > 180) throw fail('Chưa xác minh được địa chỉ. Vui lòng chọn lại địa chỉ từ danh sách gợi ý.');
-    const value = {lat:Number(result.lat),lng:Number(result.lng),address,provinceCode:provinceFromPlace(result),name:String(result.name || "")};
+    const value = {lat:Number(result.lat),lng:Number(result.lng),address,provinceCode:provinceFromPlace(result),name:String(result.name || ""),placeTypes:result.placeTypes || []};
     // The same verified canonical address is also reusable without a place ID
     // by legacy clients and the post-booking auto-approval worker.
     for (const cacheKey of new Set([key,JSON.stringify(['',address])])) {

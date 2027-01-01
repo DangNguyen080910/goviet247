@@ -16,7 +16,12 @@ function driverAcceptanceText(contact) {
 }
 
 export const ACCEPTANCE_CHAT_TEXT = {
-  ADMIN_REMINDER: 'Anh liên hệ khách nha anh với nhớ gửi định vị và hình ảnh khi đón trả khách ở đây luôn nha anh',
+  ADMIN_REMINDER: [
+    'Anh/chị tranh thủ liên hệ khách ngay sau khi nhận chuyến nhé.',
+    'Sau khi trao đổi được với khách, anh/chị nhớ bấm “Đã liên hệ khách” để cập nhật trạng thái chuyến.',
+    'Khi đón và trả khách, anh/chị nhớ gửi định vị và hình ảnh đúng xe đã đăng ký trên GoViet247 vào đây giúp em nhé.',
+    'Cảm ơn anh/chị!',
+  ].join('\n\n'),
   RIDER: 'Tài xế đã nhận chuyến và sẽ sớm liên hệ với bạn. Bạn cũng có thể liên hệ tài xế tại đây.',
   PARTNER: 'Tài xế đã nhận chuyến của công ty và sẽ sớm liên hệ điều phối viên phụ trách. Điều phối viên cũng có thể liên hệ tài xế tại đây.',
   DRIVER_RIDER: driverAcceptanceText('Gọi khách ngay sau khi nhận chuyến, chậm nhất trong 15 phút. Giới thiệu là tài xế GoViet247, xác nhận giờ và điểm đón, trao đổi lịch sự.'),
