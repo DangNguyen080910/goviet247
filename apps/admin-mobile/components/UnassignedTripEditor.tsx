@@ -1,3 +1,4 @@
+import { AddressRow } from "./CopyAddress";
 import {useRef,useState} from "react";
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from "react-native";
 import MoneyInput from "../../mobile-chat/MoneyInput";
@@ -42,8 +43,8 @@ export default function UnassignedTripEditor({trip,onSaved,onCancel,onBusy}:{tri
   <Text style={styles.label}>Loại xe</Text><View style={styles.row}>{["CAR_5","CAR_7","CAR_16"].map(v=><Pressable key={v} disabled={busy} onPress={()=>field("carType",v)} style={[styles.choice,form.carType===v&&styles.selected]}><Text>{v.slice(4)} chỗ</Text></Pressable>)}</View>
   <Text style={styles.label}>Loại chuyến</Text><View style={styles.row}>{["ONE_WAY","ROUND_TRIP"].map(v=><Pressable key={v} disabled={busy||multiPickup} onPress={()=>field("direction",v)} style={[styles.choice,form.direction===v&&styles.selected]}><Text>{v==="ONE_WAY"?"Một chiều":"Khứ hồi"}</Text></Pressable>)}</View>
   {multiPickup&&<Text>Chuyến có nhiều điểm đón: không sửa lộ trình tại đây.</Text>}
-  {input("pickupAddress","Điểm đón",false,false,!multiPickup)}
-  {(form.stops.length?form.stops:[trip.dropoffAddress]).map((value,i)=><View key={i} style={styles.field}><Text style={styles.label}>Điểm đến {i+1}</Text><TextInput value={value} editable={!busy&&!multiPickup} style={styles.input} onChangeText={address=>setForm(old=>({...old,stops:(old.stops.length?old.stops:[trip.dropoffAddress]).map((s,index)=>index===i?address:s)}))}/>{!multiPickup&&form.stops.length>1&&<Pressable disabled={busy} onPress={()=>setForm(old=>({...old,stops:old.stops.filter((_,j)=>i!==j)}))}><Text style={{color:"#b91c1c"}}>Xoá điểm đến</Text></Pressable>}</View>)}
+  <AddressRow address={form.pickupAddress}>{input("pickupAddress","Điểm đón",false,false,!multiPickup)}</AddressRow>
+  {(form.stops.length?form.stops:[trip.dropoffAddress]).map((value,i)=><View key={i} style={styles.field}><AddressRow address={value}><Text style={styles.label}>Điểm đến {i+1}</Text></AddressRow><TextInput value={value} editable={!busy&&!multiPickup} style={styles.input} onChangeText={address=>setForm(old=>({...old,stops:(old.stops.length?old.stops:[trip.dropoffAddress]).map((s,index)=>index===i?address:s)}))}/>{!multiPickup&&form.stops.length>1&&<Pressable disabled={busy} onPress={()=>setForm(old=>({...old,stops:old.stops.filter((_,j)=>i!==j)}))}><Text style={{color:"#b91c1c"}}>Xoá điểm đến</Text></Pressable>}</View>)}
   {!multiPickup&&<Pressable disabled={busy} onPress={()=>setForm(old=>({...old,stops:[...(old.stops.length?old.stops:[trip.dropoffAddress]),""]}))}><Text style={{color:"#1d4ed8"}}>+ Thêm điểm đến</Text></Pressable>}
   {input("pickupTime","Giờ đón DD/MM/YYYY HH:mm")}{form.direction==="ROUND_TRIP"&&input("returnTime","Giờ về DD/MM/YYYY HH:mm")}
   {input("distanceKm","Quãng đường (km)",true)}{input("fareEstimate","Giá ước tính",true,true)}{input("totalPrice","Giá cuối",true,true)}

@@ -1,3 +1,4 @@
+import CopyAddress from "../../components/admin/CopyAddress";
 import AdminTripPagination, {useAdminTripPaging} from "../../components/admin/AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
 import TripCode from "../../components/common/TripCode.jsx";
@@ -275,7 +276,7 @@ export default function AdminTrips() {
                     </TableCell>
 
                     <TableCell>
-                      {normalizeDisplayAddress(t.pickupAddress) || "-"}
+                      {normalizeDisplayAddress(t.pickupAddress) || "-"}<CopyAddress address={t.pickupAddress} />
                       {t.autoApprovalReviewReason && <div style={{marginTop:6,color:"#b45309",fontSize:12}}>Cần duyệt tay: {t.autoApprovalReviewReason}</div>}
                     </TableCell>
 
@@ -284,7 +285,7 @@ export default function AdminTrips() {
                         <div style={{ display: "grid", gap: 4 }}>
                           {stops.map((point, idx) => (
                             <div key={`${t.id}-stop-${idx}`}>
-                              {point.label}: {normalizeDisplayAddress(point.address)}
+                              {point.label}: {normalizeDisplayAddress(point.address)}<CopyAddress address={point.address} />
                             </div>
                           ))}
                         </div>

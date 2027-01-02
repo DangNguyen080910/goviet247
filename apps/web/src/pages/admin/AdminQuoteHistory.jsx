@@ -1,3 +1,4 @@
+import CopyAddress from "../../components/admin/CopyAddress";
 import { quoteHistoryPickupAddresses, QUOTE_HISTORY_SOURCES as sources } from "../../../../api/src/shared/quoteHistoryRoute.js";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
@@ -120,9 +121,9 @@ export default function AdminQuoteHistory() {
               <TableCell sx={{ whiteSpace: "nowrap" }}>{row.customerPhone || "—"}</TableCell>
               <TableCell>{sources[row.source] || sources.UNKNOWN}</TableCell>
               <TableCell sx={{ minWidth: 240 }}>{row.pickupAddress ? quoteHistoryPickupAddresses(row).map((address, index) =>
-                <div key={index}>{row.additionalPickups?.length > 0 ? `${index + 1}. ` : ""}{address}</div>)
+                <div key={index}>{row.additionalPickups?.length > 0 ? `${index + 1}. ` : ""}{address}<CopyAddress address={address} /></div>)
                 : "Chưa được cung cấp"}</TableCell>
-              <TableCell sx={{ minWidth: 260 }}>{Array.isArray(row.stops) && row.stops.length ? row.stops.map((stop, index) => <div key={index}>{index + 1}. {stop}</div>) : "Chưa được cung cấp"}</TableCell>
+              <TableCell sx={{ minWidth: 260 }}>{Array.isArray(row.stops) && row.stops.length ? row.stops.map((stop, index) => <div key={index}>{index + 1}. {stop}<CopyAddress address={stop} /></div>) : "Chưa được cung cấp"}</TableCell>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.pickupTime)}</TableCell><TableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.returnTime)}</TableCell>
               <TableCell>{formatCarType(row.carType)}</TableCell><TableCell>{row.direction === "ROUND_TRIP" ? "Khứ hồi" : "Một chiều"}</TableCell><TableCell>{row.direction === "ROUND_TRIP" ? destinationServiceModes[row.destinationServiceMode] || "—" : "—"}</TableCell><TableCell>{fuels[row.fuelPreference] || "—"}</TableCell>
               <TableCell align="right">{Number(row.distanceKm).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}</TableCell>
@@ -143,9 +144,9 @@ export default function AdminQuoteHistory() {
         <Typography>Tài khoản: {detail.userId || "Khách vãng lai"}</Typography>
         <Typography>Nguồn: {sources[detail.source] || sources.UNKNOWN}</Typography>
         {detail.pickupAddress ? quoteHistoryPickupAddresses(detail).map((address, index) =>
-          <Typography key={index}>Điểm đón{detail.additionalPickups?.length > 0 ? ` ${index + 1}` : ""}: {address}</Typography>)
+          <Typography key={index}>Điểm đón{detail.additionalPickups?.length > 0 ? ` ${index + 1}` : ""}: {address}<CopyAddress address={address} /></Typography>)
           : <Typography>Điểm đón: Chưa được cung cấp</Typography>}
-        {Array.isArray(detail.stops) && detail.stops.map((stop, index) => <Typography key={index}>Điểm đến {index + 1}: {stop}</Typography>)}
+        {Array.isArray(detail.stops) && detail.stops.map((stop, index) => <Typography key={index}>Điểm đến {index + 1}: {stop}<CopyAddress address={stop} /></Typography>)}
         <Typography>Giờ đón: {formatTime(detail.pickupTime)} · Giờ về: {formatTime(detail.returnTime)}</Typography>
         <Typography>{formatCarType(detail.carType)} · {detail.direction === "ROUND_TRIP" ? "Khứ hồi" : "Một chiều"} · {detail.direction === "ROUND_TRIP" ? destinationServiceModes[detail.destinationServiceMode] || "—" : "—"} · {fuels[detail.fuelPreference] || "—"}</Typography>
         <Typography>{detail.distanceKm} km · Thời gian lái dự kiến: {detail.driveMinutes ?? "—"} phút</Typography>

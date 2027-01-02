@@ -1,3 +1,4 @@
+import { AddressRow, CopyAddress } from "../components/CopyAddress";
 import {connectAdminSocket} from "../services/adminSocket";
 import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
@@ -167,12 +168,14 @@ function DetailRow({
   value,
   valueStyle,
   copyValue,
+  copyAddress = false,
   highlight = false,
 }: {
   label: string;
   value: string;
   valueStyle?: any;
   copyValue?: string | null;
+  copyAddress?: boolean;
   highlight?: boolean;
 }) {
   const canCopy = Boolean(String(copyValue || "").trim());
@@ -186,6 +189,7 @@ function DetailRow({
           {value || "-"}
         </Text>
 
+        {copyAddress && <CopyAddress address={value} />}
         {canCopy ? (
           <Pressable
             style={styles.copyPhoneButton}
@@ -580,7 +584,9 @@ export default function PendingTripsScreen() {
 
           <View style={styles.sectionBlock}>
             <Text style={styles.label}>Điểm đón</Text>
-            <Text style={styles.value}>{item.pickupAddress || "-"}</Text>
+            <AddressRow address={item.pickupAddress}>
+              <Text style={styles.value}>{item.pickupAddress || "-"}</Text>
+            </AddressRow>
           </View>
 
           <View style={styles.sectionBlock}>
@@ -588,12 +594,9 @@ export default function PendingTripsScreen() {
 
             {destinations.length > 0 ? (
               destinations.map((point, index) => (
-                <Text
-                  key={`${index}-${point.label}`}
-                  style={styles.destinationItem}
-                >
-                  {point.label}: {point.address}
-                </Text>
+                <AddressRow key={`${index}-${point.label}`} address={point.address}>
+                  <Text style={styles.destinationItem}>{point.label}: {point.address}</Text>
+                </AddressRow>
               ))
             ) : (
               <Text style={styles.value}>-</Text>
@@ -881,6 +884,7 @@ export default function PendingTripsScreen() {
                   <DetailRow
                     label="Điểm đón"
                     value={detail.pickupAddress || "-"}
+                    copyAddress
                     highlight
                   />
                   <View style={[styles.stopListWrap, styles.highlightDetailRow]}>
@@ -889,12 +893,9 @@ export default function PendingTripsScreen() {
                     {tripDestinationPoints(detail)
                       .length > 0 ? (
                       tripDestinationPoints(detail).map((point, index) => (
-                        <Text
-                          key={`${index}-${point.label}`}
-                          style={styles.stopItem}
-                        >
-                          {point.label}: {point.address}
-                        </Text>
+                        <AddressRow key={`${index}-${point.label}`} address={point.address}>
+                          <Text style={styles.stopItem}>{point.label}: {point.address}</Text>
+                        </AddressRow>
                       ))
                     ) : (
                       <Text style={styles.detailValue}>-</Text>
@@ -995,7 +996,7 @@ export default function PendingTripsScreen() {
                         />
                       </>
                     ) : null}
-                    <Text style={styles.inputLabel}>Điểm đón</Text>
+                    <AddressRow address={adjustForm.pickupAddress}><Text style={styles.inputLabel}>Điểm đón</Text></AddressRow>
                     <TextInput
                       value={adjustForm.pickupAddress}
                       onChangeText={(text) =>
@@ -1021,6 +1022,7 @@ export default function PendingTripsScreen() {
                           placeholderTextColor="#98a2b3"
                         />
 
+                        <CopyAddress address={stop.address} />
                         {adjustForm.stops.length > 1 ? (
                           <Pressable
                             style={styles.removeStopButton}

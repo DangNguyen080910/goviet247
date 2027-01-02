@@ -1,3 +1,4 @@
+import { AddressRow } from "../components/CopyAddress";
 import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
@@ -775,7 +776,9 @@ export default function AssignedTripsScreen() {
 
                 <View style={styles.infoBlock}>
                   <Text style={styles.label}>Điểm đón</Text>
-                  <Text style={styles.value}>{item.pickupAddress || "--"}</Text>
+                  <AddressRow address={item.pickupAddress}>
+                    <Text style={styles.value}>{item.pickupAddress || "--"}</Text>
+                  </AddressRow>
                 </View>
 
                 <View style={styles.infoBlock}>
@@ -785,12 +788,9 @@ export default function AssignedTripsScreen() {
                     .length > 0 ? (
                     tripDestinationPoints(item).map(
                       (point, index) => (
-                        <Text
-                          key={`${index}-${point.label}`}
-                          style={styles.destinationItem}
-                        >
-                          {point.label}: {point.address}
-                        </Text>
+                        <AddressRow key={`${index}-${point.label}`} address={point.address}>
+                          <Text style={styles.destinationItem}>{point.label}: {point.address}</Text>
+                        </AddressRow>
                       ),
                     )
                   ) : (
@@ -1030,9 +1030,9 @@ export default function AssignedTripsScreen() {
 
                 <View style={[styles.modalInfoBlock, styles.highlightInfoBlock]}>
                   <Text style={styles.label}>Điểm đón</Text>
-                  <Text style={styles.value}>
-                    {selectedTripDetail?.pickupAddress || "--"}
-                  </Text>
+                  <AddressRow address={selectedTripDetail?.pickupAddress}>
+                    <Text style={styles.value}>{selectedTripDetail?.pickupAddress || "--"}</Text>
+                  </AddressRow>
                 </View>
 
                 <View style={[styles.modalInfoBlock, styles.highlightInfoBlock]}>
@@ -1040,12 +1040,9 @@ export default function AssignedTripsScreen() {
 
                   {tripDestinationPoints(selectedTripDetail).length > 0 ? (
                     tripDestinationPoints(selectedTripDetail).map((point, index) => (
-                      <Text
-                        key={`${index}-${point.label}`}
-                        style={styles.destinationItem}
-                      >
-                        {point.label}: {point.address}
-                      </Text>
+                      <AddressRow key={`${index}-${point.label}`} address={point.address}>
+                        <Text style={styles.destinationItem}>{point.label}: {point.address}</Text>
+                      </AddressRow>
                     ))
                   ) : (
                     <Text style={styles.value}>--</Text>

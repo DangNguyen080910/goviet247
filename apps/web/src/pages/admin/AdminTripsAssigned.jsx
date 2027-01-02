@@ -1,3 +1,4 @@
+import CopyAddress from "../../components/admin/CopyAddress";
 import AdminTripPagination, {useAdminTripPaging} from "../../components/admin/AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
 import { canAdminCompleteTrip, isAwaitingPartnerCompletion, PARTNER_COMPLETION_LABEL } from "../../../../api/src/shared/partnerTripCompletion.js";
@@ -409,7 +410,7 @@ export default function AdminTripsAssigned() {
 
                       <TableCell>
                         <Typography sx={{ fontWeight: 600 }}>
-                          {normalizeDisplayAddress(t.pickupAddress) || "-"}
+                          {normalizeDisplayAddress(t.pickupAddress) || "-"}<CopyAddress address={t.pickupAddress} />
                         </Typography>
 
                         {stops.length ? (
@@ -421,7 +422,7 @@ export default function AdminTripsAssigned() {
                                 color="text.secondary"
                                 sx={{ lineHeight: 1.5 }}
                               >
-                                {point.label}: {normalizeDisplayAddress(point.address)}
+                                {point.label}: {normalizeDisplayAddress(point.address)}<CopyAddress address={point.address} />
                               </Typography>
                             ))}
                           </Box>

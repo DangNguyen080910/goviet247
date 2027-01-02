@@ -1,3 +1,4 @@
+import { AddressRow } from "../components/CopyAddress";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripHistoryButton from "../components/TripHistoryButton";
@@ -883,7 +884,9 @@ export default function FeedbackScreen() {
                   </View>
 
                   {tripRoutePoints(selectedFeedback.trip).map((point: { label: string; address: string }, index: number) => (
-                    <DetailField key={index} label={point.label} value={point.address} multiline />
+                    <AddressRow key={index} address={point.address}>
+                      <DetailField label={point.label} value={point.address} multiline />
+                    </AddressRow>
                   ))}
                 </View>
               ) : null}

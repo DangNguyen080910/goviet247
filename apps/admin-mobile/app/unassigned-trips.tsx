@@ -1,3 +1,4 @@
+import { AddressRow, CopyAddress } from "../components/CopyAddress";
 import {connectAdminSocket} from "../services/adminSocket";
 import UnassignedTripEditor from "../components/UnassignedTripEditor";
 import TripSortPicker from "../../mobile-chat/TripSortPicker";
@@ -197,12 +198,14 @@ function DetailRow({
   value,
   valueStyle,
   copyValue,
+  copyAddress = false,
   highlight = false,
 }: {
   label: string;
   value: string;
   valueStyle?: any;
   copyValue?: string | null;
+  copyAddress?: boolean;
   highlight?: boolean;
 }) {
   const canCopy = Boolean(String(copyValue || "").trim());
@@ -216,6 +219,7 @@ function DetailRow({
           {value || "-"}
         </Text>
 
+        {copyAddress && <CopyAddress address={value} />}
         {canCopy ? (
           <Pressable
             style={styles.copyPhoneButton}
@@ -471,7 +475,9 @@ export default function UnassignedTripsScreen() {
 
           <View style={styles.sectionBlock}>
             <Text style={styles.label}>Điểm đón</Text>
-            <Text style={styles.value}>{item.pickupAddress || "-"}</Text>
+            <AddressRow address={item.pickupAddress}>
+              <Text style={styles.value}>{item.pickupAddress || "-"}</Text>
+            </AddressRow>
           </View>
 
           <View style={styles.sectionBlock}>
@@ -479,12 +485,9 @@ export default function UnassignedTripsScreen() {
 
             {destinations.length > 0 ? (
               destinations.map((point, index) => (
-                <Text
-                  key={`${index}-${point.label}`}
-                  style={styles.destinationItem}
-                >
-                  {point.label}: {point.address}
-                </Text>
+                <AddressRow key={`${index}-${point.label}`} address={point.address}>
+                  <Text style={styles.destinationItem}>{point.label}: {point.address}</Text>
+                </AddressRow>
               ))
             ) : (
               <Text style={styles.value}>-</Text>
@@ -764,6 +767,7 @@ export default function UnassignedTripsScreen() {
                   <DetailRow
                     label="Điểm đón"
                     value={detail.pickupAddress || "-"}
+                    copyAddress
                     highlight
                   />
 
@@ -773,12 +777,9 @@ export default function UnassignedTripsScreen() {
                     {tripDestinationPoints(detail)
                       .length > 0 ? (
                       tripDestinationPoints(detail).map((point, index) => (
-                        <Text
-                          key={`${index}-${point.label}`}
-                          style={styles.stopItem}
-                        >
-                          {point.label}: {point.address}
-                        </Text>
+                        <AddressRow key={`${index}-${point.label}`} address={point.address}>
+                          <Text style={styles.stopItem}>{point.label}: {point.address}</Text>
+                        </AddressRow>
                       ))
                     ) : (
                       <Text style={styles.stopItem}>-</Text>

@@ -1,3 +1,4 @@
+import CopyAddress from "./CopyAddress";
 import AdminTripPagination, {useAdminTripPaging} from "./AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
 import TripCode from "../common/TripCode.jsx";
@@ -93,7 +94,7 @@ function renderStopsCell(trip) {
     <div style={{ display: "grid", gap: 4 }}>
       {destinations.map((point, index) => (
         <div key={index} style={{ lineHeight: 1.35 }}>
-          {point.label}: {normalizeDisplayAddress(point.address)}
+          {point.label}: {normalizeDisplayAddress(point.address)}<CopyAddress address={point.address} />
         </div>
       ))}
     </div>
@@ -368,7 +369,7 @@ export default function PendingTripsTable({
                   )}
 
                   <td style={td}>
-                    {normalizeDisplayAddress(t.pickupAddress) || "-"}
+                    {normalizeDisplayAddress(t.pickupAddress) || "-"}<CopyAddress address={t.pickupAddress} />
                   </td>
                   <td style={td}>{renderStopsCell(t)}</td>
                   <td style={{ ...td, fontWeight: 700 }}>

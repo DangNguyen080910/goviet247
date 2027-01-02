@@ -15,6 +15,9 @@ function acceptHandler(error, result) {
   const { AvailableTripState, confirmsTripUnavailable } = new Function(stateSource + '; return { AvailableTripState, confirmsTripUnavailable };')();
   const context = { availableTrips: [{ id: 'trip' }], getAcceptLockRemainingSeconds: () => 0,
     availableTripStateRef: { current: new AvailableTripState() }, acceptingTripRef: { current: null },
+    presentationRef: { current: { canAccept: id => id === 'trip', remove: () => {} } },
+    myTripsVersion: { current: 0 }, focusedTripY: { current: {} }, focusedTripScrolled: { current: false },
+    setLastTouchedTripId: () => {}, setFocusedTripId: () => {}, setMyTrips: () => {},
     confirmsTripUnavailable, setAvailableTrips: () => {},
     setAcceptingTripId: id => calls.push(['loading', id]),
     acceptDriverTrip: async () => { if (error) throw error; return result; },

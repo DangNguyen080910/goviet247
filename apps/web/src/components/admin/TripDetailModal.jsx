@@ -1,3 +1,5 @@
+import CopyAddress from "./CopyAddress";
+import { useId } from "react";
 import TripCode from "../common/TripCode.jsx";
 import TripHistoryButton from "./TripHistoryButton";
 import { tripDestinationPoints } from '../../../../api/src/shared/tripRoute.js';
@@ -567,6 +569,7 @@ export default function TripDetailModal({ open, tripId, onClose, onAdjusted }) {
 
                   <FormInput
                     label="Điểm đón"
+                    copyAddress
                     value={adjustForm.pickupAddress}
                     onChange={(v) => updateAdjustField("pickupAddress", v)}
                   />
@@ -593,6 +596,7 @@ export default function TripDetailModal({ open, tripId, onClose, onAdjusted }) {
                       >
                         <FormInput
                           label={`Điểm đến ${index + 1}`}
+                          copyAddress
                           value={stop?.address || ""}
                           onChange={(v) => updateStopAddress(index, v)}
                         />
@@ -741,7 +745,7 @@ export default function TripDetailModal({ open, tripId, onClose, onAdjusted }) {
               />
               <KV
                 k="Điểm đón"
-                v={normalizeDisplayAddress(detail?.pickupAddress)}
+                v={<>{normalizeDisplayAddress(detail?.pickupAddress) || "-"}<CopyAddress address={detail?.pickupAddress} /></>}
                 highlight
               />
               <KV
@@ -774,7 +778,7 @@ export default function TripDetailModal({ open, tripId, onClose, onAdjusted }) {
                       <div style={{ width: 110, opacity: 0.75 }}>
                         {point.label}
                       </div>
-                      <div style={{ flex: 1 }}>{normalizeDisplayAddress(point.address)}</div>
+                      <div style={{ flex: 1 }}>{normalizeDisplayAddress(point.address)}<CopyAddress address={point.address} /></div>
                     </div>
                   ))}
                 </div>
@@ -895,6 +899,7 @@ function Section({ title, children, highlight = false }) {
 }
 
 function FormInput({
+  copyAddress = false,
   label,
   value,
   onChange,
@@ -902,6 +907,7 @@ function FormInput({
   multiline = false,
   money = false,
 }) {
+  const fieldId = useId();
   if (money) return (
     <MoneyTextField
       fullWidth
@@ -929,13 +935,15 @@ function FormInput({
     />
   );
   return (
-    <label style={{ display: "grid", gap: 6 }}>
-      <span style={{ fontSize: 13, opacity: 0.82, fontWeight: 700 }}>
-        {label}
-      </span>
+    <div style={{ display: "grid", gap: 6 }}>
+      <div>
+        <label htmlFor={fieldId} style={{ fontSize: 13, opacity: 0.82, fontWeight: 700 }}>{label}</label>
+        {copyAddress && <CopyAddress address={value} />}
+      </div>
 
       {multiline ? (
         <textarea
+          id={fieldId}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
@@ -944,12 +952,13 @@ function FormInput({
       ) : (
         <input
           type={type}
+          id={fieldId}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           style={inputStyle}
         />
       )}
-    </label>
+    </div>
   );
 }
 

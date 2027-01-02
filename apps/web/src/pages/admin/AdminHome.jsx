@@ -1,3 +1,4 @@
+import CopyAddress from "../../components/admin/CopyAddress";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
 // Path: goviet247/apps/web/src/pages/admin/AdminHome.jsx
@@ -172,13 +173,13 @@ function UrgentTripList({ items, onOpenPage, emptyText }) {
                     variant="body2"
                     sx={{ color: "text.secondary", mb: 0.25 }}
                   >
-                    {item.pickupAddress}
+                    {item.pickupAddress}<CopyAddress address={item.pickupAddress} />
                   </Typography>
                   <Typography
                     variant="body2"
                     sx={{ color: "text.secondary", mb: 0.25 }}
                   >
-                    → {item.dropoffAddress}
+                    → {item.dropoffAddress}<CopyAddress address={item.dropoffAddress} />
                   </Typography>
                   <Typography variant="caption" sx={{ color: "text.disabled" }}>
                     Tạo lúc: {formatDateTime(item.createdAt)}

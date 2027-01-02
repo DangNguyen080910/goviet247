@@ -540,7 +540,8 @@ export default function DashboardScreen() {
     const request = availableTripStateRef.current.beginRequest();
     try {
       setAvailableError("");
-      const items = await getAvailableTrips();
+      // Order the complete list before the position guard sees it, including re-approved trips.
+      const items = sortTripList(await getAvailableTrips(), "updated:desc");
       setCurrentTimeMs(driverServerClock.now());
       const snapshot = availableTripStateRef.current.applySnapshot(request, items);
       if (snapshot) presentationRef.current.publish(snapshot);

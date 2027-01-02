@@ -1,3 +1,4 @@
+import { AddressRow } from "../components/CopyAddress";
 import {quoteHistoryPickupAddresses, QUOTE_HISTORY_SOURCES as sources} from "../../api/src/shared/quoteHistoryRoute.js";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripCode from "../components/TripCode";
@@ -73,14 +74,14 @@ export default function QuoteHistoryScreen(){
           <Text selectable style={styles.bold}>{item.customerName || 'Khách chưa xác định'}{item.customerPhone?` · ${item.customerPhone}`:''}</Text>
           <Text>{item.identityVerified?'Đã đăng nhập':'Khách vãng lai'}</Text>
           {item.pickupAddress ? quoteHistoryPickupAddresses(item).map((address,index)=>
-            <Text key={index}>Điểm đón{item.additionalPickups?.length > 0 ? ` ${index+1}` : ''}: {address}</Text>)
+            <AddressRow key={index} address={address}><Text>Điểm đón{item.additionalPickups?.length > 0 ? ` ${index+1}` : ''}: {address}</Text></AddressRow>)
             : <Text>Điểm đón: Chưa được cung cấp</Text>}
           <Text style={styles.price}>{money(item.finalPrice)} đ · {cars[item.carType] || item.carType}</Text>
           <Text>{item.direction==='ROUND_TRIP'?'Khứ hồi':'Một chiều'} · {item.direction==='ROUND_TRIP'?destinationServiceModes[item.destinationServiceMode]||'—':'—'} · {fuels[item.fuelPreference] || item.fuelPreference}</Text>
           <Text>{item.tripId?'Đã liên kết chuyến đặt':'Chưa ghi nhận đặt chuyến'}</Text>
           <Pressable accessibilityRole="button" onPress={()=>setExpanded(expanded===item.id?'':item.id)} style={styles.button}><Text style={styles.link}>{expanded===item.id?'Thu gọn':'Xem chi tiết lần tính giá'}</Text></Pressable>
           {expanded===item.id&&<>
-            {item.stops?.length?item.stops.map((stop:string,index:number)=><Text key={index}>Điểm đến {index+1}: {stop}</Text>):<Text>Điểm đến: Chưa được cung cấp</Text>}
+            {item.stops?.length?item.stops.map((stop:string,index:number)=><AddressRow key={index} address={stop}><Text>Điểm đến {index+1}: {stop}</Text></AddressRow>):<Text>Điểm đến: Chưa được cung cấp</Text>}
             <Text>Giờ đón: {historyTime(item.pickupTime)}{item.returnTime?` · Giờ về: ${historyTime(item.returnTime)}`:''}</Text>
             <Text>{Number(item.distanceKm).toLocaleString('vi-VN',{maximumFractionDigits:1})} km · Lái dự kiến: {item.driveMinutes??'—'} phút</Text>
             <Text selectable>Tài khoản: {item.userId || 'Khách vãng lai'}</Text>

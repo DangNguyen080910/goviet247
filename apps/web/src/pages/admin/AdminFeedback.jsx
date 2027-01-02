@@ -1,3 +1,4 @@
+import CopyAddress from "../../components/admin/CopyAddress";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
 import { tripRoutePoints } from '../../../../api/src/shared/tripRoute.js';
@@ -1090,7 +1091,7 @@ export default function AdminFeedback() {
                     {tripRoutePoints(selectedFeedback.trip).map((point, index) => (
                       <Grid item xs={12} key={index}>
                         <TextField fullWidth multiline label={point.label} value={point.address}
-                          InputProps={{ readOnly: true }} />
+                          InputProps={{ readOnly: true }} /><CopyAddress address={point.address} />
                       </Grid>
                     ))}
                   </Grid>
