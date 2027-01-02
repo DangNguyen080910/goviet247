@@ -30,9 +30,9 @@ function load(relative,bindings){
     {exports,require:id=>{assert.ok(id in modules,id);return modules[id];},console:{log(){},error(){}},Date,URL,process:{env:{}},setInterval,clearInterval});
   return exports;
 }
-async function fixture(run,{regional=false,overnightFlat=false}={}){
+async function fixture(run,{regional=false,overnightFlat=false,holidayPeriods=[]}={}){
   const held=new Map(), trips=new Map(), savedStops=[], routedPoints=[];let saved=0, mapCalls=0, priceCalls=0, otpDraft=null;
-  const config={baseFare:0,pricePerKm:5000,pricePerHour:10000,minFare:100000,overnightFee:300000,overnightTriggerKm:600,overnightTriggerHours:12,gasolineSurchargePercent:10};
+  const config={holidayPeriods,baseFare:0,pricePerKm:5000,pricePerHour:10000,minFare:100000,overnightFee:300000,overnightTriggerKm:600,overnightTriggerHours:12,gasolineSurchargePercent:10};
   if (overnightFlat) config.roundTripWaitingConfig={freeWaitingMinutes:60,nightStartHour:22,nightEndHour:6,nightMinWaitHours:5,overnightPricePerHour:20000};
   const db={pricingConfig:{findFirst:async()=>config,findUnique:async()=>({isActive:true})},
     tripConfig:{findFirst:async()=>({quoteExpireSeconds:120,regionalPricingConfig:{NORTH:0,CENTRAL:regional?10:0,SOUTH:0}})},
@@ -51,7 +51,7 @@ async function fixture(run,{regional=false,overnightFlat=false}={}){
   const publicController=load('controllers/tripPublicController.js',{prisma:db,bookingQuotes:service,parseTripTime,calculateTripPrice,
     validateTripDistance:async()=>({ok:true}),assertDestinationQuote,assertRegionalQuote,respondToOtpLock:()=>false,
     requestTripOtpService:async(phone,draft)=>{otpDraft=draft;return{sessionId:'offline-otp',resendAfter:60};}});
-  const router=load('routes/trips.js',{Router:express.Router,pkg:{PrismaClient:class{constructor(){return db;}}},
+  const router=load('routes/trips.js',{Router:express.Router,driverReceipt:()=>noop,pkg:{PrismaClient:class{constructor(){return db;}}},
     verifyToken:(req,res,next)=>{if(!req.headers.authorization)return res.status(401).json({success:false});req.user={uid:'offline-rider'};next();},
     createRequestRateLimit,parseTripTime,bookingQuotes:service,bookingRequestKey,assertDestinationQuote,assertRegionalQuote,createBookableTrip,
     validateTripDistance:async()=>({ok:true}),getEffectiveTripConfig:async()=>({maxStops:10}),sendAdminPushNotification:noop}).default;
@@ -186,3 +186,19 @@ test('multiple pickups are priced both ways and persisted in forward order', asy
  assert.deepEqual(f.savedStops.map(({seq,address})=>[seq,address]),[[-1,additional],[1,destination.fullAddress]]);
  assert.equal(created.body.trip.totalPrice,quoted.body.data.finalPrice);
 }));
+
+test('held holiday amounts remain fixed through create after rate change',async()=>{
+  const holidayPeriods=[{id:'peak',enabled:true,holidayStartDate:'2099-01-02',holidayEndDate:'2099-01-02',holidaySurchargePercent:25},
+    {id:'back',enabled:true,holidayStartDate:'2099-01-03',holidayEndDate:'2099-01-03',holidaySurchargePercent:40}];
+  await fixture(async f=>{
+    const input={...request,carType:'CAR_7',direction:'ROUND_TRIP',returnTime:'2099-01-03T15:00:00+07:00',destinationServiceMode:'CHARTER'};
+    const {body:{data}}=await f.post('/quote',input,false);
+    assert.deepEqual(data.holidaySurcharge.breakdown.map(x=>x.percent),[25,40]);
+    holidayPeriods[0].holidaySurchargePercent=50;
+    const created=await f.post('/trips',booking(input,data));
+    assert.equal(created.status,201,JSON.stringify(created.body));
+    assert.equal(created.body.trip.totalPrice,data.finalPrice);
+    assert.deepEqual(created.body.trip.holidaySurcharge.breakdown,data.holidaySurcharge.breakdown);
+    assert.equal((await f.post('/quote',input,false)).body.data.holidaySurcharge.breakdown[0].percent,50);
+  },{holidayPeriods});
+});

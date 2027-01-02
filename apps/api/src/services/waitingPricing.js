@@ -33,7 +33,7 @@ export function validateOvernightWaitingPrice(rules, overnightFee) {
 
 // Only waiting at the destination qualifies. Driving across midnight does not.
 // Use Vietnam calendar windows, including the preceding day's overnight window.
-export function calculateWaitingTime(arrival, returnTime, configuredRules, excludedIntervals = []) {
+export function calculateWaitingTime(arrival, returnTime, configuredRules, excludedIntervals = [], allocation = null) {
   const rules = configuredRules || DEFAULT_WAITING_RULES;
   const error = validateWaitingRules(rules);
   if (error) throw new Error(error);
@@ -55,8 +55,19 @@ export function calculateWaitingTime(arrival, returnTime, configuredRules, exclu
     if (overlap > 0 && overlap >= threshold) {
       firstOvernightAt ??= new Date(Math.max(start, windowStart) + threshold).toISOString();
       overnightCount++;
+      allocation?.nightStarts.push(windowStart);
       coveredMs += overlap;
       nightIntervals.push([Math.max(start, windowStart), Math.min(end, windowEnd)]);
+    }
+  }
+  // Legacy waiting charges are spread over non-night time after free minutes.
+  if (allocation) {
+    let cursor=start, free=rules.freeWaitingMinutes*MINUTE;
+    for (const [a,b] of [...nightIntervals,[end,end]]) {
+      const skip=Math.min(free,a-cursor);
+      free-=skip;
+      if (cursor+skip<a) allocation.waitIntervals.push([cursor+skip,a]);
+      cursor=b;
     }
   }
   const overnightCoveredMinutes = Math.round(coveredMs / MINUTE);

@@ -4,7 +4,7 @@ import { CAR_TYPE_UNAVAILABLE_MESSAGE } from "./carAvailability.js";
 // Path: goviet247/apps/api/src/services/pricingService.js
 import pkg from "@prisma/client";
 import { parseTripTime } from "../utils/tripTime.js";
-import { calculateHolidaySurcharge } from "./holidaySurcharge.js";
+import { calculateHolidaySurcharge, roundTripHoliday, getHolidayPeriods } from "./holidaySurcharge.js";
 import { calculateWaitingTime, DEFAULT_WAITING_RULES, calculateTieredWaitingCost, validateOvernightWaitingPrice } from "./waitingPricing.js";
 import { calculateCharterWaitingCredit } from "./charterWaitingCredit.js";
 const { PrismaClient } = pkg;
@@ -169,6 +169,7 @@ export async function quotePrice(input, db = prisma) {
   let freeWaitingMinutes = 0;
   let billableWaitMinutes = 0;
   let waitingDetails = {};
+  const allocation = {nightStarts:[],waitIntervals:[]};
   let charterWaitingBase = null;
   let overnightCoveredMinutes = 0;
 
@@ -214,7 +215,7 @@ export async function quotePrice(input, db = prisma) {
     totalMinutes = Math.round((rt.getTime() - pickup.getTime()) / 60000);
     if (legacyPricing) {
       const waitingTime = calculateWaitingTime(
-        new Date(estimatedArrivalAtDestinationMs), rt, config.roundTripWaitingConfig, destinationService.sessions,
+        new Date(estimatedArrivalAtDestinationMs), rt, config.roundTripWaitingConfig, destinationService.sessions, allocation,
       );
       const useStandardCharterBase = ["CAR_5", "CAR_7", "CAR_16"].includes(carType) && destinationService.sessions.length > 0;
       const pricingWaitingTime = useStandardCharterBase
@@ -255,7 +256,7 @@ export async function quotePrice(input, db = prisma) {
         ...(config.roundTripWaitingConfig || DEFAULT_WAITING_RULES),
         freeWaitingMinutes: 0,
         overnightPricePerHour: null,
-      });
+      }, [], allocation);
       ({ waitMinutes, overnightCount, overnightCoveredMinutes } = overnight);
       overnightCost = overnightCount * overnightFee;
     }
@@ -293,12 +294,14 @@ export async function quotePrice(input, db = prisma) {
   catch (error) { return { ok: false, status: error.status || 400, message: error.message }; }
   const fuelSurchargePercent =
     fuelPreference === "GASOLINE" ? gasolineSurchargePercent : 0;
-  // Both surcharges use the same fare base; never compound one surcharge on another.
-  let holidaySurcharge = calculateHolidaySurcharge(config, pickup, priceBeforeFuelSurcharge);
-  const holidaySurchargePercent = holidaySurcharge?.percent || 0;
   if (charterWaitingBase) {
+    // Upper bound for the legacy waiting credit only, never a rate on the entire trip.
+    const maxRate=getHolidayPeriods(config).reduce((rate,p)=>p?.enabled &&
+      Date.parse(p.holidayStartDate+"T00:00:00+07:00")<=returnStart.getTime() &&
+      Date.parse(p.holidayEndDate+"T23:59:59.999+07:00")>=pickup.getTime()
+        ? Math.max(rate,Number(p.holidaySurchargePercent)||0) : rate,0);
     const credit = calculateCharterWaitingCredit(charterWaitingBase.hourlyWaitCost, pricePerHour,
-      charterWaitingBase.sessions, [fuelSurchargePercent, holidaySurchargePercent, regionalSurcharge.percent]);
+      charterWaitingBase.sessions, [fuelSurchargePercent, maxRate, regionalSurcharge.percent]);
     waitCost = charterWaitingBase.waitCost - credit.credit;
     waitingDetails = { ...waitingDetails, waitCost,
       hourlyWaitCost: charterWaitingBase.hourlyWaitCost - credit.credit,
@@ -309,11 +312,15 @@ export async function quotePrice(input, db = prisma) {
     const discountedFare = baseFare + finalDistanceCost + waitCost + overnightCost;
     minApplied = discountedFare < minFare;
     priceBeforeFuelSurcharge = Math.max(minFare, discountedFare);
-    holidaySurcharge = calculateHolidaySurcharge(config, pickup, priceBeforeFuelSurcharge);
     regionalSurcharge = { ...regionalSurcharge, baseAmount: priceBeforeFuelSurcharge,
       amount: Math.round(priceBeforeFuelSurcharge * regionalSurcharge.percent / 100) };
   }
   const fuelSurchargeAmount = Math.round(priceBeforeFuelSurcharge * (fuelSurchargePercent / 100));
+  const holidaySurcharge = direction === "ROUND_TRIP"
+    ? roundTripHoliday(config,{pickup,returnStart,fare:priceBeforeFuelSurcharge,service:destinationService,
+        overnightFee,waitCost,...allocation})
+    : calculateHolidaySurcharge(config,pickup,priceBeforeFuelSurcharge);
+  const holidaySurchargePercent = holidaySurcharge?.percent || 0;
   const holidaySurchargeAmount = holidaySurcharge?.amount || 0;
   rawTotal = priceBeforeFuelSurcharge + fuelSurchargeAmount + holidaySurchargeAmount + regionalSurcharge.amount;
 

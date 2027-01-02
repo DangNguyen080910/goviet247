@@ -2607,11 +2607,13 @@ export default function BookingCard({ partner = null }) {
               {Number(quote.raw?.holidaySurchargePercent || 0) > 0 && (
                 <Box>
                   <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                    Đã gồm phụ thu lễ, Tết {quote.raw.holidaySurchargePercent}%: {formatVND(quote.raw.holidaySurchargeAmount)}
+                    Đã gồm phụ thu lễ, Tết{quote.raw.holidaySurcharge?.breakdown?.length > 1 ? "" : " "+quote.raw.holidaySurchargePercent+"%"}: {formatVND(quote.raw.holidaySurchargeAmount)}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {quote.raw.holidaySurchargeDescription}
-                  </Typography>
+                  {quote.raw.holidaySurcharge?.details?.length ? (
+                    [...quote.raw.holidaySurcharge.details, ...(quote.raw.holidaySurcharge.notes || [])].map((line,i) => (
+                      <Typography key={i} variant="body2" color="text.secondary" sx={{mt:0.5}}>{line}</Typography>
+                    ))
+                  ) : <Typography variant="body2" color="text.secondary">{quote.raw.holidaySurchargeDescription}</Typography>}
                 </Box>
               )}
 

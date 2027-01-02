@@ -32,10 +32,11 @@ test('standard, full-day charter, one-way and free charter retain their normal p
  }
  const {data:d}=await quotePrice(input,db(pricing,{charterDailyFee:0}));assert.equal(d.destinationService.fee,0);assert.equal(d.finalPrice,1580000);
 });
-test('fuel and holiday surcharges still exclude charter fees before final rounding',async()=>{
+test('fuel excludes charter, holiday applies to outbound and first charter day only',async()=>{
  const config={...pricing,holidaySurchargePercent:15,holidayStartDate:'2026-11-23',holidayEndDate:'2026-11-23',holidayName:'Ngày lễ',holidayNote:''};
  const {ok,data:d,message}=await quotePrice({...input,fuelPreference:'GASOLINE'},db(config));assert.equal(ok,true,message);
- assert.equal(d.fuelSurchargeAmount,316000);assert.equal(d.holidaySurchargeAmount,237000);assert.equal(d.rawTotal,3197286);assert.equal(d.finalPrice,3200000);
+ assert.equal(d.fuelSurchargeAmount,316000);assert.deepEqual(d.holidaySurcharge.breakdown[0].parts,{'Chiều đi':790000,'Bao xe':550000});
+ assert.equal(d.holidaySurchargeAmount,201000);assert.equal(d.rawTotal,3161286);assert.equal(d.finalPrice,3160000);
 });
 test('booking wrapper returns the same rounded fare and service signature as the quote',async()=>{
  // Exercise the actual wrapper with the quote engine bound to an in-memory DB.

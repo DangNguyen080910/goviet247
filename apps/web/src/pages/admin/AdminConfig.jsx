@@ -332,7 +332,7 @@ function holidayPreview(item) {
   const showDate = value => value.split("-").reverse().join("/");
   const name = (item.holidayName || "").trim();
   const note = (item.holidayNote || "").trim();
-  return `Áp dụng cho chuyến khởi hành từ ${showDate(item.holidayStartDate)} đến hết ${showDate(item.holidayEndDate)}${name ? ` nhân dịp ${name}` : ""}.${note ? ` ${note}` : ""}`;
+  return `Đợt phụ thu từ ${showDate(item.holidayStartDate)} đến hết ${showDate(item.holidayEndDate)}${name ? ` nhân dịp ${name}` : ""}.${note ? ` ${note}` : ""}`;
 }
 
 function normalizePricingRows(rows) {
@@ -1967,7 +1967,7 @@ export default function AdminConfig() {
 
             <TabPanel value={tab} index={2} keepMounted>
               <Stack spacing={3}>
-                <Alert severity="info">Áp dụng theo ngày khởi hành giờ Việt Nam, gồm cả ngày bắt đầu và kết thúc. Chuyến khứ hồi dùng ngày khởi hành ban đầu. Các đợt đang bật của cùng loại xe không được trùng ngày. Phụ thu tính trên cùng giá gốc với phụ thu xe xăng.</Alert>
+                <Alert severity="info">Tính theo giờ Việt Nam, gồm cả ngày đầu và ngày cuối. Chuyến một chiều xét ngày đón. Khứ hồi chia đều cước di chuyển cho hai chiều, xét ngày khởi hành từng chiều. Phí bao xe phân bổ theo thời gian trong từng chu kỳ 24 giờ, phí ăn nghỉ theo ngày bắt đầu đêm nghỉ. Mỗi phần chỉ chịu mức của đợt tương ứng. Các đợt đang bật của cùng loại xe không được trùng ngày.</Alert>
                 {loadingPricing ? <CircularProgress /> : pricingError ? <Alert severity="error">{pricingError}</Alert> : CAR_TYPE_ORDER.map(carType => pricingMap[carType] && (
                   <HolidayPeriodsCard key={carType} carType={carType} item={pricingMap[carType]} onSaved={updated => setPricingMap(prev => ({ ...prev, [carType]: { ...prev[carType], holidayPeriods: updated.holidayPeriods } }))} notify={showSnackbar} />
                 ))}

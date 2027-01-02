@@ -102,12 +102,14 @@ test('legacy distance-tier waiting also keeps its Standard tier adjustment when 
  assert.ok(charter.rawTotal>=standard.rawTotal);
 });
 
-test('fuel and holiday amounts use the discounted fare base; charter fees remain outside surcharges',async()=>{
+test('fuel excludes charter, holiday includes only the matching service date after waiting credit',async()=>{
  const pricing={...config('CAR_5'),holidayPeriods:[{id:'fixture',enabled:true,holidayStartDate:'2026-11-28',holidayEndDate:'2026-11-28',holidaySurchargePercent:30}]};
  const standard=await quote({fuelPreference:'GASOLINE'},pricing);
  const charter=await quote({fuelPreference:'GASOLINE',destinationServiceDates:['2026-11-28','2026-11-29']},pricing);
  assert.equal(charter.fuelSurchargeAmount,Math.round(charter.priceBeforeFuelSurcharge*0.2));
- assert.equal(charter.holidaySurchargeAmount,Math.round(charter.priceBeforeFuelSurcharge*0.3));
+ assert.equal(charter.holidaySurcharge.breakdown[0].parts['Bao xe'],charter.destinationService.sessions[0].fee);
+ assert.equal(charter.holidaySurcharge.breakdown[0].parts['Chiều về'],undefined);
+ assert.equal(charter.holidaySurchargeAmount,Math.round(charter.holidaySurcharge.basePrice*0.3));
  assert.equal(charter.rawTotal,charter.priceBeforeFuelSurcharge+charter.fuelSurchargeAmount+charter.holidaySurchargeAmount+charter.destinationService.fee);
  assert.ok(charter.rawTotal>=standard.rawTotal);
  assert.equal(charter.finalPrice,Math.round(charter.rawTotal/10000)*10000);

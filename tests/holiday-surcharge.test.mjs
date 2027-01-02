@@ -43,9 +43,12 @@ test("minimum fare is applied before surcharges; final rounding happens once",as
   assert.equal(data.holidaySurchargeAmount,70247);assert.equal(data.fuelSurchargeAmount,70247);
   assert.equal(data.rawTotal,491728);assert.equal(data.finalPrice,490000);
 });
-test("round trip uses outbound departure, not its return date",async()=>{
+test("round trip charges only matching dates including return",async()=>{
   const round={...input,direction:"ROUND_TRIP",pickupTime:"2026-08-31T08:00:00+07:00",returnTime:"2026-09-01T08:00:00+07:00",outboundDriveMinutes:60};
-  assert.equal((await quotePrice(round,db(config))).data.holidaySurchargeAmount,0);
+  const back=(await quotePrice(round,db(config))).data;
+  assert.equal(back.holidaySurcharge.breakdown[0].parts["Chiều về"],250000);
+  assert.equal(back.holidaySurcharge.breakdown[0].parts["Chiều đi"],undefined);
+  assert.equal(back.holidaySurchargeAmount,54000);
   round.pickupTime="2026-09-02T08:00:00+07:00";round.returnTime="2026-09-03T08:00:00+07:00";
   assert.ok((await quotePrice(round,db(config))).data.holidaySurchargeAmount>0);
 });
@@ -93,4 +96,57 @@ test("admin PATCH validates merged config and preserves holiday values on old-cl
 test("admin saves decimal percentage, calendar dates, and editable text",async()=>{
   const api=adminController(config);assert.equal((await api.update({holidaySurchargePercent:12.5,holidayName:"  Tết  ",holidayNote:"Ghi chú mới"})).code,200);
   assert.equal(api.written.holidayName,"Tết");assert.equal(api.written.holidaySurchargePercent,12.5);
+});
+
+import {driverSurchargeLines} from "../apps/api/src/shared/driverSurcharges.js";
+const period=(id,start,end,rate)=>({id,enabled:true,holidayName:id,holidayStartDate:start,holidayEndDate:end,holidaySurchargePercent:rate});
+const tet=period("Tết","2027-02-01","2027-02-04",25);
+const visit={...input,carType:"CAR_7",direction:"ROUND_TRIP",distanceKm:689.7,driveMinutes:780,
+  outboundDriveMinutes:390,returnDriveMinutes:390,pickupTime:"2027-01-31T23:00:00+07:00",
+  returnTime:"2027-02-02T23:00:00+07:00",destinationServiceMode:"CHARTER",destinationAnchorAddress:"Đà Lạt"};
+async function sample(holidayPeriods,change={},pricing={}){
+  const fixture={...db({...config,baseFare:4150000,pricePerKm:0,pricePerHour:0,overnightFee:300000,holidayPeriods,...pricing}),
+    tripConfig:{findFirst:async()=>({destinationServiceConfig:{charterDailyFee:600000}})}};
+  const r=await quotePrice({...visit,...change},fixture);
+  assert.ok(r.ok,r.message);
+  return r.data;
+}
+test("Cu Chi to Da Lat, Jan 31 to Feb 2: no holiday charge on outbound",async()=>{
+  const d=await sample([tet]);
+  assert.equal(d.destinationService.fee,1200000);
+  assert.equal(d.overnightCost,300000);
+  assert.deepEqual(d.holidaySurcharge.breakdown[0].parts,{"Chiều về":2075000,"Bao xe":1200000,"Ăn nghỉ":300000});
+  assert.equal(d.holidaySurchargeAmount,893750);
+  assert.equal(d.finalPrice,6540000);
+  const standard=await sample([tet],{destinationServiceMode:"STANDARD"});
+  assert.equal(standard.holidaySurchargeAmount,593750);
+  const one=await sample([tet],{direction:"ONE_WAY",returnTime:null,destinationServiceMode:"STANDARD"});
+  assert.equal(one.holidaySurchargeAmount,0);
+});
+test("one holiday in ten days only affects one charter day and night",async()=>{
+  const d=await sample([period("Tết","2027-02-05","2027-02-05",25)],{returnTime:"2027-02-10T23:00:00+07:00"});
+  assert.equal(d.destinationService.fee,6000000);
+  assert.equal(d.overnightCount,9);
+  assert.deepEqual(d.holidaySurcharge.breakdown[0].parts,{"Bao xe":600000,"Ăn nghỉ":300000});
+  assert.equal(d.holidaySurchargeAmount,225000);
+});
+test("two holidays split one 24-hour cycle at Vietnam midnight and list amounts by date",async()=>{
+  const periods=[period("B","2027-02-02","2027-02-02",50),period("A","2027-02-01","2027-02-01",25)];
+  const d=await sample(periods,{pickupTime:"2027-01-31T23:00:00+07:00",outboundDriveMinutes:780,returnTime:"2027-02-02T12:00:00+07:00"});
+  const [a,b]=d.holidaySurcharge.breakdown;
+  assert.equal(d.destinationService.fee,600000);
+  assert.deepEqual(a.parts,{"Bao xe":300000,"Ăn nghỉ":300000});
+  assert.deepEqual(b.parts,{"Chiều về":2075000,"Bao xe":300000});
+  assert.equal(a.amount,150000);assert.equal(b.amount,1187500);
+  assert.equal(d.holidaySurchargeAmount,1337500);
+  const lines=driverSurchargeLines(d);
+  assert.equal(lines.length,3);
+  assert.doesNotMatch(lines[0],/%/);
+  assert.match(lines[1],/01\/02\/2027.*25%: 150.000/);
+  assert.match(lines[2],/02\/02\/2027.*50%: 1.187.500/);
+});
+test("return exactly at midnight only charges return; disabled periods stay off",async()=>{
+  const d=await sample([tet],{pickupTime:"2027-01-31T08:00:00+07:00",returnTime:"2027-01-31T17:00:00Z"});
+  assert.deepEqual(d.holidaySurcharge.breakdown[0].parts,{"Chiều về":2075000});
+  assert.equal((await sample([{...tet,enabled:false}])).holidaySurcharge,null);
 });

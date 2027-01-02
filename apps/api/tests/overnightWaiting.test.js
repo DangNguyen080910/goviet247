@@ -135,13 +135,15 @@ test('charter removes its bought hours once; nights and the single free allowanc
   assert.equal(charter.freeWaitingMinutes,60);
 });
 
-test('fuel and holidays still use the same new fare base, and rounding happens once', async () => {
+test('fuel uses whole fare and holiday covers only first day, with one final fare rounding', async () => {
   const holiday = {...config,holidayPeriods:[{id:'test',enabled:true,holidaySurchargePercent:10,
     holidayStartDate:'2026-11-27',holidayEndDate:'2026-11-27',holidayName:'Thử nghiệm'}]};
   const standard = await quote();
   const data = await quote({fuelPreference:'GASOLINE'},holiday);
   assert.equal(data.fuelSurchargeAmount,Math.round(standard.rawTotal*0.2));
-  assert.equal(data.holidaySurchargeAmount,Math.round(standard.rawTotal*0.1));
+  assert.equal(data.holidaySurcharge.breakdown[0].parts['Ăn nghỉ'],config.overnightFee);
+  assert.equal(data.holidaySurcharge.breakdown[0].parts['Chiều về'],undefined);
+  assert.equal(data.holidaySurchargeAmount,111651);
   assert.equal(data.rawTotal,standard.rawTotal+data.fuelSurchargeAmount+data.holidaySurchargeAmount);
   assert.equal(data.finalPrice,Math.round(data.rawTotal/10000)*10000);
 });

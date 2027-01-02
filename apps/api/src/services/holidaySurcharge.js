@@ -77,3 +77,92 @@ function calculatePeriodSurcharge(config, pickup, basePrice) {
     name, note, description,
   };
 }
+
+// Divide a fixed fee by elapsed time, never by the number of calendar dates.
+// Cumulative rounding leaves the full amount allocated exactly once.
+function allocateHours(intervals, fee, add) {
+  const total = intervals.reduce((sum,[a,b]) => sum + b-a, 0);
+  let elapsed = 0, assigned = 0;
+  for (const [a,b] of intervals) {
+    for (let from=a; from<b;) {
+      const day = dateVN(new Date(from));
+      const end = Math.min(b, Date.parse(day+"T00:00:00+07:00")+86400000);
+      elapsed += end-from;
+      const next = Math.round(fee * (elapsed/total));
+      add(day,next-assigned);
+      assigned = next;
+      from = end;
+    }
+  }
+}
+
+function charterComponents(service, add) {
+  if (!service.fee || !service.sessions.length) return;
+  if (service.version !== 5) {
+    for (const session of service.sessions) add(session.date,session.fee);
+    return;
+  }
+  // Mirror charterTripFee: cycles start at arrival, with one capped remainder.
+  const end = Date.parse(service.sessions.at(-1).end);
+  let remaining = service.fee;
+  for (let start=Date.parse(service.sessions[0].start); start<end; start+=86400000) {
+    const until=Math.min(end,start+86400000);
+    const fee=until===end ? remaining : service.dailyFee;
+    allocateHours([[start,until]],fee,add);
+    remaining-=fee;
+  }
+}
+
+export function roundTripHoliday(config, {pickup,returnStart,fare,service,overnightFee,nightStarts,waitCost,waitIntervals}) {
+  const periods = getHolidayPeriods(config);
+  if (!periods.length || validateHolidayPeriods(periods)) return null;
+  const groups = new Map();
+  function add(day,label,base) {
+    if (!(base>0)) return;
+    const p = periods.find(p=>p.enabled && Number(p.holidaySurchargePercent)>0 &&
+      day>=p.holidayStartDate && day<=p.holidayEndDate);
+    if (!p) return;
+    if (!groups.has(p.id)) groups.set(p.id,{
+      name:(p.holidayName||"").trim(),note:(p.holidayNote||"").trim(),
+      percent:Number(p.holidaySurchargePercent),startDate:p.holidayStartDate,endDate:p.holidayEndDate,
+      basePrice:0,parts:{},firstDay:day,lastDay:day,
+    });
+    const g=groups.get(p.id);
+    if(day<g.firstDay)g.firstDay=day;
+    if(day>g.lastDay)g.lastDay=day;
+    g.parts[label]=(g.parts[label]||0)+base;
+    g.basePrice+=base;
+  }
+
+  // Keep the original tiered round-trip fare. Split only the transport component.
+  const nights=Math.min(fare,nightStarts.length*overnightFee);
+  const waiting=Math.min(fare-nights,Math.max(0,waitCost));
+  const travel=fare-nights-waiting;
+  const outbound=Math.round(travel/2);
+  add(dateVN(pickup),"Chiều đi",outbound);
+  add(dateVN(returnStart),"Chiều về",travel-outbound);
+  charterComponents(service,(day,base)=>add(day,"Bao xe",base));
+  for (const start of nightStarts) add(dateVN(new Date(start)),"Ăn nghỉ",overnightFee);
+  if (waiting) allocateHours(waitIntervals,waiting,(day,base)=>add(day,"Chờ",base));
+
+  const breakdown=[...groups.values()].sort((a,b)=>a.startDate.localeCompare(b.startDate));
+  let amount=0,basePrice=0;
+  for(const g of breakdown) {
+    g.amount=Math.round(g.basePrice*Math.round(g.percent*100)/10000);
+    amount+=g.amount;
+    basePrice+=g.basePrice;
+  }
+  if (!amount) return null;
+  const single=breakdown.length===1;
+  // Older clients have only one numeric field. Label blended rates explicitly.
+  const percent=single ? breakdown[0].percent : Math.max(0.01,Math.round(amount/basePrice*10000)/100);
+  const details=breakdown.map(g=>{
+    const date=displayDate(g.firstDay)+(g.lastDay!==g.firstDay?" – "+displayDate(g.lastDay):"");
+    return [g.name,date,g.percent+"%: "+g.amount.toLocaleString("vi-VN")+" đ",Object.keys(g.parts).join(", ")].filter(Boolean).join(" · ");
+  });
+  const notes=[...new Set(breakdown.map(g=>g.note).filter(Boolean))];
+  const description=[...(!single?["Tỷ lệ trên là mức bình quân phần dịch vụ chịu phụ thu."]:[]),...details,...notes].join("\n");
+  return {percent,amount,basePrice,breakdown,details,notes,description,
+    startDate:breakdown[0].startDate,endDate:breakdown.at(-1).endDate,
+    name:single?breakdown[0].name:"Nhiều đợt",note:notes.join("\n")};
+}

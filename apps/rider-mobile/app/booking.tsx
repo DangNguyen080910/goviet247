@@ -2652,9 +2652,13 @@ export default function RiderBookingScreen() {
               {Number(quote.raw?.holidaySurchargePercent || 0) > 0 ? (
                 <View>
                   <Text style={styles.helperText}>
-                    Đã gồm phụ thu lễ, Tết {quote.raw.holidaySurchargePercent}%: {formatVND(quote.raw.holidaySurchargeAmount)}
+                    Đã gồm phụ thu lễ, Tết{quote.raw.holidaySurcharge?.breakdown?.length > 1 ? "" : " "+quote.raw.holidaySurchargePercent+"%"}: {formatVND(quote.raw.holidaySurchargeAmount)}
                   </Text>
-                  <Text style={styles.helperText}>{quote.raw.holidaySurchargeDescription}</Text>
+                  {quote.raw.holidaySurcharge?.details?.length ? (
+                    [...quote.raw.holidaySurcharge.details, ...(quote.raw.holidaySurcharge.notes || [])].map((line:string,i:number) => (
+                      <Text key={i} style={styles.helperText}>{line}</Text>
+                    ))
+                  ) : <Text style={styles.helperText}>{quote.raw.holidaySurchargeDescription}</Text>}
                 </View>
               ) : null}
 
