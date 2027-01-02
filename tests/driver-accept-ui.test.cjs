@@ -13,7 +13,9 @@ function acceptHandler(error, result) {
   const calls = [];
   const stateSource = fs.readFileSync(path.join(root, 'apps/api/src/shared/availableTripState.js'), 'utf8').replace(/export /g, '');
   const { AvailableTripState, confirmsTripUnavailable } = new Function(stateSource + '; return { AvailableTripState, confirmsTripUnavailable };')();
-  const context = { availableTrips: [{ id: 'trip' }], getAcceptLockRemainingSeconds: () => 0,
+  const context = { driverSessionGeneration:()=>1,mounted:{current:true},swipeRef:{current:{id:'trip'}},
+    Platform:{OS:'android'},Constants:{expoConfig:{}},setJustAccepted:()=>{},requestedTabOffset:{current:null},
+    setChecking:()=>{},taken:{current:new Set()},availableTrips: [{ id: 'trip' }], getAcceptLockRemainingSeconds: () => 0,
     availableTripStateRef: { current: new AvailableTripState() }, acceptingTripRef: { current: null },
     presentationRef: { current: { canAccept: id => id === 'trip', remove: () => {} } },
     myTripsVersion: { current: 0 }, focusedTripY: { current: {} }, focusedTripScrolled: { current: false },

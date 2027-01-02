@@ -10,7 +10,7 @@ export function makeTripEvent(trip, options) {
   const driver = options.driver || trip.driver || {};
   const profile = driver.driverProfile || {};
   return {
-    version: 1, kind: options.kind, driverId: trip.driverId || null,
+    version: 1, ...(options.deviceReport ? {deviceReport:options.deviceReport} : {}), kind: options.kind, driverId: trip.driverId || null,
     driverProfileId: profile.id || null,
     driverName: profile.fullName || driver.displayName || null,
     driverPhone: driver.phones?.[0]?.e164 || null,
@@ -52,6 +52,18 @@ export function mergeTripHistory({trip, logs = [], wallets = [], penalties = [],
     fromStatus:log.fromStatus,toStatus:log.toStatus, reason:log.eventData.reason || log.note || null,
     actorRole: log.actorRole, actorName: log.actorRole === 'DRIVER' ? log.eventData.driverName || log.actorUsername : log.actorUsername, source: 'RECORDED',
   }));
+  for(const item of items){
+    const d=item.deviceReport;
+    if(item.kind!=="ACCEPTED" || !d)continue;
+    const vn=t=>t ? new Date(t).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour12:false}) : "—";
+    item.reason=[
+      "Driver "+d.appVersion+" · "+d.os+" · Giờ Việt Nam",
+      "Bắt đầu vuốt (máy): "+vn(d.startedAt)+" · "+d.startedId,
+      "Gửi yêu cầu (máy): "+vn(d.sentAt)+" · "+d.requestedId,
+      "Máy chủ nhận chuyến thành công: "+vn(item.acceptedAt),
+      "Khấu trừ ví: "+Number(d.charged).toLocaleString("vi-VN")+"đ",
+    ].join("\n");
+  }
   for (const log of logs.filter(log => !log.eventData)) {
     const driverId = log.actorRole === 'DRIVER' ? log.actorUsername : null;
     items.push({id:`legacy-log:${log.id}`,kind:log.toStatus === 'CANCELLED' ? 'ADMIN_CANCELLED' : log.fromStatus !== log.toStatus ? 'STATUS_CHANGED' : 'TRIP_UPDATED',

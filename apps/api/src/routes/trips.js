@@ -1,3 +1,4 @@
+import {driverReceipt} from "../services/driverReceipt.js";
 import { createRequestRateLimit } from "../middleware/requestRateLimit.js";
 import { bookingQuotes } from "../services/bookingQuotes.js";
 import {getBookingResult} from '../controllers/bookingResultController.js';
@@ -671,6 +672,7 @@ router.get(
 router.post("/driver/withdraw", verifyToken, createWithdrawRequest);
 
 router.get("/driver/available", verifyToken, listAvailableTrips);
+router.post("/driver/accept-receipt", verifyToken, driverReceipt(prisma));
 router.post("/driver/accept", verifyToken, acceptTrip);
 router.post("/driver/cancel", verifyToken, cancelDriverTrip);
 router.get("/driver/my", verifyToken, listMyTrips);

@@ -1,3 +1,4 @@
+import CancelReasons from "../../components/admin/CancelReasons";
 import PhoneActions from "../../components/admin/PhoneActions";
 import {groupDriverProvinceSummary} from "../../../../api/src/shared/driverRegionSummary.js";
 import ClearableSearchField from "../../components/common/ClearableSearchField.jsx";
@@ -777,10 +778,10 @@ export default function AdminDrivers() {
                   {Number(d.completedTripCount || 0)}
                 </TableCell>
                 <TableCell align="right">
-                  {d.driverCancelledTripCount ?? "—"}
+                  {d.driverCancelledTripCount ?? "—"} <CancelReasons id={d.userId} kind="DRIVER" count={d.driverCancelledTripCount}/>
                 </TableCell>
                 <TableCell align="right" sx={{fontWeight: Number(d.customerCancelledTripCount)>0 ? 600 : 400}}>
-                  {d.customerCancelledTripCount ?? "—"}
+                  {d.customerCancelledTripCount ?? "—"} <CancelReasons id={d.userId} kind="CUSTOMER" count={d.customerCancelledTripCount}/>
                 </TableCell>
 
                 <TableCell>
@@ -907,8 +908,8 @@ export default function AdminDrivers() {
                   {renderActions()}
                   <Stack spacing={0.5} mt={2}>
                     <Typography>Hoàn thành: {detail.completedTripCount ?? "—"}</Typography>
-                    <Typography>Tài xế huỷ: {detail.driverCancelledTripCount ?? "—"}</Typography>
-                    <Typography>Khách huỷ: {detail.customerCancelledTripCount ?? "—"}</Typography>
+                    <Typography>Tài xế huỷ: {detail.driverCancelledTripCount ?? "—"} <CancelReasons id={detail.userId} kind="DRIVER" count={detail.driverCancelledTripCount}/></Typography>
+                    <Typography>Khách huỷ: {detail.customerCancelledTripCount ?? "—"} <CancelReasons id={detail.userId} kind="CUSTOMER" count={detail.customerCancelledTripCount}/></Typography>
                     <Typography variant="caption" color="text.secondary">Chỉ tính lượt huỷ có xác định được bên huỷ khi tài xế đang phụ trách chuyến.</Typography>
                   </Stack>
                   {getAdminUser()?.role === "ADMIN" && <Button sx={{ mt: 2 }} variant="outlined" disabled={actionLoading} onClick={() => setEditingProfile(detail)}>Sửa thông tin</Button>}

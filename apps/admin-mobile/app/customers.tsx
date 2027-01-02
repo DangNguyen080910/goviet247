@@ -1,3 +1,4 @@
+import CancelReasons from "../components/CancelReasons";
 import PhoneActions, { PhoneRow } from "../components/PhoneActions";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
@@ -218,6 +219,10 @@ function CustomerCard({
           value={getPhoneVerifiedText(item.isPhoneVerified)}
         />
         <InfoRow label="Tổng chuyến" value={String(item.totalTrips || 0)} />
+        <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
+          <Text>Chuyến đã huỷ · {item.cancelledTripCount ?? "—"}</Text>
+          <CancelReasons id={item.id} kind="RIDER" count={item.cancelledTripCount}/>
+        </View>
         <InfoRow label="Ngày tạo" value={formatDateTime(item.createdAt)} />
         <InfoRow
           label="Cập nhật gần nhất"
@@ -801,6 +806,9 @@ export default function CustomersScreen() {
                         label="Tổng chuyến"
                         value={String(detail?.totalTrips || 0)}
                       />
+                      <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
+                        <Text>Chuyến đã huỷ</Text><CancelReasons id={detail?.id} kind="RIDER"/>
+                      </View>
                       <InfoRow
                         label="Ngày tạo"
                         value={formatDateTime(detail?.createdAt)}

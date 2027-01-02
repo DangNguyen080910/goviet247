@@ -2,6 +2,7 @@
 import { adminRequest } from "./adminRequest";
 
 export type CustomerListItem = {
+  cancelledTripCount?: number;
   id: string;
   displayName: string | null;
   fullName: string | null;
@@ -126,6 +127,7 @@ function mapCustomerItem(raw: any): CustomerListItem {
         : typeof raw?.riderProfile?.status === "string"
           ? raw.riderProfile.status
           : "ACTIVE",
+    cancelledTripCount: raw?.cancelledTripCount,
     totalTrips: Number(raw?._count?.riderTrips || raw?.counts?.riderTrips || 0),
     createdAt: typeof raw?.createdAt === "string" ? raw.createdAt : null,
     updatedAt: typeof raw?.updatedAt === "string" ? raw.updatedAt : null,

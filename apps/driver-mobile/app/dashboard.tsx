@@ -1,6 +1,12 @@
 import {markAllDriverNotificationsAsRead} from "../services/notificationApi";
 import {sortTripList} from "../../api/src/shared/tripListSort.js";
-import { AvailableTripPresentation } from "../../api/src/shared/availableTripPresentation.js";
+import Constants from "expo-constants";
+import {useIsFocused} from "@react-navigation/native";
+import SwipeAccept from "../components/SwipeAccept";
+import {reportReceipt} from "../services/tripApi";
+import {driverSessionGeneration} from "../services/storage";
+import {recoverAcceptedTrip} from "../../api/src/shared/acceptRecovery.js";
+import { SwipePresentation } from "../../api/src/shared/availableTripPresentation.js";
 import { PARTNER_COMPLETION_LABEL } from "../../api/src/shared/partnerTripCompletion.js";
 import NotificationContent from "../../mobile-chat/NotificationContent";
 import { sortNotifications } from "../../api/src/shared/notificationPresentation.js";
@@ -31,7 +37,7 @@ import {
   ScrollView,
   ActivityIndicator,
   RefreshControl,
-  Alert,
+  Alert, TextInput,
   Modal,
   Linking,
   Image,
@@ -110,17 +116,35 @@ export default function DashboardScreen() {
   const { status: rulesStatus, refresh: refreshRules } = useDriverRules();
   const [activeTab, setActiveTab] = useState<DashboardTab>("AVAILABLE");
 
+  const isFocused=useIsFocused();
+  const mounted=useRef(true);
+  const [swiping,setSwiping]=useState(false);
+  const [checking,setChecking]=useState(false);
+  const recoveringConnection=useRef(false);
+  const refreshMineOnReconnect=useRef<()=>void>(()=>{});
+  const [justAccepted,setJustAccepted]=useState("");
+  const taken=useRef(new Set<string>());
+  const swipeRef=useRef<ReturnType<SwipePresentation["finish"]>>(null);
+  const rendered=useRef(new Set<string>());
   const [availableTrips, setAvailableTrips] = useState<AvailableTripItem[]>([]);
-  const [availableListUpdating, setAvailableListUpdating] = useState(false);
   const [availableCount, setAvailableCount] = useState(0);
-  const presentationRef = useRef(new AvailableTripPresentation(
+  const presentationRef = useRef(new SwipePresentation(
     (items: AvailableTripItem[], blocked: boolean, count: number) => {
       setAvailableTrips(items);
-      setAvailableListUpdating(blocked);
       setAvailableCount(count);
     },
   ));
-  useEffect(() => () => presentationRef.current.dispose(), []);
+  useEffect(()=>{
+    mounted.current=true;
+    return ()=>{mounted.current=false;presentationRef.current.dispose();};
+  },[]);
+  useEffect(()=>{
+    if(!isFocused || activeTab!=="AVAILABLE"){
+      const p=presentationRef.current;
+      if(p.gesture)p.finish(p.gesture.id);
+      setSwiping(false);
+    }
+  },[isFocused,activeTab]);
   const [myTrips, setMyTrips] = useState<MyTripItem[]>([]);
 
   const [loadingAvailable, setLoadingAvailable] = useState(true);
@@ -133,6 +157,7 @@ export default function DashboardScreen() {
     null,
   );
   const [cancelingTripId, setCancelingTripId] = useState<string | null>(null);
+  const [cancelNote,setCancelNote]=useState("");
   const [cancelTripId, setCancelTripId] = useState<string | null>(null);
   const [inProgressBlockedTripId, setInProgressBlockedTripId] = useState<
     string | null
@@ -145,6 +170,7 @@ export default function DashboardScreen() {
   const requestedTabOffset=useRef<number|null>(null);
   const [lastTouchedTripId,setLastTouchedTripId]=useState("");
   const switchTab=(next:DashboardTab)=>{
+    if(next==="MY_TRIPS" && next===activeTab)void loadMyTrips();
     if(next===activeTab)return;
     requestedTabOffset.current=scrollByTab.current[next];
     setActiveTab(next);
@@ -544,12 +570,20 @@ export default function DashboardScreen() {
       const items = sortTripList(await getAvailableTrips(), "updated:desc");
       setCurrentTimeMs(driverServerClock.now());
       const snapshot = availableTripStateRef.current.applySnapshot(request, items);
-      if (snapshot) presentationRef.current.publish(snapshot);
+      if(recoveringConnection.current){
+        recoveringConnection.current=false;
+        refreshMineOnReconnect.current();
+      }
+      if (snapshot) {
+        for(const t of snapshot)taken.current.delete(t.id);
+        presentationRef.current.publish(snapshot);
+      }
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
           : "Không thể tải danh sách chuyến.";
+      recoveringConnection.current=true;
       setAvailableError(message);
     } finally {
       setLoadingAvailable(false);
@@ -562,9 +596,8 @@ export default function DashboardScreen() {
   const loadMyTrips = useCallback(async () => {
     const version=++myTripsVersion.current;
     try {
-      setMyTripsError("");
       const items = await getMyTrips({ scope: "active" });
-      if(version===myTripsVersion.current)setMyTrips(items);
+      if(version===myTripsVersion.current){setMyTripsError("");setMyTrips(items);}
     } catch (error) {
       if(version!==myTripsVersion.current)return;
       const message =
@@ -574,6 +607,23 @@ export default function DashboardScreen() {
       if(version===myTripsVersion.current)setLoadingMyTrips(false);
     }
   }, []);
+
+  useEffect(()=>{
+    if(!isFocused)return;
+    let busy=false;
+    const tick=async()=>{
+      if(busy || AppState.currentState!=="active")return;
+      busy=true;
+      try{await loadMyTrips();}finally{busy=false;}
+    };
+    if(activeTab==="MY_TRIPS" && !acceptingTripRef.current)void tick();
+    const timer=setInterval(tick,activeTab==="MY_TRIPS"?10000:30000);
+    return ()=>clearInterval(timer);
+  },[isFocused,activeTab,loadMyTrips]);
+
+  useEffect(()=>{
+    refreshMineOnReconnect.current=()=>{if(isFocused && AppState.currentState==="active")void loadMyTrips();};
+  },[isFocused,loadMyTrips]);
 
   const loadDashboardData = useCallback(async () => {
     const canContinue = await enforceDriverAccessGuard();
@@ -621,7 +671,7 @@ export default function DashboardScreen() {
     let inFlight = false;
 
     async function reconcileAvailableTrips() {
-      if (disposed || inFlight || AppState.currentState !== "active") return;
+      if (disposed || inFlight || AppState.currentState !== "active" || !isFocused) return;
       inFlight = true;
       try {
         // Recover missed socket events independently of My Trips or notification requests.
@@ -640,7 +690,7 @@ export default function DashboardScreen() {
       clearInterval(timer);
       subscription.remove();
     };
-  }, [loadAvailableTrips]);
+  }, [loadAvailableTrips,isFocused]);
 
   useEffect(() => {
     const refreshClock = (force = false) => {
@@ -809,7 +859,10 @@ export default function DashboardScreen() {
           console.log("[DriverSocket] trip:new", payload);
 
           const removedId = availableTripStateRef.current.handleEvent(payload);
-          if (removedId) presentationRef.current.remove(removedId);
+          if (removedId) {
+            if((payload.toStatus || payload.status)==="ACCEPTED")taken.current.add(removedId);
+            presentationRef.current.remove(removedId);
+          }
           await reloadTripsFromRealtime();
         });
 
@@ -817,7 +870,10 @@ export default function DashboardScreen() {
           console.log("[DriverSocket] trip:changed", payload);
 
           const removedId = availableTripStateRef.current.handleEvent(payload);
-          if (removedId) presentationRef.current.remove(removedId);
+          if (removedId) {
+            if((payload.toStatus || payload.status)==="ACCEPTED")taken.current.add(removedId);
+            presentationRef.current.remove(removedId);
+          }
 
           // Invalidate immediately; keep the card position briefly while refreshing.
           const refresh = reloadTripsFromRealtime();
@@ -1094,7 +1150,31 @@ export default function DashboardScreen() {
         setLastTouchedTripId(tripId);
         acceptingTripRef.current = tripId;
         setAcceptingTripId(tripId);
-        const result = await acceptDriverTrip(tripId,trip.updatedAt);
+        const generation=driverSessionGeneration();
+        const live=()=>mounted.current && generation===driverSessionGeneration();
+        const swipe=swipeRef.current;
+        swipeRef.current=null;
+        if(!swipe || swipe.id!==tripId || swipe.updatedAt!==trip.updatedAt)return;
+        let result;
+        try{
+          result=await acceptDriverTrip(tripId,trip.updatedAt,{...swipe,sentAt:new Date().toISOString(),os:Platform.OS,appVersion:Constants.expoConfig?.version});
+          if(!live())return;
+          if(result?.trip)void reportReceipt(result.trip,"APP_RECEIVED");
+        }catch(err:any){
+          if(!live())return;
+          if(err.code!=="NETWORK_UNCONFIRMED" && err.code!=="TRIP_ALREADY_YOURS" && !(err.status>=500))throw err;
+          setChecking(true);
+          const found=await recoverAcceptedTrip(tripId,()=>getMyTrips({scope:"active",recovery:true}),live);
+          if(!live())return;
+          if(!found){
+            if(taken.current.has(tripId))throw {code:"TRIP_NOT_AVAILABLE",message:"Chuyến đã có tài xế nhận. Hãy kiểm tra Đơn của tôi."};
+            throw {code:"NETWORK_UNCONFIRMED"};
+          }
+          result={trip:found,wallet:undefined};
+          void reportReceipt(found,"APP_RECOVERED");
+        }
+        setJustAccepted(tripId);
+        requestedTabOffset.current=null;
         availableTripStateRef.current.markUnavailable(tripId);
         presentationRef.current.remove(tripId);
 
@@ -1110,6 +1190,7 @@ export default function DashboardScreen() {
           ? `Nhận chuyến thành công. Phí nhận chuyến: ${formatMoney(fee)}.`
           : "Nhận chuyến thành công.");
       } catch (error: any) {
+        if(error.code==="TRIP_ALREADY_ACCEPTED")taken.current.add(tripId);
         if (confirmsTripUnavailable(error)) {
           availableTripStateRef.current.markUnavailable(tripId);
           presentationRef.current.remove(tripId);
@@ -1119,6 +1200,7 @@ export default function DashboardScreen() {
         // Refreshes must not replace the acceptance error or imply an automatic retry.
         void Promise.allSettled([loadAvailableTrips(), loadMyTrips()]);
       } finally {
+        setChecking(false);
         acceptingTripRef.current = null;
         setAcceptingTripId(null);
       }
@@ -1231,7 +1313,7 @@ export default function DashboardScreen() {
       return;
     }
 
-    setCancelTripId(trip.id);
+    setCancelNote("");setCancelTripId(trip.id);
   }, []);
 
   const handleConfirmCancel = useCallback(async () => {
@@ -1241,7 +1323,7 @@ export default function DashboardScreen() {
 
     try {
       setCancelingTripId(cancelTripId);
-      const result = await cancelDriverTrip(cancelTripId);
+      const result = await cancelDriverTrip(cancelTripId,cancelNote.trim());
 
       setCancelTripId(null);
 
@@ -1259,7 +1341,7 @@ export default function DashboardScreen() {
     } finally {
       setCancelingTripId(null);
     }
-  }, [cancelTripId, loadAvailableTrips, loadMyTrips]);
+  }, [cancelNote, cancelTripId, loadAvailableTrips, loadMyTrips]);
 
   const copyTripValue = useCallback(async (value: string, label: string) => {
     const text = String(value || "").trim();
@@ -1407,15 +1489,15 @@ export default function DashboardScreen() {
       const isAccepting = acceptingTripId === trip.id;
       const remainingSeconds = getAcceptLockRemainingSeconds(trip);
       const isLocked = remainingSeconds > 0;
-      const unavailable = !availableTripStateRef.current.canAccept(trip.id) || !presentationRef.current.latest.some((item: AvailableTripItem) => item.id === trip.id);
-      const isDisabled = !!acceptingTripId || isLocked || unavailable || availableListUpdating;
+      const unavailable = !presentationRef.current.canAccept(trip.id) || !availableTripStateRef.current.canAccept(trip.id);
+      const isDisabled = !!acceptingTripId || isLocked || unavailable;
       const routeDisplay = getTripRouteDisplay(trip, "masked");
 
       return (
         <View key={trip.id} onLayout={event=>{
           const y=event.nativeEvent.layout.y;focusedTripY.current[trip.id]=y;
           if(focusedTripId===trip.id&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
-        }} style={[styles.tripCard,(focusedTripId===trip.id||lastTouchedTripId===trip.id)?{borderColor:"#f97316"}:undefined]}>
+        }} style={[styles.tripCard,unavailable?{backgroundColor:"#e2e8f0",opacity:.68}:undefined,(focusedTripId===trip.id||lastTouchedTripId===trip.id)?{borderColor:"#f97316"}:undefined]}>
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
@@ -1489,34 +1571,28 @@ export default function DashboardScreen() {
           </View>
 
           <View style={styles.cardFooter}>
-            {isLocked ? (
-              <Text style={styles.acceptLockHint}>
-                Mở nhận chuyến sau {remainingSeconds}s
-              </Text>
-            ) : null}
-
-            <TouchableOpacity
-              style={[
-                styles.acceptButton,
-                isDisabled && styles.acceptButtonDisabled,
-                isLocked && styles.acceptButtonLocked,
-              ]}
-              onPress={() => handleAcceptTrip(trip.id)}
-              activeOpacity={0.85}
-              disabled={isDisabled}
-            >
-              <Text style={styles.acceptButtonText}>
-                {unavailable
-                  ? "Không còn khả dụng"
-                  : isAccepting
-                    ? "Đang nhận..."
-                    : availableListUpdating
-                      ? "Đang cập nhật..."
-                      : isLocked
-                    ? `Nhận sau ${remainingSeconds}s`
-                    : "Nhận chuyến"}
-              </Text>
-            </TouchableOpacity>
+            <SwipeAccept disabled={isDisabled || !isFocused}
+              label={isAccepting ? (checking?"Đang kiểm tra kết quả…":"Đang nhận…") :
+                unavailable ? (taken.current.has(trip.id)?"Đã có tài xế nhận":"Không còn khả dụng") :
+                isLocked ? "Nhận sau "+remainingSeconds+"s" : "Vuốt sang phải để nhận chuyến"}
+              begin={()=>{
+                if(isDisabled || acceptingTripRef.current || !availableTripStateRef.current.canAccept(trip.id) ||
+                    !presentationRef.current.begin(trip))return false;
+                setSwiping(true);
+                return true;
+              }}
+              end={submit=>{
+                if(!mounted.current)return;
+                const snapshot=presentationRef.current.finish(trip.id);
+                setSwiping(false);
+                if(!submit || !isFocused || activeTab!=="AVAILABLE")return;
+                if(!snapshot || !availableTripStateRef.current.canAccept(trip.id)){
+                  showTripAcceptError(taken.current.has(trip.id)?"Chuyến đã có tài xế nhận.":"Chuyến đã thay đổi hoặc không còn khả dụng. Vui lòng kiểm tra lại.");
+                  return;
+                }
+                swipeRef.current=snapshot;
+                void handleAcceptTrip(snapshot.id);
+              }}/>
           </View>
         </View>
       );
@@ -1609,9 +1685,24 @@ export default function DashboardScreen() {
 
       return (
         <View key={trip.id} onLayout={event=>{
+          const key=trip.id+"_"+trip.acceptedAt;
+          if(trip.acceptedAt && !rendered.current.has(key) && AppState.currentState==="active" && isFocused){
+            rendered.current.add(key);
+            void reportReceipt(trip,"APP_RENDERED");
+          }
           const y=event.nativeEvent.layout.y;focusedTripY.current[trip.id]=y;
           if(focusedTripId===trip.id&&!focusedTripScrolled.current&&focusedTripScroll.current){focusedTripScrolled.current=true;focusedTripScroll.current.scrollTo({y:Math.max(0,y-12),animated:true});}
         }} style={[styles.tripCard,(focusedTripId===trip.id||lastTouchedTripId===trip.id)?{borderColor:"#f97316"}:undefined]}>
+          {justAccepted===trip.id && <View style={{padding:12,marginBottom:10,backgroundColor:"#dcfce7",borderRadius:10}}>
+            <Text style={{fontWeight:"800",color:"#166534"}}>Nhận chuyến thành công · {formatMoney(trip.totalPrice)}</Text>
+            <Text>{trip.pickupAddress} → {trip.dropoffAddress}</Text>
+            <Text>{formatDateTime(trip.pickupTime)} · {driverTripTitle(trip)}</Text>
+            {trip.status==="ACCEPTED" && !trip.isPartnerTrip && <Text>Vui lòng liên hệ khách ngay để xác nhận chuyến.</Text>}
+            <View style={{flexDirection:"row",gap:20}}>
+              {!trip.isPartnerTrip && !!trip.riderPhone && <TouchableOpacity onPress={()=>callCustomer(trip.riderPhone)}><Text style={{paddingVertical:10,color:"#1455ad",fontWeight:"700"}}>Gọi khách</Text></TouchableOpacity>}
+              <TouchableOpacity onPress={()=>setJustAccepted("")}><Text style={{paddingVertical:10,color:"#1455ad",fontWeight:"700"}}>Xem chuyến</Text></TouchableOpacity>
+            </View>
+          </View>}
           <View style={styles.tripTopRow}>
             <View style={{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap",flexShrink:1}}><Text style={styles.tripIdBadge}>#{trip.id.slice(-8)}</Text><CopyTripIdButton tripId={trip.id}/></View>
             <Text style={styles.tripTime}>
@@ -1976,6 +2067,7 @@ export default function DashboardScreen() {
         </View>
 
         <ScrollView
+          scrollEnabled={!swiping}
           ref={focusedTripScroll}
           maintainVisibleContentPosition={{minIndexForVisible: 1}}
           onScroll={event=>{scrollByTab.current[activeTab]=event.nativeEvent.contentOffset.y;}}
@@ -1991,11 +2083,13 @@ export default function DashboardScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
           }
         >
+          {checking && <Text accessibilityLiveRegion="polite" style={{padding:12,color:"#92400e",fontWeight:"700"}}>Đang kiểm tra kết quả nhận chuyến #{acceptingTripId?.slice(-8)}…</Text>}
+          {activeTab==="MY_TRIPS" && !!myTripsError && !!visibleMyTrips.length && <Text style={{color:"#92400e",padding:8}}>Chưa đồng bộ được. Đang hiển thị dữ liệu lần trước.</Text>}
           {activeTab === "AVAILABLE"
             ? renderAvailableContent()
             : renderMyTripsContent()}
 
-          {!!(activeTab === "AVAILABLE" ? availableError : myTripsError) && <Text style={styles.emptyText}>Kết nối chưa ổn. Kéo xuống để làm mới danh sách.</Text>}
+          {activeTab === "AVAILABLE" && !!availableError && <Text style={styles.emptyText}>Kết nối chưa ổn. Kéo xuống để làm mới danh sách.</Text>}
           <View
             style={
               activeTab === "MY_TRIPS"
@@ -2281,6 +2375,9 @@ export default function DashboardScreen() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalCard}>
               <Text style={styles.modalTitle}>Cảnh báo huỷ chuyến</Text>
+              <TextInput value={cancelNote} onChangeText={setCancelNote} maxLength={300}
+                placeholder="Lý do huỷ (không bắt buộc)" placeholderTextColor="#64748b"
+                style={{padding:12,color:"#0f172a",backgroundColor:"#fff",borderWidth:1,borderColor:"#cbd5e1",borderRadius:10}}/>
               {cancelTrip && <Text style={styles.modalTextBold}>#{cancelTrip.id.slice(-8)} · {driverTripTitle(cancelTrip)}</Text>}
 
               <Text style={styles.modalText}>

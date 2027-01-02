@@ -1,7 +1,11 @@
 // Path: goviet247/apps/driver-mobile/app/driver-profile/pending.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
+
+import {router,useFocusEffect} from "expo-router";
+import {getMyDriverProfile} from "../../services/driverProfileApi";
+import {getDriverToken,driverSessionGeneration} from "../../services/storage";
 import {
-  SafeAreaView,
+  AppState, Pressable, ScrollView, SafeAreaView,
   View,
   Text,
   StyleSheet,
@@ -10,6 +14,34 @@ import {
 } from "react-native";
 
 export default function DriverProfilePendingScreen() {
+  const [feedback,setFeedback]=useState("");
+  const check=useRef<()=>void>(()=>{});
+  useFocusEffect(useCallback(()=>{
+    let active=true,busy=false;
+    const generation=driverSessionGeneration();
+    const current=()=>active && AppState.currentState==="active" && generation===driverSessionGeneration();
+    const run=async()=>{
+      if(!current() || busy)return;
+      busy=true;
+      try{
+        const token=await getDriverToken();
+        if(!token){if(current())router.replace("/");return;}
+        const data=await getMyDriverProfile(token);
+        if(!current())return;
+        if(data?.profile?.status==="PENDING")setFeedback("Hồ sơ vẫn đang chờ duyệt.");
+        else if(["VERIFIED","REJECTED","SUSPENDED"].includes(data?.profile?.status || "") || data?.hasDriverProfile===false){
+          active=false;
+          router.replace("/bootstrap");
+        }else setFeedback("Chưa xác định được kết quả. Vui lòng thử lại.");
+      }catch{if(current())setFeedback("Chưa kết nối được. Ứng dụng sẽ tự kiểm tra lại.");}
+      finally{busy=false;}
+    };
+    check.current=()=>{setFeedback("Đang kiểm tra…");void run();};
+    void run();
+    const timer=setInterval(run,15000);
+    const sub=AppState.addEventListener("change",state=>{if(state==="active")void run();});
+    return ()=>{active=false;clearInterval(timer);sub.remove();};
+  },[]));
   const [supportPhone, setSupportPhone] = useState("");
   const [supportEmail, setSupportEmail] = useState("");
   const [brandName, setBrandName] = useState("GoViet247");
@@ -49,7 +81,7 @@ export default function DriverProfilePendingScreen() {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" />
 
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container,{flex:undefined,flexGrow:1}]}>
         <View style={styles.card}>
           <Text style={styles.icon}>⏳</Text>
 
@@ -60,6 +92,11 @@ export default function DriverProfilePendingScreen() {
             lòng chờ thông báo sau khi hồ sơ được xét duyệt.
           </Text>
 
+          <Text>Ứng dụng tự kiểm tra mỗi 15 giây khi mở màn hình này.</Text>
+          <Pressable accessibilityRole="button" onPress={()=>check.current()} style={{backgroundColor:"#1455ad",padding:14,borderRadius:12,marginVertical:12}}>
+            <Text style={{textAlign:"center",color:"white",fontWeight:"700"}}>Kiểm tra kết quả xét duyệt</Text>
+          </Pressable>
+          {!!feedback && <Text accessibilityLiveRegion="polite">{feedback}</Text>}
           <View style={styles.noticeBox}>
             <Text style={styles.noticeTitle}>Lưu ý</Text>
             <Text style={styles.noticeText}>
@@ -94,7 +131,7 @@ export default function DriverProfilePendingScreen() {
             )}
           </View>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

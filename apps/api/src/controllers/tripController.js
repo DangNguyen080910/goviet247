@@ -967,7 +967,10 @@ export async function acceptTrip(req, res) {
     const tripId = String(req.body?.tripId || "").trim();
     const driverId = req.user?.id || req.user?.uid || null;
 
-    console.log("[acceptTrip] body =", req.body);
+    const swipe=req.body?.swipe;
+    if(swipe && (swipe.id!==tripId || !req.body.expectedUpdatedAt)){
+      return res.status(409).json({success:false,code:"TRIP_CHANGED",message:"Vui lòng xem lại chuyến trước khi nhận."});
+    }
     console.log("[acceptTrip] tripId =", tripId);
     console.log("[acceptTrip] req.user =", req.user);
     console.log("[acceptTrip] driverId =", driverId);
@@ -1041,7 +1044,8 @@ export async function acceptTrip(req, res) {
         throw Object.assign(new Error("Chuyến này chưa được Admin duyệt mở nhận. Anh/chị vui lòng chọn chuyến khác hoặc chờ cập nhật."), { code: "TRIP_NOT_APPROVED", statusCode: 409 });
       }
 
-      if (req.body?.expectedUpdatedAt && new Date(req.body.expectedUpdatedAt).getTime() !== new Date(trip.updatedAt).getTime()) {
+      if ((swipe && (Number(swipe.price)!==Number(trip.totalPrice) || Date.parse(swipe.pickup)!==new Date(trip.pickupTime).getTime())) ||
+          (req.body?.expectedUpdatedAt && new Date(req.body.expectedUpdatedAt).getTime() !== new Date(trip.updatedAt).getTime())) {
         throw Object.assign(new Error("Thông tin chuyến vừa thay đổi. Vui lòng xem lại giá và lộ trình trước khi nhận."), {code:"TRIP_CHANGED", statusCode:409});
       }
       if (trip.driverAcceptOpenAt) {
@@ -1188,6 +1192,14 @@ export async function acceptTrip(req, res) {
 
       await recordTripEvent(tx, updated, {
         kind: "ACCEPTED", fromStatus: trip.status, toStatus: "ACCEPTED",
+        ...(swipe ? {deviceReport:{
+          startedId:swipe.id, requestedId:tripId,
+          startedAt:typeof swipe.startedAt==="string" && Number.isFinite(Date.parse(swipe.startedAt)) ? new Date(swipe.startedAt).toISOString():null,
+          sentAt:typeof swipe.sentAt==="string" && Number.isFinite(Date.parse(swipe.sentAt)) ? new Date(swipe.sentAt).toISOString():null,
+          os:["ios","android","web"].includes(swipe.os)?swipe.os:"—",
+          appVersion:String(swipe.appVersion || "").replace(/[^0-9a-z.-]/gi,"").slice(0,32),
+          charged:totalHoldAmount,
+        }} : {}),
         actorRole: "DRIVER", actorId: driverId,
         driver: { ...driverProfile.user, driverProfile },
       });
@@ -1217,6 +1229,14 @@ export async function acceptTrip(req, res) {
           updatedAt: updated.updatedAt || acceptedAt,
         },
       };
+    });
+
+    // Return the committed assignment without waiting for external push delivery.
+    const response = res.json({
+      success: true,
+      trip: serializeDriverTrip(result.trip, "active"),
+      wallet: result.wallet,
+      message: "Nhận chuyến thành công",
     });
 
     try {
@@ -1309,12 +1329,7 @@ export async function acceptTrip(req, res) {
       console.error("[acceptTrip] push rider error:", pushError);
     }
 
-    return res.json({
-      success: true,
-      trip: serializeDriverTrip(result.trip, "active"),
-      wallet: result.wallet,
-      message: "Nhận chuyến thành công",
-    });
+    return response;
   } catch (err) {
     console.error("acceptTrip error:", err);
     if (err.code === "TRIP_ACCEPT_UNAVAILABLE") {
@@ -1338,7 +1353,7 @@ export async function cancelDriverTrip(req, res) {
     const tripId = String(req.body?.tripId || "").trim();
     const driverUserId = req.user?.id || req.user?.uid || null;
 
-    console.log("[cancelDriverTrip] body =", req.body);
+    const cancelNote=typeof req.body?.reason==="string" ? req.body.reason.trim().slice(0,300) : "";
     console.log("[cancelDriverTrip] tripId =", tripId);
     console.log("[cancelDriverTrip] req.user =", req.user);
     console.log("[cancelDriverTrip] driverUserId =", driverUserId);
@@ -1472,7 +1487,7 @@ export async function cancelDriverTrip(req, res) {
 
       await recordTripEvent(tx, trip, {
         kind: "DRIVER_CANCELLED", fromStatus: trip.status, toStatus: "PENDING",
-        actorRole: "DRIVER", actorId: driverUserId, reason: "Tài xế huỷ chuyến",
+        actorRole: "DRIVER", actorId: driverUserId, reason: cancelNote || "Tài xế huỷ chuyến",
         resolution: "PENALTY_AND_REVIEW",
       });
       const updatedTrip = await tx.trip.update({

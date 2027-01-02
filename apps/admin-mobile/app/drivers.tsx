@@ -1,3 +1,4 @@
+import CancelReasons from "../components/CancelReasons";
 import PhoneActions, { PhoneRow } from "../components/PhoneActions";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import {groupDriverProvinceSummary} from "../../api/src/shared/driverRegionSummary.js";
@@ -322,6 +323,7 @@ function DriverCard({
         ].map(([label,count])=><View key={String(label)} style={{flex:1,padding:8,borderWidth:1,borderColor:"#cbd5e1",borderRadius:8,alignItems:"center"}}>
           <Text style={{fontSize:12,color:"#475569",textAlign:"center"}}>{label}</Text>
           <Text style={{fontSize:18,fontWeight:"700",color:"#0f172a"}}>{count ?? "—"}</Text>
+          {label!=="Hoàn thành" && <CancelReasons id={item.userId} kind={label==="Tài xế huỷ"?"DRIVER":"CUSTOMER"} count={Number(count)}/>}
         </View>)}
       </View>
 
@@ -1194,7 +1196,9 @@ export default function DriversScreen() {
                       label="Tài xế huỷ chuyến"
                       value={String(driverDetail?.driverCancelledTripCount ?? "—")}
                     />
+                    <CancelReasons id={driverDetail?.userId} kind="DRIVER" count={driverDetail?.driverCancelledTripCount}/>
                     <InfoRow label="Khách huỷ chuyến" value={String(driverDetail?.customerCancelledTripCount ?? "—")} />
+                    <CancelReasons id={driverDetail?.userId} kind="CUSTOMER" count={driverDetail?.customerCancelledTripCount}/>
                     <Text style={{fontSize:12,color:"#64748b",marginVertical:4}}>Chỉ tính lượt huỷ có xác định bên huỷ khi tài xế đang phụ trách chuyến.</Text>
                     <InfoRow
                       label="Ngày tạo"

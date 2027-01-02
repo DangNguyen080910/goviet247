@@ -87,11 +87,11 @@ test('dashboard disables the card before reload finishes, keeps positions, and r
   const { presentation, advance } = fakePresentation(next => { cards = next; });
   presentation.publish(cards);
   const presentationRef = { current: presentation };
-  const loader = new Function('availableFetchRef', 'useCallback', 'availableTripStateRef', 'getAvailableTrips', 'presentationRef', 'setAvailableError', 'setLoadingAvailable', 'setCurrentTimeMs', 'driverServerClock', `${availableLoader}; return loadAvailableTrips;`)({current:{promise:null,pending:false}}, fn => fn, stateRef, () => oldResponse, presentationRef, () => {}, () => {}, () => {}, {now:()=>0});
+  const loader = new Function('availableFetchRef', 'useCallback', 'availableTripStateRef', 'getAvailableTrips', 'presentationRef', 'setAvailableError', 'setLoadingAvailable', 'setCurrentTimeMs', 'driverServerClock', `const recoveringConnection={current:false},taken={current:new Set()},sortTripList=items=>items; ${availableLoader}; return loadAvailableTrips;`)({current:{promise:null,pending:false}}, fn => fn, stateRef, () => oldResponse, presentationRef, () => {}, () => {}, () => {}, {now:()=>0});
   let listener;
   let finishRefresh;
   const refresh = new Promise(resolve => { finishRefresh = resolve; });
-  new Function('socket', 'availableTripStateRef', 'presentationRef', 'reloadTripsFromRealtime', 'appStateRef', 'playTripChangedNotify', changedHandler)(
+  new Function('socket', 'availableTripStateRef', 'presentationRef', 'reloadTripsFromRealtime', 'appStateRef', 'playTripChangedNotify', 'const taken={current:new Set()};'+changedHandler)(
     { on: (_, fn) => { listener = fn; } }, stateRef, presentationRef, () => refresh, { current: 'active' }, () => {},
   );
   const oldLoad = loader();
@@ -120,7 +120,8 @@ function acceptanceFixture(accept) {
   const state = new AvailableTripState();
   const { presentation, advance } = fakePresentation(next => { cards = next; });
   presentation.publish(cards);
-  const handler = new Function('deps', `const {useCallback, availableTrips, availableTripStateRef, acceptingTripRef, getAcceptLockRemainingSeconds, setAcceptingTripId, acceptDriverTrip, presentationRef, loadAvailableTrips, loadMyTrips, setActiveTab, showSuccess, confirmsTripUnavailable, tripAcceptFeedback, showTripAcceptError,setLastTouchedTripId,focusedTripY,focusedTripScrolled,setFocusedTripId,myTripsVersion,setMyTrips} = deps; ${ts.transpileModule(acceptHandlerSource,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText}; return handleAcceptTrip;`)({
+  const handler = new Function('deps', `const mounted={current:true},driverSessionGeneration=()=>1,requestedTabOffset={current:null},setChecking=()=>{},setJustAccepted=()=>{},taken={current:new Set()},swipeRef={current:null},Constants={},Platform={},recoverAcceptedTrip=async()=>undefined;
+  const {useCallback, availableTrips, availableTripStateRef, acceptingTripRef, getAcceptLockRemainingSeconds, setAcceptingTripId, acceptDriverTrip, presentationRef, loadAvailableTrips, loadMyTrips, setActiveTab, showSuccess, confirmsTripUnavailable, tripAcceptFeedback, showTripAcceptError,setLastTouchedTripId,focusedTripY,focusedTripScrolled,setFocusedTripId,myTripsVersion,setMyTrips} = deps; ${ts.transpileModule(acceptHandlerSource,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText}; return id=>{swipeRef.current={id,updatedAt:availableTrips[0].updatedAt};return handleAcceptTrip(id);};`)({
     useCallback: fn => fn, availableTrips: cards, availableTripStateRef: { current: state }, acceptingTripRef: { current: null },
     getAcceptLockRemainingSeconds: () => 0, setAcceptingTripId: () => {},
     setLastTouchedTripId:()=>{},focusedTripY:{current:{}},focusedTripScrolled:{current:false},setFocusedTripId:()=>{},myTripsVersion:{current:0},setMyTrips:()=>{},

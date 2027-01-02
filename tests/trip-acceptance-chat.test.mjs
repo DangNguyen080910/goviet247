@@ -128,7 +128,8 @@ test('automatic Admin reminder is shared with customer and accepting driver and 
  const {rows,tx}=storage();await createAcceptanceChatNotices(tx,trip);
  const message=[...rows.values()].find(m=>m.senderRole==='ADMIN');
  assert.equal(message.senderLabel,'Hỗ trợ GoViet247 · Admin');
- assert.equal(message.text,'Anh liên hệ khách nha anh với nhớ gửi định vị và hình ảnh khi đón trả khách ở đây luôn nha anh');
+ assert.equal(message.text,ACCEPTANCE_CHAT_TEXT.ADMIN_REMINDER);
+ assert.match(message.text,/liên hệ khách ngay[\s\S]*Đã liên hệ khách[\s\S]*định vị và hình ảnh đúng xe/);
  assert.equal(message.audience,'ALL');
  assert.equal(+message.historyAt,+acceptedAt);
  assert.ok(+message.createdAt>+acceptedAt);

@@ -448,7 +448,8 @@ export async function createDriverProfile(
 }
 
 export async function getMyDriverProfile(token: string) {
-  const response = await fetch(`${API_BASE_URL}/api/driver/profile/me`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/driver/profile/me`, {
+    cache:"no-store",
     method: "GET",
     headers: buildAuthHeaders(token),
   });

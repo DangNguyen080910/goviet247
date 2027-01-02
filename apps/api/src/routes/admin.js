@@ -1,3 +1,4 @@
+import { cancellationHistory } from "../services/cancellationHistory.js";
 import {tripAutoApprovalConfig} from '../controllers/tripAutoApprovalConfigController.js';
 import {makeTripHistoryController} from "../services/tripHistory.js";
 import { makeDriverRulesController } from '../controllers/driverRulesController.js';
@@ -133,6 +134,7 @@ router.get(
   ctrl.listPendingCancelledTrips,
 );
 
+router.get("/cancellations/:kind/:id", requireAdminOrStaff, cancellationHistory(prisma));
 router.get("/trips/:id/history", requireAdminOrStaff, makeTripHistoryController(prisma));
 router.get("/trips/:id", requireAdminOrStaff, ctrl.getTripDetail);
 

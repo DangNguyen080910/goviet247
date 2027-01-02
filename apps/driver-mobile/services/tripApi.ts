@@ -217,7 +217,7 @@ export async function getAvailableTrips(): Promise<AvailableTripItem[]> {
   } finally { clearTimeout(timeout); }
 }
 
-export async function acceptDriverTrip(tripId: string, expectedUpdatedAt?: string) {
+export async function acceptDriverTrip(tripId: string, expectedUpdatedAt?: string, swipe?: object) {
   const headers = await buildAuthHeaders();
 
   const controller = new AbortController();
@@ -226,7 +226,7 @@ export async function acceptDriverTrip(tripId: string, expectedUpdatedAt?: strin
   let payload: ApiTripSuccess<MyTripItem> | ApiError | null;
   try {
     response = await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/accept`, {
-      method: "POST", headers, body: JSON.stringify({ tripId, expectedUpdatedAt }), signal: controller.signal,
+      method: "POST", headers, body: JSON.stringify({ tripId, expectedUpdatedAt, swipe }), signal: controller.signal,
     });
     payload = await parseJsonSafe(response);
   } catch {
@@ -248,13 +248,14 @@ export async function acceptDriverTrip(tripId: string, expectedUpdatedAt?: strin
     throw error;
   }
 
-  if (!payload || payload.success !== true) {
+  if (!payload || payload.success !== true || payload.trip?.id !== tripId) {
     throw Object.assign(new Error("Chưa xác nhận được kết quả nhận chuyến."), { code: "NETWORK_UNCONFIRMED" });
   }
   return payload as ApiTripSuccess<MyTripItem>;
 }
 
 export async function getMyTrips(options?: {
+  recovery?:boolean;
   scope?: DriverTripScope;
   status?: DriverTripStatus | "";
 }): Promise<MyTripItem[]> {
@@ -274,7 +275,7 @@ export async function getMyTrips(options?: {
     const qs = new URLSearchParams(params);
     qs.set("pageSize","100");
     if (cursor) qs.set("cursor",cursor);
-    const response = await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/my?${qs}`,{headers});
+    const response = await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/my?${qs}`,{headers,cache:"no-store"},options?.recovery?2000:25000);
     const payload = await parseJsonSafe(response);
     if (!response.ok) throw new Error(getErrorMessage(payload as ApiError,"Không thể tải đơn của tôi."));
     return payload;
@@ -347,7 +348,7 @@ export async function changeDriverTripStatus(
   return payload as ApiTripSuccess<MyTripItem> | null;
 }
 
-export async function cancelDriverTrip(tripId: string) {
+export async function cancelDriverTrip(tripId: string, reason?:string) {
   const token = await getDriverToken();
 
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/cancel`, {
@@ -356,7 +357,7 @@ export async function cancelDriverTrip(tripId: string) {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ tripId }),
+    body: JSON.stringify({ tripId, reason }),
   });
 
   const data = await res.json();
@@ -397,4 +398,14 @@ export async function getDriverHistoryPage<T extends MyTripItem|DriverCancelledT
  const res=await fetchWithTimeout(`${API_BASE_URL}/api/trips/driver/${cancelled?"cancel-history":"my"}?${qs}`,{headers});
  const data=await parseJsonSafe(res); if(!res.ok||!data?.success)throw new Error(data?.message||"Không tải được lịch sử.");
  return {items:data.items||[],nextCursor:data.nextCursor||null};
+}
+
+export async function reportReceipt(trip:MyTripItem, stage:"APP_RECEIVED"|"APP_RENDERED"|"APP_RECOVERED"){
+  if(!trip.acceptedAt)return;
+  try{
+    const headers=await buildAuthHeaders();
+    await fetchWithTimeout(API_BASE_URL+"/api/trips/driver/accept-receipt",{
+      method:"POST",headers,body:JSON.stringify({stage,tripId:trip.id,acceptedAt:trip.acceptedAt})
+    },5000);
+  }catch{ /* Optional reporting must never block a trip. */ }
 }

@@ -6,11 +6,12 @@ const millis = v => v == null ? NaN : new Date(v).getTime();
 const close = (a,b) => Math.abs(millis(a)-millis(b)) <= 2000;
 
 // Only classify explicit causes; a penalty alone does not identify the cancelling party.
-export function countDriverCancellations(driverIds, logs, archives = []) {
+export function countDriverCancellations(driverIds, logs, archives = [], collect) {
   const counts = new Map(driverIds.map(id=>[id,{driverCancelledTripCount:0,customerCancelledTripCount:0}]));
   const seenAssignments = new Set();
   const seenEvents = new Map();
-  const add = ({tripId,driverId,kind,assignmentId,acceptedAt,createdAt}) => {
+  const add = (entry) => {
+    const {tripId,driverId,kind,assignmentId,acceptedAt,createdAt}=entry;
     if(!counts.has(driverId) || !kinds.has(kind))return;
     const group=JSON.stringify([tripId,driverId,kind]);
     const assignment=assignmentId || acceptedAt;
@@ -21,6 +22,7 @@ export function countDriverCancellations(driverIds, logs, archives = []) {
     if(prior.some(event=>close(event.createdAt,createdAt) && (!event.assignment || !assignment || event.assignment===assignment)))return;
     if(key)seenAssignments.add(key);
     prior.push({createdAt,assignment});seenEvents.set(group,prior);
+    collect?.(entry);
     const value=counts.get(driverId);
     value[kind==="DRIVER_CANCELLED"?"driverCancelledTripCount":"customerCancelledTripCount"]++;
   };
@@ -29,7 +31,7 @@ export function countDriverCancellations(driverIds, logs, archives = []) {
     const e=log.eventData;
     if(e?.version===1 && kinds.has(e.kind) && assignedStatuses.has(log.fromStatus) &&
       (log.toStatus==="CANCELLED" || (e.kind==="DRIVER_CANCELLED"&&log.toStatus==="PENDING"))) {
-      add({tripId:log.tripId,driverId:e.driverId,kind:e.kind,assignmentId:e.assignmentId,acceptedAt:e.acceptedAt,createdAt:log.createdAt});
+      add({tripId:log.tripId,driverId:e.driverId,kind:e.kind,reason:e.reason || log.note,assignmentId:e.assignmentId,acceptedAt:e.acceptedAt,createdAt:log.createdAt});
     }
   }
   // Older explicit Admin origin tags are safe only for the final cancelled assignment,
@@ -41,7 +43,7 @@ export function countDriverCancellations(driverIds, logs, archives = []) {
     if(!match || trip?.status!=="CANCELLED" || !trip.driverId || !close(trip.cancelledAt,log.createdAt))continue;
     if(trip.acceptedAt && millis(trip.acceptedAt)>millis(log.createdAt))continue;
     add({tripId:log.tripId,driverId:trip.driverId,kind:match[1]==="CUSTOMER"?"CUSTOMER_CANCELLED":"DRIVER_CANCELLED",
-      assignmentId:trip.walletHoldId,acceptedAt:trip.acceptedAt,createdAt:log.createdAt});
+      reason:log.note.slice(match[0].length),assignmentId:trip.walletHoldId,acceptedAt:trip.acceptedAt,createdAt:log.createdAt});
   }
   // The exact system-generated driver self-cancel archive predates structured events.
   // Do not infer a cause from arbitrary free-text notes, customer messages or penalties.
@@ -52,14 +54,19 @@ export function countDriverCancellations(driverIds, logs, archives = []) {
   return counts;
 }
 
-export async function getDriverCancellationStats(db, driverIds) {
+export async function getDriverCancellationStats(db, driverIds, collect) {
   const ids=[...new Set(driverIds.filter(Boolean))];
   if(!ids.length)return new Map();
   // Two bounded-shape queries for the whole filtered driver set, before pagination.
   // The JSON audit snapshot remains authoritative even if Trip.driverId later changes.
   const [logs,archives]=await Promise.all([
     db.adminTripActionLog.findMany({
-      where:{fromStatus:{in:[...assignedStatuses]},toStatus:{in:["CANCELLED","PENDING"]},OR:[
+      where:{
+        ...(collect ? {AND:[{OR:[
+          {eventData:{path:["driverId"],equals:ids[0]}},
+          {trip:{is:{driverId:ids[0]}}}
+        ]}]} : {}),
+        fromStatus:{in:[...assignedStatuses]},toStatus:{in:["CANCELLED","PENDING"]},OR:[
         {eventData:{path:["kind"],equals:"DRIVER_CANCELLED"}},
         {eventData:{path:["kind"],equals:"CUSTOMER_CANCELLED"}},
         ...["[CUSTOMER] ","[CUSTOMER:PENALTY_AND_CANCEL] ","[DRIVER] ","[DRIVER:PENALTY_AND_CANCEL] "].map(prefix=>({
@@ -71,9 +78,9 @@ export async function getDriverCancellationStats(db, driverIds) {
     }),
     db.tripChatMessage.findMany({
       where:{senderId:"system-assignment",senderRole:"SYSTEM",audience:"ADMIN",kind:"TEXT",
-        text:{startsWith:"Kết thúc lượt tài xế ",endsWith:". Hội thoại phía trên được lưu riêng cho Admin. Lý do: Tài xế huỷ chuyến"}},
+        text:{startsWith:collect ? "Kết thúc lượt tài xế "+ids[0]+"." : "Kết thúc lượt tài xế ",endsWith:". Hội thoại phía trên được lưu riêng cho Admin. Lý do: Tài xế huỷ chuyến"}},
       select:{tripId:true,text:true,createdAt:true},
     }),
   ]);
-  return countDriverCancellations(ids,logs,archives);
+  return countDriverCancellations(ids,logs,archives,collect);
 }

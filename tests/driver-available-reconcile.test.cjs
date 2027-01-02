@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const dashboard = fs.readFileSync(path.join(root, 'apps/driver-mobile/app/dashboard.tsx'), 'utf8');
 const marker = dashboard.indexOf('    async function reconcileAvailableTrips()');
 const start = dashboard.lastIndexOf('  useEffect(() => {', marker);
-const endMarker = '  }, [loadAvailableTrips]);';
+const endMarker = '  }, [loadAvailableTrips,isFocused]);';
 const end = dashboard.indexOf(endMarker, marker) + endMarker.length;
 assert.ok(marker > 0 && start >= 0 && end > marker);
 const js = ts.transpileModule(dashboard.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
@@ -16,7 +16,7 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 function polling(load) {
   let tick, onState, cleanup, calls = 0, removed = false;
   const app = { currentState: 'active', addEventListener: (_, fn) => { onState = fn; return { remove() { removed = true; } }; } };
-  new Function('useEffect', 'AppState', 'loadAvailableTrips', 'setInterval', 'clearInterval', js)(
+  new Function('useEffect', 'AppState', 'loadAvailableTrips', 'setInterval', 'clearInterval', 'const isFocused=true;'+js)(
     fn => { cleanup = fn(); }, app, async () => { ++calls; return load(); },
     (fn, ms) => { assert.equal(ms, 5000); tick = fn; return 1; }, id => { assert.equal(id, 1); tick = undefined; },
   );

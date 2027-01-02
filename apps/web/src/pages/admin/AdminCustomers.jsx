@@ -1,3 +1,4 @@
+import CancelReasons from "../../components/admin/CancelReasons";
 import PhoneActions from "../../components/admin/PhoneActions";
 import ClearableSearchField from "../../components/common/ClearableSearchField.jsx";
 // Path: goviet247/apps/web/src/pages/admin/AdminCustomers.jsx
@@ -565,7 +566,7 @@ export default function AdminCustomers() {
                 </TableCell>
                 <TableCell>{c._count?.riderTrips ?? 0}</TableCell>
                 <TableCell sx={{ color: c.cancelledTripCount > 0 ? "error.main" : "text.primary", fontWeight: c.cancelledTripCount > 0 ? 600 : 400 }}>
-                  {c.cancelledTripCount ?? "—"}
+                  {c.cancelledTripCount ?? "—"} <CancelReasons id={c.id} kind="RIDER" count={c.cancelledTripCount}/>
                 </TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap" }}>{formatCustomerCreatedAt(c.createdAt)}</TableCell>
 
