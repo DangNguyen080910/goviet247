@@ -1,3 +1,4 @@
+import { PhoneRow } from "../components/PhoneActions";
 import { walletVehicleLabel } from "../../api/src/shared/walletVehicle.js";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripCode from "../components/TripCode";
@@ -710,9 +711,9 @@ export default function WalletsScreen() {
                   <Text style={styles.cardTitle}>
                     {getDriverDisplayName(item)}
                   </Text>
-                  <Text style={styles.cardSubtitle}>
-                    {getDriverPhone(item)}
-                  </Text>
+                  <PhoneRow phone={getDriverPhone(item)}>
+                    <Text style={styles.cardSubtitle}>{getDriverPhone(item)}</Text>
+                  </PhoneRow>
                 </View>
 
                 <View style={styles.statusPill}>
@@ -921,9 +922,9 @@ export default function WalletsScreen() {
                   <Text style={styles.cardTitle}>
                     {getDriverDisplayName(item)}
                   </Text>
-                  <Text style={styles.cardSubtitle}>
-                    {getDriverPhone(item)}
-                  </Text>
+                  <PhoneRow phone={getDriverPhone(item)}>
+                    <Text style={styles.cardSubtitle}>{getDriverPhone(item)}</Text>
+                  </PhoneRow>
                   <Text style={styles.cardSubtitle}>Xe: {walletVehicleLabel(item)}</Text>
                 </View>
 
@@ -1062,9 +1063,9 @@ export default function WalletsScreen() {
                   <Text style={styles.cardTitle}>
                     {getDriverDisplayName(item)}
                   </Text>
-                  <Text style={styles.cardSubtitle}>
-                    {getDriverPhone(item)}
-                  </Text>
+                  <PhoneRow phone={getDriverPhone(item)}>
+                    <Text style={styles.cardSubtitle}>{getDriverPhone(item)}</Text>
+                  </PhoneRow>
                   <Text style={styles.cardSubtitle}>Xe: {walletVehicleLabel(item)}</Text>
                   <Text style={styles.cardSubtitle}>
                     {getTxnTypeLabel(item.type, item.note || "")}

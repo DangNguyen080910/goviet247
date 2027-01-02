@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import CopyAddress from "../../components/admin/CopyAddress";
 import AdminTripPagination, {useAdminTripPaging} from "../../components/admin/AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
@@ -262,7 +263,7 @@ export default function AdminTrips() {
                           color: "#666",
                         }}
                       >
-                        {t.creatorPhone || "-"}
+                        {t.creatorPhone || "-"}<PhoneActions phone={t.creatorPhone} />
                       </div>
                     </TableCell>
 
@@ -271,7 +272,7 @@ export default function AdminTrips() {
                         {t.riderName || "-"}
                       </div>
                       <div style={{ fontSize: 12, color: "#666" }}>
-                        {t.riderPhone || "-"}
+                        {t.riderPhone || "-"}<PhoneActions phone={t.riderPhone} />
                       </div>
                     </TableCell>
 

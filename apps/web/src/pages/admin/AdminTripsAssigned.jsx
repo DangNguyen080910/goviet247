@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import CopyAddress from "../../components/admin/CopyAddress";
 import AdminTripPagination, {useAdminTripPaging} from "../../components/admin/AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
@@ -394,7 +395,7 @@ export default function AdminTripsAssigned() {
                           {riderName}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          {riderPhone || "-"}
+                          {riderPhone || "-"}<PhoneActions phone={riderPhone} />
                         </Typography>
                       </TableCell>
 
@@ -404,7 +405,7 @@ export default function AdminTripsAssigned() {
                         </Typography>
                         <Typography variant="body2" color="text.secondary">{driverVehicleSummary(t)}</Typography>
                         <Typography variant="body2" color="text.secondary">
-                          {driverPhone || "-"}
+                          {driverPhone || "-"}<PhoneActions phone={driverPhone} />
                         </Typography>
                       </TableCell>
 

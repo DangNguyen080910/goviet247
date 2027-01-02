@@ -1,3 +1,4 @@
+import PhoneActions from "./PhoneActions";
 import CopyAddress from "./CopyAddress";
 import { useId } from "react";
 import TripCode from "../common/TripCode.jsx";
@@ -729,7 +730,7 @@ export default function TripDetailModal({ open, tripId, onClose, onAdjusted }) {
               />
               <KV k="Tên khách" v={getRiderDisplayName(detail)} />
               <KV
-                k="Số điện thoại"
+                phone k="Số điện thoại"
                 v={
                   detail?.riderPhone || detail?.rider?.phones?.[0]?.e164 || "-"
                 }
@@ -805,7 +806,7 @@ export default function TripDetailModal({ open, tripId, onClose, onAdjusted }) {
               {detail?.driver ? (
                 <>
                   <KV k="Tên tài xế" v={getDriverDisplayName(detail)} />
-                  <KV k="Số điện thoại" v={driverPhone || "-"} />
+                  <KV phone k="Số điện thoại" v={driverPhone || "-"} />
                   <KV k="Trạng thái hồ sơ" v={driverProfile?.status || "-"} />
                   <KV
                     k="Loại xe"
@@ -984,11 +985,11 @@ function FormSelect({ label, value, onChange, options = [] }) {
   );
 }
 
-function KV({ k, v, highlight = false }) {
+function KV({ k, v, highlight = false, phone = false }) {
   return (
     <div style={highlight ? { ...row, ...highlightRow } : row}>
       <div style={{ opacity: 0.82, width: 130, fontWeight: highlight ? 800 : 400 }}>{k}</div>
-      <div style={{ flex: 1, fontWeight: highlight ? 700 : 400 }}>{v || "-"}</div>
+      <div style={{ flex: 1, fontWeight: highlight ? 700 : 400 }}>{v || "-"}{phone && <PhoneActions phone={v} />}</div>
     </div>
   );
 }

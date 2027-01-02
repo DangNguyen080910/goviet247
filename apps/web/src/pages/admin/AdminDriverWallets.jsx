@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import { walletVehicleLabel } from "../../../../api/src/shared/walletVehicle.js";
 import CopyTripIdButton from "../../components/common/CopyTripIdButton.jsx";
 import TripCode from "../../components/common/TripCode.jsx";
@@ -236,7 +237,7 @@ function WalletActionDialog({
                 {getDriverName(driver)}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                SĐT: {getDriverPhone(driver)}
+                SĐT: {getDriverPhone(driver)}<PhoneActions phone={getDriverPhone(driver)} />
               </Typography>
               <Typography variant="body2" color="text.secondary">Xe: {walletVehicleLabel(driver)}</Typography>
               <Typography variant="body2" color="text.secondary">
@@ -336,7 +337,7 @@ function WalletHistoryDialog({ open, driver, loading, items, onClose }) {
                 {getDriverName(driver)}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                SĐT: {getDriverPhone(driver)}
+                SĐT: {getDriverPhone(driver)}<PhoneActions phone={getDriverPhone(driver)} />
               </Typography>
               <Typography variant="body2" color="text.secondary">Xe: {walletVehicleLabel(driver)}</Typography>
               <Typography variant="body2" color="text.secondary">
@@ -1179,7 +1180,7 @@ export default function AdminDriverWallets() {
                             <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                           </TableCell>
                           <TableCell>
-                            {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}
+                            {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}<PhoneActions phone={item.driverProfile?.user?.phones?.[0]?.e164} />
                           </TableCell>
                           <TableCell>
                             {item.bankAccount?.bankName || "-"}
@@ -1318,7 +1319,7 @@ export default function AdminDriverWallets() {
                             <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                           </TableCell>
                           <TableCell>
-                            {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}
+                            {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}<PhoneActions phone={item.driverProfile?.user?.phones?.[0]?.e164} />
                           </TableCell>
                           <TableCell>
                             {item.bankAccount?.bankName || "-"}
@@ -1442,7 +1443,7 @@ export default function AdminDriverWallets() {
                             <Typography variant="caption" color="text.secondary" display="block">Xe: {walletVehicleLabel(item)}</Typography>
                           </TableCell>
                           <TableCell>
-                            {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}
+                            {item.driverProfile?.user?.phones?.[0]?.e164 || "-"}<PhoneActions phone={item.driverProfile?.user?.phones?.[0]?.e164} />
                           </TableCell>
                           <TableCell>
                             {item.bankAccount?.bankName || "-"}
@@ -1766,7 +1767,7 @@ export default function AdminDriverWallets() {
                               </Stack>
                             </TableCell>
 
-                            <TableCell>{getDriverPhone(item)}</TableCell>
+                            <TableCell>{getDriverPhone(item)}<PhoneActions phone={getDriverPhone(item)} /></TableCell>
 
                             <TableCell>
                               <Chip
@@ -2083,7 +2084,7 @@ export default function AdminDriverWallets() {
 
                               <TableCell>
                                 {item.driverProfile?.user?.phones?.[0]?.e164 ||
-                                  "N/A"}
+                                  "N/A"}<PhoneActions phone={item.driverProfile?.user?.phones?.[0]?.e164} />
                               </TableCell>
 
                               <TableCell>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "GoViet247",
     "slug": "rider-mobile",
-    "version": "2.3.3",
+    "version": "2.3.6",
     "icon": "./assets/GoViet247_icon.png",
     "scheme": "ridermobile",
     "userInterfaceStyle": "automatic",

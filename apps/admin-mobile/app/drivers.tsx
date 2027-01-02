@@ -1,3 +1,4 @@
+import PhoneActions, { PhoneRow } from "../components/PhoneActions";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import {groupDriverProvinceSummary} from "../../api/src/shared/driverRegionSummary.js";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
@@ -234,18 +235,6 @@ function SectionTitle({ children }: { children: string }) {
   return <Text style={styles.sectionTitle}>{children}</Text>;
 }
 
-async function copyPhoneToClipboard(phone?: string | null) {
-  const value = String(phone || "").trim();
-
-  if (!value || value === "--") {
-    Alert.alert("Không có số điện thoại", "Không có số điện thoại để copy.");
-    return;
-  }
-
-  await Clipboard.setStringAsync(value);
-  Alert.alert("Đã copy", `Đã copy số điện thoại: ${value}`);
-}
-
 function InfoRow({
   label,
   value,
@@ -255,7 +244,6 @@ function InfoRow({
   value?: string | number | null;
   copyValue?: string | null;
 }) {
-  const canCopy = Boolean(String(copyValue || "").trim());
 
   return (
     <View style={styles.infoItem}>
@@ -264,14 +252,7 @@ function InfoRow({
       <View style={styles.infoValueRow}>
         <Text style={styles.infoValue}>{value || "--"}</Text>
 
-        {canCopy ? (
-          <Pressable
-            style={styles.copyPhoneButton}
-            onPress={() => copyPhoneToClipboard(copyValue)}
-          >
-            <Text style={styles.copyPhoneButtonText}>Copy</Text>
-          </Pressable>
-        ) : null}
+        <PhoneActions phone={copyValue} />
       </View>
     </View>
   );
@@ -312,9 +293,9 @@ function DriverCard({
           <Text style={styles.driverName}>
             {item.displayName?.trim() || "Chưa có tên"}
           </Text>
-          <Text style={styles.driverPhone}>
-            {formatVietnamesePhone(item.phone)}
-          </Text>
+          <PhoneRow phone={formatVietnamesePhone(item.phone)}>
+            <Text style={styles.driverPhone}>{formatVietnamesePhone(item.phone)}</Text>
+          </PhoneRow>
         </View>
 
         <View
@@ -955,9 +936,9 @@ export default function DriversScreen() {
                     <Text style={styles.driverName}>
                       {driverDetail?.displayName || "Chưa có tên"}
                     </Text>
-                    <Text style={styles.driverPhone}>
-                      {formatVietnamesePhone(driverDetail?.phone)}
-                    </Text>
+                    <PhoneRow phone={formatVietnamesePhone(driverDetail?.phone)}>
+                      <Text style={styles.driverPhone}>{formatVietnamesePhone(driverDetail?.phone)}</Text>
+                    </PhoneRow>
                   </View>
 
                   <View
@@ -1564,22 +1545,10 @@ const styles = StyleSheet.create({
     color: "#111827",
   },
   infoValueRow: {
+    flexWrap: "wrap",
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-  },
-  copyPhoneButton: {
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    backgroundColor: "#eff6ff",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  copyPhoneButtonText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#2563eb",
   },
   cardFooter: {
     marginTop: 12,

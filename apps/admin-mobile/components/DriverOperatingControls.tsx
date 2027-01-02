@@ -1,3 +1,4 @@
+import PhoneActions from "./PhoneActions";
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Switch, Alert } from 'react-native';
 import provinces from '../../api/src/data/vietnam-provinces.json';
@@ -63,7 +64,10 @@ export default function DriverOperatingControls({ driver, onSaved }: { driver: a
       <Text style={{ fontWeight: '700', marginVertical: 8 }}>{mode === 'PROVINCE' ? 'Sửa thông tin tài xế' : driver.tripAcceptBlocked ? 'Mở khóa nhận chuyến mới' : 'Khóa nhận chuyến mới'}</Text>
       {mode === 'PROVINCE' && <>
         {fields.map(([key, label]) => <View key={key} style={{ marginBottom: 10 }}>
-          <Text style={{ fontWeight: '600', marginBottom: 4 }}>{label}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Text style={{ fontWeight: '600', marginBottom: 4 }}>{label}</Text>
+            {key === "phone" && <PhoneActions phone={form.phone} />}
+          </View>
           <TextInput accessibilityLabel={label} editable={!busy} value={form[key]} onChangeText={value => setForm(current => ({ ...current, [key]: value }))}
             keyboardType={key === 'citizenId' || key === 'vehicleYear' ? 'number-pad' : key === 'phone' ? 'phone-pad' : 'default'}
             multiline={key === 'residentialAddress'}

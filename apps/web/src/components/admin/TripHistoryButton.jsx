@@ -1,3 +1,4 @@
+import PhoneActions from "./PhoneActions";
 import TripCode from "../common/TripCode.jsx";
 import {useEffect,useState} from 'react';
 import {Alert,Box,Button,Chip,CircularProgress,Dialog,DialogActions,DialogContent,DialogTitle,Paper,Stack,Typography} from '@mui/material';
@@ -54,7 +55,7 @@ export default function TripHistoryButton({tripId}) {
           {data.items?.map(item=><Paper variant="outlined" key={item.id} sx={{p:2,borderLeft:4,borderLeftColor:historyEventColor(item)}}><Stack spacing={1}>
             <Typography fontWeight={800}>{tripEventTitles[item.kind] || item.kind}</Typography>
             <Typography color="primary" fontWeight={700}>{historyTime(item.createdAt)}</Typography>
-            {item.driverId && <Typography fontWeight={700}>{item.driverName || 'Chưa lưu tên tài xế'}{item.driverPhone ? ` · ${item.driverPhone}` : ''}</Typography>}
+            {item.driverId && <Typography fontWeight={700}>{item.driverName || 'Chưa lưu tên tài xế'}{item.driverPhone ? ` · ${item.driverPhone}` : ''}<PhoneActions phone={item.driverPhone} /></Typography>}
             {item.driverId && <Typography variant="caption" sx={{overflowWrap:'anywhere'}}>Mã tài xế: {item.driverId}</Typography>}
             <Typography variant="body2">Thực hiện: {historyActor(item)}</Typography>
             {item.fromStatus && item.toStatus && item.fromStatus !== item.toStatus && <Typography>{historyStatus(item.fromStatus)} → {historyStatus(item.toStatus)}</Typography>}

@@ -1,3 +1,4 @@
+import { PhoneRow } from "../components/PhoneActions";
 import { AddressRow } from "../components/CopyAddress";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleButton from "../components/TripVehicleButton";
@@ -822,10 +823,9 @@ export default function FeedbackScreen() {
                       "--"
                     }
                   />
-                  <InfoRow
-                    label="Số điện thoại"
-                    value={selectedFeedback.senderPhone || "--"}
-                  />
+                  <PhoneRow phone={selectedFeedback.senderPhone}>
+                    <InfoRow label="Số điện thoại" value={selectedFeedback.senderPhone || "--"} />
+                  </PhoneRow>
                   <InfoRow
                     label="Vai trò"
                     value={getActorRoleLabel(selectedFeedback.actorRole)}
@@ -873,10 +873,9 @@ export default function FeedbackScreen() {
                       label="Khách hàng"
                       value={selectedFeedback.trip.riderName || "--"}
                     />
-                    <InfoRow
-                      label="SĐT khách"
-                      value={selectedFeedback.trip.riderPhone || "--"}
-                    />
+                    <PhoneRow phone={selectedFeedback.trip.riderPhone}>
+                      <InfoRow label="SĐT khách" value={selectedFeedback.trip.riderPhone || "--"} />
+                    </PhoneRow>
                     <InfoRow
                       label="Loại xe"
                       value={selectedFeedback.trip.carType || "--"}

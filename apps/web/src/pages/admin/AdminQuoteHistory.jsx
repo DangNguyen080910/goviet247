@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import CopyAddress from "../../components/admin/CopyAddress";
 import { quoteHistoryPickupAddresses, QUOTE_HISTORY_SOURCES as sources } from "../../../../api/src/shared/quoteHistoryRoute.js";
 import TripCode from "../../components/common/TripCode.jsx";
@@ -118,7 +119,7 @@ export default function AdminQuoteHistory() {
             {data?.items?.map(row => <TableRow key={row.id} hover>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.createdAt)}</TableCell>
               <TableCell>{row.customerName || "Khách chưa xác định"}<br /><Chip size="small" label={row.identityVerified ? "Đã đăng nhập" : "Khách vãng lai"} /></TableCell>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>{row.customerPhone || "—"}</TableCell>
+              <TableCell sx={{ whiteSpace: "nowrap" }}>{row.customerPhone || "—"}<PhoneActions phone={row.customerPhone} /></TableCell>
               <TableCell>{sources[row.source] || sources.UNKNOWN}</TableCell>
               <TableCell sx={{ minWidth: 240 }}>{row.pickupAddress ? quoteHistoryPickupAddresses(row).map((address, index) =>
                 <div key={index}>{row.additionalPickups?.length > 0 ? `${index + 1}. ` : ""}{address}<CopyAddress address={address} /></div>)
@@ -140,7 +141,7 @@ export default function AdminQuoteHistory() {
       <DialogTitle>Chi tiết lần tính giá</DialogTitle>
       <DialogContent dividers>{detail && <Stack spacing={1}>
         <Typography>Tính giá lúc: {formatTime(detail.createdAt)}</Typography>
-        <Typography>Khách: {detail.customerName || "Chưa xác định"} · {detail.customerPhone || "Chưa có SĐT"}</Typography>
+        <Typography>Khách: {detail.customerName || "Chưa xác định"} · {detail.customerPhone || "Chưa có SĐT"}<PhoneActions phone={detail.customerPhone} /></Typography>
         <Typography>Tài khoản: {detail.userId || "Khách vãng lai"}</Typography>
         <Typography>Nguồn: {sources[detail.source] || sources.UNKNOWN}</Typography>
         {detail.pickupAddress ? quoteHistoryPickupAddresses(detail).map((address, index) =>

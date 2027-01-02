@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import { CATEGORY_OPTIONS, CASH_FORM_CATEGORY_OPTIONS_BY_TYPE } from "./companyCashCategories";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
 import { sortTripRows, tripSortDate, tripSortNumber } from "../../../../api/src/shared/tripTableSort.js";
@@ -2682,7 +2683,7 @@ export default function AdminLedger() {
                                   "vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}
                               </TableCell>
                               <TableCell>{item.driverName}</TableCell>
-                              <TableCell>{item.phone}</TableCell>
+                              <TableCell>{item.phone}<PhoneActions phone={item.phone} /></TableCell>
                               <TableCell>{item.typeLabel}</TableCell>
                               <TableCell>
                                 {formatNumber(item.displayAmount)}
@@ -2776,7 +2777,7 @@ export default function AdminLedger() {
                                 : ""}
                             </TableCell>
                             <TableCell>{row.driverName}</TableCell>
-                            <TableCell>{row.driverPhone}</TableCell>
+                            <TableCell>{row.driverPhone}<PhoneActions phone={row.driverPhone} /></TableCell>
                             <TableCell>{row.carTypeLabel}</TableCell>
                             <TableCell>{row.directionLabel}</TableCell>
                             <TableCell align="right">
@@ -2909,7 +2910,7 @@ export default function AdminLedger() {
                               </TableCell>
                               <TableCell>
                                 {row.driverProfile?.user?.phones?.[0]?.e164 ||
-                                  "-"}
+                                  "-"}<PhoneActions phone={row.driverProfile?.user?.phones?.[0]?.e164} />
                               </TableCell>
                               <TableCell>
                                 {row.bankAccount?.bankName || "-"}

@@ -1,3 +1,4 @@
+import PhoneActions from "./PhoneActions";
 import ClearableSearchField from "../common/ClearableSearchField.jsx";
 import { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Checkbox, FormControlLabel, Alert, Stack, Typography, Box } from '@mui/material';
@@ -120,7 +121,7 @@ export default function TripAudienceDialog({tripId,onClose,onDone,resend=false})
         <ClearableSearchField onClear={() => setQ("")} disabled={locked} label="Tìm tên, SĐT, biển số" value={q} onChange={e=>setQ(e.target.value)}/>
         {!loading&&!visible.length&&!!filtered.length&&<Typography>Không tìm thấy tài xế.</Typography>}
         <Box sx={{maxHeight:320,overflowY:'auto'}}>
-          {visible.map(d=><FormControlLabel key={d.userId} sx={{display:'flex'}} control={<Checkbox disabled={locked} checked={selected.includes(d.userId)} onChange={(_,checked)=>setSelected(s=>checked?[...new Set([...s,d.userId])]:s.filter(id=>id!==d.userId))}/>} label={`${d.name} • ${provinceLabel(d)} • ${CARS[d.carType]||d.vehicleType||'Chưa rõ số chỗ'} • ${FUELS[d.vehicleFuelType]||'Chưa cập nhật nhiên liệu'} • ${d.phone} • ${d.plateNumber||''}${d.hiddenForTrip?' • Đang ẩn chuyến':''}${d.suggestion?' — Gợi ý: cách '+d.suggestion.distanceKm+' km':''}`}/>)}
+          {visible.map(d=><Box key={d.userId} sx={{display:"flex", alignItems:"center"}}><FormControlLabel sx={{flex:1}} control={<Checkbox disabled={locked} checked={selected.includes(d.userId)} onChange={(_,checked)=>setSelected(s=>checked?[...new Set([...s,d.userId])]:s.filter(id=>id!==d.userId))}/>} label={`${d.name} • ${provinceLabel(d)} • ${CARS[d.carType]||d.vehicleType||'Chưa rõ số chỗ'} • ${FUELS[d.vehicleFuelType]||'Chưa cập nhật nhiên liệu'} • ${d.phone} • ${d.plateNumber||''}${d.hiddenForTrip?' • Đang ẩn chuyến':''}${d.suggestion?' — Gợi ý: cách '+d.suggestion.distanceKm+' km':''}`}/><PhoneActions phone={d.phone} /></Box>)}
         </Box>
       </>}
       <Typography variant="caption">Danh sách chỉ định được chốt khi gửi; tài xế đăng ký sau không tự được thêm.</Typography>

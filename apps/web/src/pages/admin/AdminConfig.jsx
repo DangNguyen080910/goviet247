@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import TripAutoApprovalConfig from '../../components/admin/TripAutoApprovalConfig';
 import DriverRulesConfig from '../../components/admin/DriverRulesConfig';
 import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
@@ -138,7 +139,7 @@ function AlertConfigCard({
         >
           <TextField
             label="Số điện thoại nhận SMS"
-            value={phoneInput}
+            value={phoneInput} InputProps={{ endAdornment: <PhoneActions phone={phoneInput} /> }}
             onChange={onChangePhoneInput}
             fullWidth
             placeholder="Ví dụ: 0901234567"
@@ -157,13 +158,15 @@ function AlertConfigCard({
           {phones.length > 0 ? (
             <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
               {phones.map((phone) => (
-                <Chip
-                  key={phone}
-                  label={phone}
-                  onDelete={() => onRemovePhone(phone)}
-                  color="primary"
-                  variant="outlined"
-                />
+                <Box key={phone} sx={{ display: "flex", alignItems: "center" }}>
+                  <Chip
+                    label={phone}
+                    onDelete={() => onRemovePhone(phone)}
+                    color="primary"
+                    variant="outlined"
+                  />
+                  <PhoneActions phone={phone} />
+                </Box>
               ))}
             </Stack>
           ) : (
@@ -2793,7 +2796,7 @@ export default function AdminConfig() {
                           <Stack spacing={2}>
                             <TextField
                               label="Số điện thoại driver"
-                              value={form.supportPhoneDriver}
+                              value={form.supportPhoneDriver} InputProps={{ endAdornment: <PhoneActions phone={form.supportPhoneDriver} /> }}
                               onChange={setField("supportPhoneDriver")}
                               fullWidth
                             />
@@ -2816,7 +2819,7 @@ export default function AdminConfig() {
                           <Stack spacing={2}>
                             <TextField
                               label="Số điện thoại rider"
-                              value={form.supportPhoneRider}
+                              value={form.supportPhoneRider} InputProps={{ endAdornment: <PhoneActions phone={form.supportPhoneRider} /> }}
                               onChange={setField("supportPhoneRider")}
                               fullWidth
                             />

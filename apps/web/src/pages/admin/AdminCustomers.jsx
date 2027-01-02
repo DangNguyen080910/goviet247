@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import ClearableSearchField from "../../components/common/ClearableSearchField.jsx";
 // Path: goviet247/apps/web/src/pages/admin/AdminCustomers.jsx
 import { useEffect, useMemo, useState } from "react";
@@ -552,7 +553,7 @@ export default function AdminCustomers() {
                   {(() => {
                     const p = c.phones?.[0];
                     if (!p?.e164) return "-";
-                    return p.isVerified ? p.e164 : `${p.e164} (chưa xác thực)`;
+                    return <>{p.e164}{!p.isVerified && " (chưa xác thực)"}<PhoneActions phone={p.e164} /></>;
                   })()}
                 </TableCell>
 
@@ -691,7 +692,7 @@ export default function AdminCustomers() {
 
                     return (
                       <Typography mt={2}>
-                        SĐT: {e164}
+                        SĐT: {e164}<PhoneActions phone={e164} />
                         {hasPhone && (
                           <Chip
                             size="small"

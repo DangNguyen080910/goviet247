@@ -1,3 +1,4 @@
+import PhoneActions, { PhoneRow } from "../components/PhoneActions";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 // Path: goviet247/apps/admin-mobile/app/customers.tsx
@@ -18,7 +19,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as Clipboard from "expo-clipboard";
 import {
   CustomerListItem,
   fetchCustomerDetail,
@@ -153,18 +153,6 @@ function SectionTitle({ children }: { children: string }) {
   return <Text style={styles.sectionTitle}>{children}</Text>;
 }
 
-async function copyPhoneToClipboard(phone?: string | null) {
-  const value = String(phone || "").trim();
-
-  if (!value || value === "--") {
-    Alert.alert("Không có số điện thoại", "Không có số điện thoại để copy.");
-    return;
-  }
-
-  await Clipboard.setStringAsync(value);
-  Alert.alert("Đã copy", `Đã copy số điện thoại: ${value}`);
-}
-
 function InfoRow({
   label,
   value,
@@ -174,7 +162,6 @@ function InfoRow({
   value?: string | number | null;
   copyValue?: string | null;
 }) {
-  const canCopy = Boolean(String(copyValue || "").trim());
 
   return (
     <View style={styles.infoItem}>
@@ -183,14 +170,7 @@ function InfoRow({
       <View style={styles.infoValueRow}>
         <Text style={styles.infoValue}>{value || "--"}</Text>
 
-        {canCopy ? (
-          <Pressable
-            style={styles.copyPhoneButton}
-            onPress={() => copyPhoneToClipboard(copyValue)}
-          >
-            <Text style={styles.copyPhoneButtonText}>Copy</Text>
-          </Pressable>
-        ) : null}
+        <PhoneActions phone={copyValue} />
       </View>
     </View>
   );
@@ -212,9 +192,9 @@ function CustomerCard({
           <Text style={styles.customerName}>
             {getCustomerDisplayName(item)}
           </Text>
-          <Text style={styles.customerPhone}>
-            {formatVietnamesePhone(item.phone)}
-          </Text>
+          <PhoneRow phone={formatVietnamesePhone(item.phone)}>
+            <Text style={styles.customerPhone}>{formatVietnamesePhone(item.phone)}</Text>
+          </PhoneRow>
         </View>
 
         <View
@@ -780,9 +760,9 @@ export default function CustomersScreen() {
                         <Text style={styles.detailName}>
                           {getCustomerDisplayName(detail)}
                         </Text>
-                        <Text style={styles.detailPhone}>
-                          {formatVietnamesePhone(detail?.phone)}
-                        </Text>
+                        <PhoneRow phone={formatVietnamesePhone(detail?.phone)}>
+                          <Text style={styles.detailPhone}>{formatVietnamesePhone(detail?.phone)}</Text>
+                        </PhoneRow>
                       </View>
 
                       <View
@@ -1170,22 +1150,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   infoValueRow: {
+    flexWrap: "wrap",
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-  },
-  copyPhoneButton: {
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    backgroundColor: "#eff6ff",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  copyPhoneButtonText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#2563eb",
   },
   cardFooter: {
     paddingTop: 4,

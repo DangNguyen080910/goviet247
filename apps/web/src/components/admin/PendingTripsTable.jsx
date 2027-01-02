@@ -1,3 +1,4 @@
+import PhoneActions from "./PhoneActions";
 import CopyAddress from "./CopyAddress";
 import AdminTripPagination, {useAdminTripPaging} from "./AdminTripPagination.jsx";
 import TripSortHeader, { useTripSort } from "../../components/common/TripSortHeader.jsx";
@@ -353,7 +354,7 @@ export default function PendingTripsTable({
                       <td style={td}>
                         <div style={{ fontWeight: 700 }}>{creatorName}</div>
                         <div style={{ fontSize: 12, color: "#666" }}>
-                          {creatorPhone}
+                          {creatorPhone}<PhoneActions phone={creatorPhone} />
                         </div>
                       </td>
 
@@ -362,7 +363,7 @@ export default function PendingTripsTable({
                           {getPendingTripBookerName(t)}
                         </div>
                         <div style={{ fontSize: 12, color: "#666" }}>
-                          {getPendingTripBookerPhone(t)}
+                          {getPendingTripBookerPhone(t)}<PhoneActions phone={getPendingTripBookerPhone(t)} />
                         </div>
                       </td>
                     </>

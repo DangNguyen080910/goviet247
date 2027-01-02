@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import CopyAddress from "../../components/admin/CopyAddress";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
@@ -229,7 +230,7 @@ function DriverKycList({ items, onOpenPage, emptyText }) {
                     variant="body2"
                     sx={{ color: "text.secondary", mb: 0.25 }}
                   >
-                    SĐT: {getPhoneText(item.user?.phones)}
+                    SĐT: {getPhoneText(item.user?.phones)}<PhoneActions phone={getPhoneText(item.user?.phones)} />
                   </Typography>
                   <Typography
                     variant="body2"
@@ -645,11 +646,11 @@ export default function AdminHome() {
                 </Typography>
                 <Typography>
                   <strong>Support phone tài xế:</strong>{" "}
-                  {adminOnly.system?.supportPhoneDriver || "--"}
+                  {adminOnly.system?.supportPhoneDriver || "--"}<PhoneActions phone={adminOnly.system?.supportPhoneDriver} />
                 </Typography>
                 <Typography>
                   <strong>Support phone khách:</strong>{" "}
-                  {adminOnly.system?.supportPhoneRider || "--"}
+                  {adminOnly.system?.supportPhoneRider || "--"}<PhoneActions phone={adminOnly.system?.supportPhoneRider} />
                 </Typography>
                 <Typography>
                   <strong>Timezone:</strong>{" "}

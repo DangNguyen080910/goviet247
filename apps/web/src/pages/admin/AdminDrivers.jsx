@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import {groupDriverProvinceSummary} from "../../../../api/src/shared/driverRegionSummary.js";
 import ClearableSearchField from "../../components/common/ClearableSearchField.jsx";
 import provinces from "../../../../api/src/data/vietnam-provinces.json";
@@ -754,7 +755,7 @@ export default function AdminDrivers() {
                   {(() => {
                     const p = d.user?.phones?.[0];
                     if (!p?.e164) return "-";
-                    return p.isVerified ? p.e164 : `${p.e164} (chưa xác thực)`;
+                    return <>{p.e164}{!p.isVerified && " (chưa xác thực)"}<PhoneActions phone={p.e164} /></>;
                   })()}
                 </TableCell>
                 <TableCell align="right" sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", fontWeight: 600, color: Number(d.balance) < 0 ? "error.main" : Number(d.balance) > 0 ? "success.main" : "text.secondary" }}>
@@ -920,7 +921,7 @@ export default function AdminDrivers() {
 
                     return (
                       <Typography mt={2}>
-                        SĐT: {e164}
+                        SĐT: {e164}<PhoneActions phone={e164} />
                         {hasPhone && (
                           <Chip
                             size="small"

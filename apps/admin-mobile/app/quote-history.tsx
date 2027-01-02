@@ -1,3 +1,4 @@
+import { PhoneRow } from "../components/PhoneActions";
 import { AddressRow } from "../components/CopyAddress";
 import {quoteHistoryPickupAddresses, QUOTE_HISTORY_SOURCES as sources} from "../../api/src/shared/quoteHistoryRoute.js";
 import TripVehicleButton from "../components/TripVehicleButton";
@@ -71,7 +72,7 @@ export default function QuoteHistoryScreen(){
         {!data.items?.length&&<Text>Chưa có lịch sử phù hợp.</Text>}
         {data.items?.map((item:any)=><View key={item.id} style={styles.card}>
           <Text style={styles.time}>{historyTime(item.createdAt)} · {sources[item.source as keyof typeof sources] || 'Chưa xác định'}</Text>
-          <Text selectable style={styles.bold}>{item.customerName || 'Khách chưa xác định'}{item.customerPhone?` · ${item.customerPhone}`:''}</Text>
+          <PhoneRow phone={item.customerPhone}><Text selectable style={styles.bold}>{item.customerName || 'Khách chưa xác định'}{item.customerPhone?` · ${item.customerPhone}`:''}</Text></PhoneRow>
           <Text>{item.identityVerified?'Đã đăng nhập':'Khách vãng lai'}</Text>
           {item.pickupAddress ? quoteHistoryPickupAddresses(item).map((address,index)=>
             <AddressRow key={index} address={address}><Text>Điểm đón{item.additionalPickups?.length > 0 ? ` ${index+1}` : ''}: {address}</Text></AddressRow>)

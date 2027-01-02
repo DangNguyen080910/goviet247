@@ -1,3 +1,4 @@
+import PhoneActions from "../components/PhoneActions";
 import { AddressRow, CopyAddress } from "../components/CopyAddress";
 import {connectAdminSocket} from "../services/adminSocket";
 import UnassignedTripEditor from "../components/UnassignedTripEditor";
@@ -35,7 +36,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as Clipboard from "expo-clipboard";
 import TripCode from "../components/TripCode";
 import {
   cancelUnassignedTrip,
@@ -181,18 +181,6 @@ function getUnassignedTripOriginLabel(cancelReason?: string | null) {
   return "Mới";
 }
 
-async function copyPhoneToClipboard(phone?: string | null) {
-  const value = String(phone || "").trim();
-
-  if (!value || value === "-") {
-    Alert.alert("Không có số điện thoại", "Không có số điện thoại để copy.");
-    return;
-  }
-
-  await Clipboard.setStringAsync(value);
-  Alert.alert("Đã copy", `Đã copy số điện thoại: ${value}`);
-}
-
 function DetailRow({
   label,
   value,
@@ -208,7 +196,6 @@ function DetailRow({
   copyAddress?: boolean;
   highlight?: boolean;
 }) {
-  const canCopy = Boolean(String(copyValue || "").trim());
 
   return (
     <View style={[styles.detailRow, highlight && styles.highlightDetailRow]}>
@@ -220,14 +207,7 @@ function DetailRow({
         </Text>
 
         {copyAddress && <CopyAddress address={value} />}
-        {canCopy ? (
-          <Pressable
-            style={styles.copyPhoneButton}
-            onPress={() => copyPhoneToClipboard(copyValue)}
-          >
-            <Text style={styles.copyPhoneButtonText}>Copy</Text>
-          </Pressable>
-        ) : null}
+        <PhoneActions phone={copyValue} />
       </View>
     </View>
   );
@@ -430,14 +410,7 @@ export default function UnassignedTripsScreen() {
                 </Text>
               </View>
 
-              {item.creatorPhone ? (
-                <Pressable
-                  style={styles.copyMiniButton}
-                  onPress={() => copyPhoneToClipboard(item.creatorPhone)}
-                >
-                  <Text style={styles.copyMiniButtonText}>Copy</Text>
-                </Pressable>
-              ) : null}
+              <PhoneActions phone={item.creatorPhone} />
             </View>
           </View>
 
@@ -462,14 +435,7 @@ export default function UnassignedTripsScreen() {
                 </Text>
               </View>
 
-              {item.riderPhone ? (
-                <Pressable
-                  style={styles.copyMiniButton}
-                  onPress={() => copyPhoneToClipboard(item.riderPhone)}
-                >
-                  <Text style={styles.copyMiniButtonText}>Copy</Text>
-                </Pressable>
-              ) : null}
+              <PhoneActions phone={item.riderPhone} />
             </View>
           </View>
 
@@ -1121,20 +1087,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  copyMiniButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-    backgroundColor: "#eff6ff",
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-  },
 
-  copyMiniButtonText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#2563eb",
-  },
   sectionBlock: {
     gap: 4,
   },
@@ -1349,19 +1302,6 @@ const styles = StyleSheet.create({
   },
   detailValueText: {
     flex: 1,
-  },
-  copyPhoneButton: {
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    backgroundColor: "#eff6ff",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  copyPhoneButtonText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#2563eb",
   },
   detailPrice: {
     fontWeight: "800",

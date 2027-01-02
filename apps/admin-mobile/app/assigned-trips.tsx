@@ -1,3 +1,4 @@
+import PhoneActions from "../components/PhoneActions";
 import { AddressRow } from "../components/CopyAddress";
 import TripSortPicker from "../../mobile-chat/TripSortPicker";
 import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
@@ -36,7 +37,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as Clipboard from "expo-clipboard";
 import TripCode from "../components/TripCode";
 import { formatScheduleInput, scheduleInputToIso } from "../utils/tripTime";
 import {
@@ -256,18 +256,6 @@ function removeTripFromList(
   tripId: string,
 ): AssignedTripItem[] {
   return list.filter((item) => item.id !== tripId);
-}
-
-async function copyPhoneToClipboard(phone?: string | null) {
-  const value = String(phone || "").trim();
-
-  if (!value || value === "-") {
-    Alert.alert("Không có số điện thoại", "Không có số điện thoại để copy.");
-    return;
-  }
-
-  await Clipboard.setStringAsync(value);
-  Alert.alert("Đã copy", `Đã copy số điện thoại: ${value}`);
 }
 
 export default function AssignedTripsScreen() {
@@ -741,14 +729,7 @@ export default function AssignedTripsScreen() {
                       {item.riderPhone ? ` • ${item.riderPhone}` : ""}
                     </Text>
 
-                    {item.riderPhone ? (
-                      <Pressable
-                        style={styles.copyPhoneButton}
-                        onPress={() => copyPhoneToClipboard(item.riderPhone)}
-                      >
-                        <Text style={styles.copyPhoneButtonText}>Copy</Text>
-                      </Pressable>
-                    ) : null}
+                    <PhoneActions phone={item.riderPhone} />
                   </View>
                 </View>
 
@@ -760,14 +741,7 @@ export default function AssignedTripsScreen() {
                       {item.driverPhone ? ` • ${item.driverPhone}` : ""}
                     </Text>
 
-                    {item.driverPhone ? (
-                      <Pressable
-                        style={styles.copyPhoneButton}
-                        onPress={() => copyPhoneToClipboard(item.driverPhone)}
-                      >
-                        <Text style={styles.copyPhoneButtonText}>Copy</Text>
-                      </Pressable>
-                    ) : null}
+                    <PhoneActions phone={item.driverPhone} />
                   </View>
                   <Text style={styles.vehicleSummary}>{driverVehicleSummary(item)}</Text>
                 </View>
@@ -989,16 +963,7 @@ export default function AssignedTripsScreen() {
                         : ""}
                     </Text>
 
-                    {selectedTripDetail?.riderPhone ? (
-                      <Pressable
-                        style={styles.copyPhoneButton}
-                        onPress={() =>
-                          copyPhoneToClipboard(selectedTripDetail.riderPhone)
-                        }
-                      >
-                        <Text style={styles.copyPhoneButtonText}>Copy</Text>
-                      </Pressable>
-                    ) : null}
+                    <PhoneActions phone={selectedTripDetail?.riderPhone} />
                   </View>
                 </View>
 
@@ -1012,16 +977,7 @@ export default function AssignedTripsScreen() {
                         : ""}
                     </Text>
 
-                    {selectedTripDetail?.driverPhone ? (
-                      <Pressable
-                        style={styles.copyPhoneButton}
-                        onPress={() =>
-                          copyPhoneToClipboard(selectedTripDetail.driverPhone)
-                        }
-                      >
-                        <Text style={styles.copyPhoneButtonText}>Copy</Text>
-                      </Pressable>
-                    ) : null}
+                    <PhoneActions phone={selectedTripDetail?.driverPhone} />
                   </View>
                   <Text style={styles.vehicleSummary}>{driverVehicleSummary(selectedTripDetail)}</Text>
                 </View>
@@ -1775,19 +1731,6 @@ const styles = StyleSheet.create({
   },
   phoneValueText: {
     flex: 1,
-  },
-  copyPhoneButton: {
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    backgroundColor: "#eff6ff",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  copyPhoneButtonText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#2563eb",
   },
 
   confirmModalCard: {

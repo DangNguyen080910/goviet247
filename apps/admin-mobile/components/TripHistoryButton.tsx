@@ -1,3 +1,4 @@
+import { PhoneRow } from "./PhoneActions";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleButton from "./TripVehicleButton";
 import TripCode from "./TripCode";
@@ -61,7 +62,7 @@ export default function TripHistoryButton({tripId}: {tripId?: string | null}) {
               <Text style={styles.event}>{tripEventTitles[item.kind as keyof typeof tripEventTitles] || item.kind}</Text>
               <Text style={styles.time}>{historyTime(item.createdAt)}</Text>
               {item.driverId && <Text selectable style={styles.name}>{item.driverName || 'Chưa lưu tên tài xế'}</Text>}
-              {item.driverPhone && <Text selectable>{item.driverPhone}</Text>}
+              {item.driverPhone && <PhoneRow phone={item.driverPhone}><Text selectable>{item.driverPhone}</Text></PhoneRow>}
               {item.driverId && <Text selectable style={styles.code}>Mã tài xế: {item.driverId}</Text>}
               <Text>Thực hiện: {historyActor(item)}</Text>
               {item.fromStatus && item.toStatus && item.fromStatus !== item.toStatus && <Text>{historyStatus(item.fromStatus)} → {historyStatus(item.toStatus)}</Text>}

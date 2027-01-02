@@ -1,3 +1,4 @@
+import PhoneActions from "./PhoneActions";
 import { useState } from 'react';
 import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import provinces from '../../../../api/src/data/vietnam-provinces.json';
@@ -55,7 +56,7 @@ export default function DriverProfileEditDialog({ driver, onClose, onSaved }) {
         <TextField label="Số CCCD" value={form.citizenId} onChange={update('citizenId')} disabled={busy} inputProps={{ maxLength: 12, inputMode: 'numeric', pattern: '[0-9]{12}' }} helperText="Nhập đúng 12 chữ số theo giấy tờ; giữ nguyên số 0 ở đầu." />
         <TextField label="Địa chỉ cư trú" value={form.residentialAddress} onChange={update('residentialAddress')} disabled={busy} multiline minRows={2} inputProps={{ maxLength: 500 }} helperText="Số nhà, đường / ấp, thôn, phường / xã, tỉnh / thành phố. Dùng để đối chiếu hồ sơ và lập hoá đơn." />
         <TextField label="Tên hiển thị tài khoản" value={form.displayName} onChange={update('displayName')} disabled={busy} inputProps={{ maxLength: 100 }} helperText="Tài khoản có thể được dùng cho cả app tài xế và khách hàng." />
-        <TextField label="Số điện thoại" value={form.phone} onChange={update('phone')} disabled={busy} type="tel" inputProps={{ maxLength: 20 }} helperText="Nhập 0… hoặc +84…; SĐT phải chưa thuộc tài khoản khác." />
+        <TextField label="Số điện thoại" value={form.phone} InputProps={{endAdornment:<PhoneActions phone={form.phone} />}} onChange={update('phone')} disabled={busy} type="tel" inputProps={{ maxLength: 20 }} helperText="Nhập 0… hoặc +84…; SĐT phải chưa thuộc tài khoản khác." />
         {phoneChanged && <Alert severity="warning">Số mới cần xác thực OTP. Đây là thay đổi SĐT của tài khoản hiện tại, không phải tạo hoặc gộp tài khoản.</Alert>}
         <TextField select label="Tỉnh/thành nhận chuyến" value={form.operatingProvinceCode} onChange={update('operatingProvinceCode')} disabled={busy} helperText="Chọn tỉnh/thành nơi tài xế đang sẵn sàng nhận chuyến; cập nhật khi tài xế sang miền khác.">
           {provinces.map(province => <MenuItem key={province.code} value={province.code}>{province.name}</MenuItem>)}

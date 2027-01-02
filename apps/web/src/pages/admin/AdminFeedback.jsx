@@ -1,3 +1,4 @@
+import PhoneActions from "../../components/admin/PhoneActions";
 import CopyAddress from "../../components/admin/CopyAddress";
 import TripCode from "../../components/common/TripCode.jsx";
 import TripHistoryButton from "../../components/admin/TripHistoryButton";
@@ -858,12 +859,13 @@ export default function AdminFeedback() {
                               variant="outlined"
                             />
 
-                            {item.senderPhone ? (
+                            {item.senderPhone ? (<>
                               <Chip
                                 size="small"
                                 label={item.senderPhone}
                                 variant="outlined"
                               />
+                              <PhoneActions phone={item.senderPhone} /></>
                             ) : null}
                           </Stack>
                         </Stack>
@@ -1005,7 +1007,7 @@ export default function AdminFeedback() {
                     fullWidth
                     label="Số điện thoại"
                     value={selectedFeedback.senderPhone || ""}
-                    InputProps={{ readOnly: true }}
+                    InputProps={{ readOnly: true, endAdornment: <PhoneActions phone={selectedFeedback.senderPhone} /> }}
                   />
                 </Grid>
 
