@@ -5,7 +5,8 @@ import { ChatInboxBadge, isChatVisible, chatPushShouldPlaySound } from "../servi
 import { Alert, AppState } from "react-native";
 import TripMilestoneCelebration from "../components/TripMilestoneCelebration";
 // Path: goviet247/apps/admin-mobile/app/_layout.tsx
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { InboxCount } from "../components/AdminTripToolbar";
 import { router, Stack, usePathname, useRootNavigationState } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
@@ -46,6 +47,8 @@ export default function RootLayout() {
 function RootLayoutContent() {
   const navigation=useRootNavigationState();
   const pathname=usePathname();
+  const [unread, setUnread] = useState(0);
+  const tripList = ["/pending-trips", "/assigned-trips", "/unassigned-trips"].includes(pathname);
   usePushNavigation(Boolean(navigation?.key && pathname!=="/" && pathname!=="/index" && pathname!=="/login"),async response=>{
     const token=await getAdminToken();if(!token)return false;
     try{
@@ -179,33 +182,35 @@ function RootLayoutContent() {
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: {
-            backgroundColor: "#f7f8fa",
-          },
-        }}
-      >
-        <Stack.Screen name="index" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="home" />
-        <Stack.Screen name="config" />
-        <Stack.Screen name="pending-trips" />
-        <Stack.Screen name="unassigned-trips" />
-        <Stack.Screen name="assigned-trips" />
-        <Stack.Screen name="drivers" />
-        <Stack.Screen name="customers" />
-        <Stack.Screen name="wallets" />
-        <Stack.Screen name="ledger" />
-        <Stack.Screen name="commission" />
-        <Stack.Screen name="quote-history" />
-        <Stack.Screen name="feedback" />
-        <Stack.Screen name="alerts" />
-      </Stack>
+      <InboxCount.Provider value={unread}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: {
+              backgroundColor: "#f7f8fa",
+            },
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="home" />
+          <Stack.Screen name="config" />
+          <Stack.Screen name="pending-trips" />
+          <Stack.Screen name="unassigned-trips" />
+          <Stack.Screen name="assigned-trips" />
+          <Stack.Screen name="drivers" />
+          <Stack.Screen name="customers" />
+          <Stack.Screen name="wallets" />
+          <Stack.Screen name="ledger" />
+          <Stack.Screen name="commission" />
+          <Stack.Screen name="quote-history" />
+          <Stack.Screen name="feedback" />
+          <Stack.Screen name="alerts" />
+        </Stack>
+      </InboxCount.Provider>
 
       <StatusBar style="dark" />
-      <ChatInboxBadge />
+      <ChatInboxBadge hidden={tripList} onUnreadChange={setUnread} />
       <AppUpdatePrompt />
       <TripMilestoneCelebration />
     </SafeAreaProvider>

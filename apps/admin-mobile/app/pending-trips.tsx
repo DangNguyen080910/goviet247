@@ -1,8 +1,8 @@
 import PhoneActions from "../components/PhoneActions";
 import { AddressRow, CopyAddress } from "../components/CopyAddress";
 import {connectAdminSocket} from "../services/adminSocket";
-import TripSortPicker from "../../mobile-chat/TripSortPicker";
-import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
+import { TripHeader, TripToolbar } from "../components/AdminTripToolbar";
+import AdminTripLoadMore from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import TripVehicleInfo from "../components/TripVehicleInfo";
@@ -10,7 +10,6 @@ import TripVehicleButton from "../components/TripVehicleButton";
 import TripHistoryButton from "../components/TripHistoryButton";
 import { tripDestinationPoints } from '../../api/src/shared/tripRoute.js';
 import MoneyInput from "../../mobile-chat/MoneyInput";
-import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 import {flushDriverNoteDraft} from "../../mobile-chat/driverNoteDrafts.js";
 import { useTripChatNavigation } from '../services/useTripChatNavigation';
 import { TripChatButton } from "../services/tripChat";
@@ -229,6 +228,11 @@ export default function PendingTripsScreen() {
 
   const filteredItems=items;
   const pager=useAdminTripPaging(tab,searchText,query=>tab==="PENDING"?fetchPendingVerifyTripsPage(query):fetchPendingVerifyCancelledTripsPage(query),{setItems,setLoading,setRefreshing});
+  const tripListRef = useRef<FlatList<PendingTripItem>>(null);
+  // Only a new query should reset the list. Keep the search input mounted during requests.
+  useEffect(() => {
+    tripListRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [pager.key]);
   const loadData=pager.reload;
   useFocusEffect(useCallback(()=>{
     void loadData(false);
@@ -632,18 +636,7 @@ export default function PendingTripsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <View style={styles.content}>
-        <Pressable
-          style={styles.backButton}
-          onPress={() => router.replace("/home")}
-        >
-          <Text style={styles.backButtonText}>← Quay lại</Text>
-        </Pressable>
-
-        <Text style={styles.title}>Chuyến (Chờ Duyệt)</Text>
-        <Text style={styles.subtitle}>
-          Xem danh sách chuyến chờ duyệt và chuyến đã huỷ chưa duyệt.
-        </Text>
-
+        <TripHeader title="Chuyến chờ duyệt" back={() => router.replace("/home")} />
         <View style={styles.tabRow}>
           <Pressable
             style={[styles.tabButton, tab === "PENDING" && styles.tabActive]}
@@ -655,7 +648,7 @@ export default function PendingTripsScreen() {
                 tab === "PENDING" && styles.tabButtonTextActive,
               ]}
             >
-              Chờ duyệt
+              Chờ duyệt{tab === "PENDING" && pager.meta ? " (" + pager.meta.total + ")" : ""}
             </Text>
           </Pressable>
 
@@ -669,54 +662,42 @@ export default function PendingTripsScreen() {
                 tab === "CANCELLED" && styles.tabButtonTextActive,
               ]}
             >
-              Đã huỷ
+              Đã huỷ{tab === "CANCELLED" && pager.meta ? " (" + pager.meta.total + ")" : ""}
             </Text>
           </Pressable>
         </View>
 
-        <ClearableSearchInput
-          value={searchText}
-          onChangeText={setSearchText}
-          placeholder="Tìm mã chuyến, tên khách, số điện thoại..."
-          placeholderTextColor="#98a2b3"
-          style={styles.searchInput}
+        <FlatList
+          ref={tripListRef}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListHeaderComponent={<TripToolbar search={searchText} onSearch={setSearchText} pager={pager} />}
+          maintainVisibleContentPosition={{minIndexForVisible: 0}}
+          data={filteredItems}
+          onEndReached={()=>{if(!loading && !pager.pageError)void pager.loadMore();}}
+          onEndReachedThreshold={0.35}
+          ListFooterComponent={loading ? null : <AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => loadData(true)}
+            />
+          }
+          ListEmptyComponent={loading ? (
+            <ActivityIndicator style={{padding:24}} color="#2563eb" />
+          ) : pager.pageError ? null :
+            <View style={styles.emptyBox}>
+              <Text style={styles.emptyTitle}>Chưa có dữ liệu</Text>
+              <Text style={styles.emptyText}>
+                Không có chuyến phù hợp với bộ lọc hiện tại.
+              </Text>
+            </View>
+          }
         />
-        <AdminTripDateFilter onApply={pager.setDates}/>
-        <TripSortPicker value={pager.sort} onChange={pager.setSort} extra={[["accepted:desc","Nhận chuyến gần nhất"],["cancelled:desc","Hủy gần nhất"],["verified:desc","Duyệt gần nhất"]]}/>
-
-        {loading ? (
-          <View style={styles.loadingWrap}>
-            <ActivityIndicator size="large" color="#1565c0" />
-            <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
-          </View>
-        ) : (
-          <FlatList
-            key={pager.key}
-            maintainVisibleContentPosition={{minIndexForVisible: 0}}
-            data={filteredItems}
-            onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
-            onEndReachedThreshold={0.35}
-            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.listContent}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => loadData(true)}
-              />
-            }
-            ListEmptyComponent={
-              <View style={styles.emptyBox}>
-                <Text style={styles.emptyTitle}>Chưa có dữ liệu</Text>
-                <Text style={styles.emptyText}>
-                  Không có chuyến phù hợp với bộ lọc hiện tại.
-                </Text>
-              </View>
-            }
-          />
-        )}
       </View>
 
       <Modal
@@ -1223,39 +1204,12 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  backButton: {
-    alignSelf: "flex-start",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#d0d5dd",
-    marginBottom: 18,
-  },
-  backButtonText: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: "#1565c0",
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "900",
-    color: "#1565c0",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: "#667085",
-    lineHeight: 22,
-    marginBottom: 18,
+    paddingTop: 4,
   },
   tabRow: {
     flexDirection: "row",
     gap: 10,
-    marginBottom: 12,
+    marginBottom: 6,
   },
   tabButton: {
     flex: 1,
@@ -1277,17 +1231,6 @@ const styles = StyleSheet.create({
   },
   tabButtonTextActive: {
     color: "#1565c0",
-  },
-  searchInput: {
-    backgroundColor: "#ffffff",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#d0d5dd",
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 15,
-    color: "#101828",
-    marginBottom: 12,
   },
   loadingWrap: {
     flex: 1,

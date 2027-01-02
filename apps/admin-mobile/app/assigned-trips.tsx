@@ -1,7 +1,7 @@
 import PhoneActions from "../components/PhoneActions";
 import { AddressRow } from "../components/CopyAddress";
-import TripSortPicker from "../../mobile-chat/TripSortPicker";
-import AdminTripLoadMore, {AdminTripDateFilter} from "../components/AdminTripLoadMore";
+import { TripHeader, TripToolbar } from "../components/AdminTripToolbar";
+import AdminTripLoadMore from "../components/AdminTripLoadMore";
 import {useAdminTripPaging} from "../services/adminTripPaging";
 import Modal from "../../mobile-chat/SafeAreaModal";
 import { connectAdminSocket } from "../services/adminSocket";
@@ -11,7 +11,6 @@ import TripVehicleInfo from "../components/TripVehicleInfo";
 import TripVehicleButton from "../components/TripVehicleButton";
 import TripHistoryButton from "../components/TripHistoryButton";
 import { tripDestinationPoints } from '../../api/src/shared/tripRoute.js';
-import ClearableSearchInput from "../../mobile-chat/ClearableSearchInput";
 import { getAdminUser } from "../services/storage";
 import {flushDriverNoteDraft} from "../../mobile-chat/driverNoteDrafts.js";
 import { useTripChatNavigation } from '../services/useTripChatNavigation';
@@ -270,7 +269,6 @@ export default function AssignedTripsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [items, setItems] = useState<AssignedTripItem[]>([]);
-  const [errorText, setErrorText] = useState("");
   const detailLoadVersion = useRef(0);
 
   const [detailOpen, setDetailOpen] = useState(false);
@@ -312,7 +310,12 @@ export default function AssignedTripsScreen() {
     setTimeout(() => detailScrollRef.current?.scrollToEnd({ animated: true }), 250);
   }
 
-  const pager=useAdminTripPaging(tab,searchText,query=>fetchAssignedTripsPage(tab,query),{setItems,setLoading,setRefreshing,setError:setErrorText});
+  const pager=useAdminTripPaging(tab,searchText,query=>fetchAssignedTripsPage(tab,query),{setItems,setLoading,setRefreshing});
+  const tripListRef = useRef<FlatList<AssignedTripItem>>(null);
+  // Only a new query should reset the list. Keep the search input mounted during requests.
+  useEffect(() => {
+    tripListRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [pager.key]);
   const loadData=useCallback((_status:AssignedTripsTabStatus,refresh=false)=>pager.reload(refresh),[pager.reload]);
   useEffect(()=>{void loadData(tab);},[tab,loadData]);
 
@@ -632,22 +635,7 @@ export default function AssignedTripsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={styles.container}>
-        <View style={styles.header}>
-          <Pressable
-            style={styles.backButton}
-            onPress={() => router.replace("/home")}
-          >
-            <Text style={styles.backButtonText}>←</Text>
-          </Pressable>
-
-          <View style={styles.headerTextWrap}>
-            <Text style={styles.title}>Chuyến Tài Xế Đã Nhận</Text>
-            <Text style={styles.subtitle}>
-              Quản lý các chuyến theo trạng thái
-            </Text>
-          </View>
-        </View>
-
+        <TripHeader title="Chuyến tài xế đã nhận" back={() => router.replace("/home")} />
         <ScrollView
           horizontal
           style={styles.tabsScroll}
@@ -669,43 +657,30 @@ export default function AssignedTripsScreen() {
                     active && styles.tabButtonTextActive,
                   ]}
                 >
-                  {item.label}
+                  {item.label}{active && pager.meta ? " (" + pager.meta.total + ")" : ""}
                 </Text>
               </Pressable>
             );
           })}
         </ScrollView>
 
-        <View style={styles.searchWrap}>
-          <ClearableSearchInput
-            value={searchText}
-            onChangeText={setSearchText}
-            placeholder="Tìm mã chuyến, khách hàng, tài xế..."
-            placeholderTextColor="#94a3b8"
-            style={styles.searchInput}
-          />
-        <AdminTripDateFilter onApply={pager.setDates}/>
-        <TripSortPicker value={pager.sort} onChange={pager.setSort} extra={[["accepted:desc","Nhận chuyến gần nhất"],["cancelled:desc","Hủy gần nhất"],["verified:desc","Duyệt gần nhất"]]}/>
-        </View>
-
-        {loading ? (
-          <View style={styles.centerBox}>
-            <ActivityIndicator size="large" color="#f97316" />
-            <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
-          </View>
-        ) : (
-          <FlatList
-            key={pager.key}
-            maintainVisibleContentPosition={{minIndexForVisible: 0}}
-            style={styles.list}
-            contentContainerStyle={styles.listContent}
-            data={filteredItems}
-            keyExtractor={item=>item.id}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>loadData(tab,true)}/>}
-            onEndReached={()=>{if(!pager.pageError)void pager.loadMore();}}
-            onEndReachedThreshold={0.35}
-            ListEmptyComponent={<View style={styles.messageCard}><Text style={styles.emptyText}>{errorText||"Không có chuyến nào."}</Text></View>}
-            ListFooterComponent={<AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
+        <FlatList
+          ref={tripListRef}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListHeaderComponent={<TripToolbar search={searchText} onSearch={setSearchText} pager={pager} />}
+          maintainVisibleContentPosition={{minIndexForVisible: 0}}
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          data={filteredItems}
+          keyExtractor={item=>item.id}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>loadData(tab,true)}/>}
+          onEndReached={()=>{if(!loading && !pager.pageError)void pager.loadMore();}}
+          onEndReachedThreshold={0.35}
+          ListEmptyComponent={loading ? (
+            <ActivityIndicator style={{padding:24}} color="#2563eb" />
+          ) : pager.pageError ? null : <View style={styles.messageCard}><Text style={styles.emptyText}>Không có chuyến nào.</Text></View>}
+          ListFooterComponent={loading ? null : <AdminTripLoadMore meta={pager.meta} loading={pager.moreLoading} error={pager.pageError} count={items.length} onMore={()=>void pager.loadMore()} onRetry={()=>void pager.retry()}/>}
             renderItem={({item})=>(
 
               <View key={item.id} style={[styles.card,lastOpenedTripId===item.id&&{borderColor:"#2563eb",backgroundColor:"#eff6ff"}]}>
@@ -898,8 +873,7 @@ export default function AssignedTripsScreen() {
                 </View>
               </View>
             )}
-          />
-        )}
+        />
       </View>
       <Modal
         visible={detailOpen}
@@ -1353,44 +1327,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: 14,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: "#ffffff",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    marginRight: 10,
-  },
-  backButtonText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#0f172a",
-  },
-  headerTextWrap: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#0f172a",
-  },
-  subtitle: {
-    marginTop: 4,
-    fontSize: 13,
-    color: "#64748b",
+    paddingTop: 4,
   },
   tabsScroll: {
-    maxHeight: 52,
+    flexShrink: 0,
     flexGrow: 0,
   },
 
@@ -1420,26 +1360,6 @@ const styles = StyleSheet.create({
   },
   tabButtonTextActive: {
     color: "#ea580c",
-  },
-  searchWrap: {
-    marginTop: 12,
-    marginBottom: 12,
-  },
-  searchInput: {
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    paddingHorizontal: 14,
-    fontSize: 14,
-    color: "#0f172a",
-  },
-  centerBox: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
   },
   loadingText: {
     fontSize: 14,

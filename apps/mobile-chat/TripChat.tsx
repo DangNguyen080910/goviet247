@@ -91,7 +91,7 @@ export function TripChatButton({
       fontWeight: '700'
     }}>💬 {config?.role!=='ADMIN' && isRiderChatEnded(status)?'Liên hệ hỗ trợ':label}</Text></Pressable>;
 }
-export function ChatInboxBadge({inline = false}: {inline?: boolean} = {}) {
+export function ChatInboxBadge({inline = false, hidden = false, onUnreadChange}: {inline?: boolean; hidden?: boolean; onUnreadChange?: (count: number) => void} = {}) {
   const [unread, setUnread] = useState(0),
     [signed, setSigned] = useState(false);
   const path = usePathname();
@@ -130,7 +130,8 @@ export function ChatInboxBadge({inline = false}: {inline?: boolean} = {}) {
       sub.remove();
     };
   }, []);
-  if (!signed || path.includes('trip-chat') || /login|bootstrap|index|driver-profile/.test(path)) return null;
+  useEffect(() => { onUnreadChange?.(unread); }, [unread, onUnreadChange]);
+  if (hidden || !signed || path.includes('trip-chat') || /login|bootstrap|index|driver-profile/.test(path)) return null;
   const draggable = !inline && ['ADMIN', 'DRIVER'].includes(config?.role);
   const action = <Pressable accessibilityLabel={`Tin nhắn chuyến, ${unread} chưa đọc${draggable ? ", có thể kéo để di chuyển" : ""}`} onPress={() => router.push('/trip-chat' as any)} style={{
     ...(inline || draggable ? {minHeight:48,alignItems:'center' as const,justifyContent:'center' as const,width:'100%' as const} : {position:'absolute' as const,right:16,bottom:100}),
